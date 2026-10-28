@@ -1,0 +1,30 @@
+# Local, machine-specific instructions
+CLAUDE.local.md
+.claude/settings.local.json
+
+# Agent worktrees: checkouts of other branches, not content
+.claude/worktrees/
+
+# Dependencies
+node_modules/
+
+# Generated from packages/contract/openapi.yaml by `pnpm generate`
+packages/contract/src/schema.ts
+
+# Build output
+dist/
+.astro/
+*.tsbuildinfo
+
+# Test artefacts
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+coverage/
+.test-output/
+
+# OS cruft
+Thumbs.db
+desktop.ini
+.DS_Store

@@ -1,0 +1,223 @@
+Project "AIR-BD" {
+  database_type: 'PostgreSQL'
+  Note: 'DB schema for AIR-BD'
+}
+
+enum user_role {
+  admin
+  user
+}
+
+enum project_role {
+  PI // or lead ?
+  viewer
+}
+
+enum dataset_role {
+  owner // it has full control over the dataset, including sharing with projects and withdrawing the dataset
+  // We could add more roles in the future (eg, "contributor")
+}
+
+// Access request always comes from a project owner
+enum access_status {
+  pending
+  approved
+  denied
+  withdrawn
+}
+
+enum permissions {
+  allow
+  deny
+}
+
+enum consent {
+  given
+  not_given
+  withdrawn
+}
+
+// Questions:
+// - users.organisation: // what about a user belonging to several organisations ?
+// - same participant in several datasets: same participant_id ?
+
+Table organisations [headercolor: #e65a2b] {
+  id uuid [ pk, default: `gen_random_uuid()` ]
+  name varchar(255) [ not null ]
+  contact_email varchar(255) [ not null ]
+  created_at timestamptz [ default: `NOW()` ]
+  updated_at timestamptz [ default: `NOW()` ]
+}
+
+Table users [headercolor: #e65a2b] {
+	id uuid [ pk, default: `gen_random_uuid()` ]
+	email text
+	username text
+	display_name text
+    organisation uuid [ not null, ref: > organisations.id ]
+	role user_role [ default: 'user' ]
+	created_at timestamptz [ not null ]
+	updated_at timestamptz [ not null ]
+    metadata jsonb [ note: 'User metadata (eg. Leomed/ETH settings, personal preferences, etc.)' ]
+
+    indexes {
+        (email) [ unique, name: 'idx_users_email' ]
+        (username) [ unique, name: 'idx_users_username' ]
+    }
+}
+
+Table project_user_roles [headercolor: #e65a2b] {
+  id uuid [ pk, default: `gen_random_uuid()` ]
+  project_id uuid [not null, ref: > projects.id]
+  user_id uuid [not null, ref: > users.id]
+  role project_role [note: 'Role within this specific project']
+  created_at timestamptz [default: `NOW()`]
+  updated_at timestamptz [default: `NOW()`]
+
+  indexes {
+    (project_id, user_id) [unique] // Unique constraint on project-user combination
+  }
+}
+Ref: project_user_roles.project_id - projects.id
+Ref: project_user_roles.user_id - users.id
+
+Table dataset_user_roles [headercolor: #27ae60] {
+  id uuid [ pk, default: `gen_random_uuid()` ]
+  dataset_id uuid [not null, ref: > datasets.id]
+  user_id uuid [not null, ref: > users.id]
+  role dataset_role [note: 'Role within this specific dataset']
+  created_at timestamptz [default: `NOW()`]
+  updated_at timestamptz [default: `NOW()`]
+
+  indexes {
+    (dataset_id, user_id) [unique] // Unique constraint on dataset-user combination
+  }
+}
+Ref: dataset_user_roles.dataset_id - datasets.id
+Ref: dataset_user_roles.user_id - users.id
+
+Table participants [headercolor: #175e7a] {
+  id uuid [ pk, default: `gen_random_uuid()` ]
+  label varchar(255) [ not null ]
+  age_min int
+  age_max int
+  gender varchar(10)
+
+  Note: 'Also referred to as patients or subjects.'
+}
+
+Table datasets [headercolor: #27ae60] {
+	id uuid [ pk, default: `gen_random_uuid()` ]
+    slug varchar(255) [ not null, unique, note: 'Unique identifier for the dataset, used in linux paths, ACLs / groups' ]
+	title varchar(255) [ not null ]
+	description text
+	created_at timestamptz [ default: `NOW()` ]
+	updated_at timestamptz [ default: `NOW()` ]
+	metadata jsonb [ note: 'Dataset metadata (eg. custodian, authors, keywords, etc.)' ]
+}
+
+Table projects [headercolor: #e65a2b] {
+  id uuid [ pk, default: `gen_random_uuid()` ]
+  slug varchar(255) [ not null, unique, note: 'Unique identifier for the project, used in linux paths, ACLs / groups' ]
+  title varchar(255) [ not null ]
+  description text
+  created_at timestamptz [ default: `NOW()` ]
+  updated_at timestamptz [ default: `NOW()` ]
+  metadata jsonb [ note: 'Project metadata' ]
+}
+
+Table project_dataset_shares [headercolor: #e65a2b] {
+  id uuid [ pk, default: `gen_random_uuid()` ]
+  project_id uuid [ not null, ref: > projects.id ]
+  dataset_id uuid [ not null, ref: > datasets.id ]
+  created_at timestamptz [ default: `NOW()` ]
+  updated_at timestamptz [ default: `NOW()` ]
+  access_status access_status
+
+  indexes {
+    (project_id, dataset_id) [ unique, name: 'idx_project_datasets_unique' ]
+  }
+}
+Ref: project_dataset_shares.project_id - projects.id
+Ref: project_dataset_shares.dataset_id - datasets.id
+
+Table modalities [headercolor: #27ae60] {
+  id uuid [ pk, default: `gen_random_uuid()` ]
+  code varchar(50) [ not null, unique ]
+  name varchar(255) [ not null ]
+  metadata jsonb [ note: 'Modality metadata (eg. list of filenames for this modality, tags / categories for filters, etc.)' ]
+}
+
+Table dataset_modalities [headercolor: #27ae60] {
+  id uuid [ pk, default: `gen_random_uuid()` ]
+  dataset_id uuid [ not null, ref: > datasets.id ]
+  modality_id uuid [ not null, ref: > modalities.id ]
+  metadata jsonb [ note: 'Modality metadata (eg. number of channels, frequency, etc.)' ]
+
+  indexes {
+    (dataset_id, modality_id) [ unique, name: 'idx_dataset_modalities_unique' ]
+  }
+}
+Ref: dataset_modalities.dataset_id - datasets.id
+Ref: dataset_modalities.modality_id - modalities.id
+
+Table dataset_participants [headercolor: #27ae60] {
+  id uuid [ pk, default: `gen_random_uuid()` ]
+  dataset_id uuid [ not null, ref: > datasets.id ]
+  participant_id uuid [ not null, ref: > participants.id ]
+  consent consent
+
+  indexes {
+    (dataset_id, participant_id) [ unique, name: 'idx_dataset_participants_unique' ]
+  }
+}
+Ref: dataset_participants.dataset_id - datasets.id
+Ref: dataset_participants.participant_id - participants.id
+
+Table dataset_participant_modalities [headercolor: #27ae60] {
+  id uuid [ pk, default: `gen_random_uuid()` ]
+  dataset_modality_id uuid [ not null, ref: > dataset_modalities.id ]
+  dataset_participant_id uuid [ not null, ref: > dataset_participants.id ]
+  dataset_id uuid [ not null ]
+  metadata jsonb [ note: 'Modality metadata (eg. file paths for a given modality and participant, size, clinical annotations, etc.)' ]
+
+  indexes {
+    (dataset_modality_id, dataset_participant_id) [ unique, name: 'idx_dataset_participant_modalities_unique' ]
+  }
+}
+Ref: dataset_participant_modalities.dataset_modality_id - dataset_modalities.id
+Ref: dataset_participant_modalities.dataset_participant_id - dataset_participants.id
+Ref: dataset_participant_modalities.(dataset_modality_id, dataset_id)    > dataset_modalities.(id, dataset_id)
+Ref: dataset_participant_modalities.(dataset_participant_id, dataset_id) > dataset_participants.(id, dataset_id)
+
+
+Table project_participant_consent [headercolor: #e65a2b] {
+  id uuid [ pk, default: `gen_random_uuid()` ]
+  project_dataset_id uuid [ not null, ref: > project_dataset_shares.id ]
+  dataset_participant_id uuid [ not null, ref: > dataset_participants.id ]
+  dataset_id uuid [ not null]
+  consent consent
+
+  indexes {
+    (project_dataset_id, dataset_participant_id) [ unique, name: 'idx_project_dataset_participants_unique' ]
+  }
+
+  Note: 'We need to ensure that the project_dataset_id and dataset_participant_id refer to the same dataset'
+}
+Ref: project_participant_consent.project_dataset_id - project_dataset_shares.id
+Ref: project_participant_consent.dataset_participant_id - dataset_participants.id
+Ref: project_participant_consent.(project_dataset_id, dataset_id)     > project_dataset_shares.(id, dataset_id)
+Ref: project_participant_consent.(dataset_participant_id, dataset_id) > dataset_participants.(id, dataset_id)
+
+
+Table project_dataset_participant_modality_permissions [headercolor: #e65a2b] {
+  id uuid [ pk, default: `gen_random_uuid()` ]
+  dataset_participant_modality_id uuid [ not null, ref: > dataset_participant_modalities.id ]
+  project_dataset_id uuid [ not null, ref: > project_dataset_shares.id ]
+  dataset_id uuid [not null]
+  permissions permissions
+  created_at timestamptz [ default: `NOW()` ]
+  updated_at timestamptz [ default: `NOW()` ]
+}
+Ref: project_dataset_participant_modality_permissions.(dataset_participant_modality_id, dataset_id) > dataset_participant_modalities.(id, dataset_id)
+Ref: project_dataset_participant_modality_permissions.(project_dataset_id, dataset_id)              > project_dataset_shares.(id, dataset_id)
