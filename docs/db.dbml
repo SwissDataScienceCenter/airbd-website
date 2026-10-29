@@ -37,11 +37,7 @@ enum consent {
   withdrawn
 }
 
-// Questions:
-// - users.organisation: // what about a user belonging to several organisations ?
-// - same participant in several datasets: same participant_id ?
-
-Table organisations [headercolor: #e65a2b] {
+Table organisations [headercolor: #175e7a] {
   id uuid [ pk, default: `gen_random_uuid()` ]
   name varchar(255) [ not null ]
   contact_email varchar(255) [ not null ]
@@ -49,7 +45,7 @@ Table organisations [headercolor: #e65a2b] {
   updated_at timestamptz [ default: `NOW()` ]
 }
 
-Table users [headercolor: #e65a2b] {
+Table users [headercolor: #175e7a] {
 	id uuid [ pk, default: `gen_random_uuid()` ]
 	email text
 	username text
@@ -75,7 +71,7 @@ Table project_user_roles [headercolor: #e65a2b] {
   updated_at timestamptz [default: `NOW()`]
 
   indexes {
-    (project_id, user_id) [unique] // Unique constraint on project-user combination
+    (project_id, user_id) [unique, name: 'idx_project_user_roles_unique']
   }
 }
 Ref: project_user_roles.project_id - projects.id
@@ -90,7 +86,7 @@ Table dataset_user_roles [headercolor: #27ae60] {
   updated_at timestamptz [default: `NOW()`]
 
   indexes {
-    (dataset_id, user_id) [unique] // Unique constraint on dataset-user combination
+    (dataset_id, user_id) [unique, name: 'idx_dataset_user_roles_unique']
   }
 }
 Ref: dataset_user_roles.dataset_id - datasets.id
@@ -141,7 +137,7 @@ Table project_dataset_shares [headercolor: #e65a2b] {
 Ref: project_dataset_shares.project_id - projects.id
 Ref: project_dataset_shares.dataset_id - datasets.id
 
-Table modalities [headercolor: #27ae60] {
+Table modalities [headercolor: #175e7a] {
   id uuid [ pk, default: `gen_random_uuid()` ]
   code varchar(50) [ not null, unique ]
   name varchar(255) [ not null ]
@@ -185,11 +181,8 @@ Table dataset_participant_modalities [headercolor: #27ae60] {
     (dataset_modality_id, dataset_participant_id) [ unique, name: 'idx_dataset_participant_modalities_unique' ]
   }
 }
-Ref: dataset_participant_modalities.dataset_modality_id - dataset_modalities.id
-Ref: dataset_participant_modalities.dataset_participant_id - dataset_participants.id
 Ref: dataset_participant_modalities.(dataset_modality_id, dataset_id)    > dataset_modalities.(id, dataset_id)
 Ref: dataset_participant_modalities.(dataset_participant_id, dataset_id) > dataset_participants.(id, dataset_id)
-
 
 Table project_participant_consent [headercolor: #e65a2b] {
   id uuid [ pk, default: `gen_random_uuid()` ]
@@ -201,14 +194,9 @@ Table project_participant_consent [headercolor: #e65a2b] {
   indexes {
     (project_dataset_id, dataset_participant_id) [ unique, name: 'idx_project_dataset_participants_unique' ]
   }
-
-  Note: 'We need to ensure that the project_dataset_id and dataset_participant_id refer to the same dataset'
 }
-Ref: project_participant_consent.project_dataset_id - project_dataset_shares.id
-Ref: project_participant_consent.dataset_participant_id - dataset_participants.id
 Ref: project_participant_consent.(project_dataset_id, dataset_id)     > project_dataset_shares.(id, dataset_id)
 Ref: project_participant_consent.(dataset_participant_id, dataset_id) > dataset_participants.(id, dataset_id)
-
 
 Table project_dataset_participant_modality_permissions [headercolor: #e65a2b] {
   id uuid [ pk, default: `gen_random_uuid()` ]
@@ -218,6 +206,10 @@ Table project_dataset_participant_modality_permissions [headercolor: #e65a2b] {
   permissions permissions
   created_at timestamptz [ default: `NOW()` ]
   updated_at timestamptz [ default: `NOW()` ]
+
+  indexes {
+    (dataset_participant_modality_id, project_dataset_id) [ unique, name: 'idx_project_dataset_participant_modalities_unique' ]
+  }
 }
 Ref: project_dataset_participant_modality_permissions.(dataset_participant_modality_id, dataset_id) > dataset_participant_modalities.(id, dataset_id)
 Ref: project_dataset_participant_modality_permissions.(project_dataset_id, dataset_id)              > project_dataset_shares.(id, dataset_id)
