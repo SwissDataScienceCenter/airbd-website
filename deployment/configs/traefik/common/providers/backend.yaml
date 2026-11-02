@@ -1,0 +1,15 @@
+{{- $domain := env "DOMAIN" | default "localhost" -}}
+
+http:
+  routers:
+    backend:
+      rule: "Host(`{{ $domain }}`) && PathPrefix(`/api/v1/`)"
+      entryPoints:
+        - websecure
+      service: backend
+
+  services:
+    backend:
+      loadBalancer:
+        servers:
+          - url: http://backend:8080

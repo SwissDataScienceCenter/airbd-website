@@ -1,0 +1,55 @@
+# version: "3.9"
+
+services:
+  metastore:
+    image: postgres:18.6-alpine
+    command:
+      - --config_file=/etc/postgresql/postgresql.conf
+    environment:
+      POSTGRES_DB: metastore
+      POSTGRES_USER: metastore
+      POSTGRES_PASSWORD_FILE: /etc/configs/system/password
+      POSTGRES_HOST_AUTH_METHOD: scram-sha-256
+    healthcheck:
+      test: ["CMD", "pg_isready", "-d", "metastore", "-U", "metastore"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    configs:
+      - source: metastore.conf
+        target: /etc/postgresql/postgresql.conf
+        mode: 0o444
+        uid: "70"
+        gid: "70"
+    secrets:
+      - source: metastore.pass
+        target: /etc/configs/system/password
+        mode: 0o400
+        uid: "70"
+        gid: "70"
+    volumes:
+      - metastore_data:/var/lib/postgresql
+    deploy:
+      placement:
+        constraints: [node.labels.store == true]
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 5
+        window: 1h
+    networks:
+      - airbd_net
+
+configs:
+  metastore.conf:
+    file: ../configs/metastore/postgresql.conf
+
+secrets:
+  metastore.pass:
+    file: ../runtime/secrets/metastore.pass
+
+volumes:
+  metastore_data:
+    name: metastore_data
+    driver: local

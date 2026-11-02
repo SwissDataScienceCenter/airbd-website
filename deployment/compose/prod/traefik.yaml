@@ -1,0 +1,75 @@
+# version: "3.9"
+
+services:
+  traefik:
+    image: traefik:v3.7
+    command:
+      - --configFile=/etc/traefik/traefik.yaml
+    environment:
+      DOMAIN: "${DOMAIN:-localhost}"
+      CORS_ALLOW:  "https://${DOMAIN:-localhost}:443"
+    healthcheck:
+      test: ["CMD", "traefik", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    configs:
+      - source: traefik_static
+        target: /etc/traefik/traefik.yaml
+        mode: 0o444
+        uid: "0"
+        gid: "0"
+      - source: traefik_frontend
+        target: /etc/traefik/providers/frontend.yaml
+        mode: 0o444
+        uid: "0"
+        gid: "0"
+      - source: traefik_backend
+        target: /etc/traefik/providers/backend.yaml
+        mode: 0o444
+        uid: "0"
+        gid: "0"
+      - source: traefik_tls
+        target: /etc/traefik/providers/tls.yaml
+        mode: 0o444
+        uid: "0"
+        gid: "0"
+    secrets:
+      - source: admin.htpass
+        target: /run/secrets/admin.htpass
+        mode: 0o400
+        uid: "0"
+        gid: "0"
+    ports:
+      - target: 443
+        published: ${WS_PORT:-443}
+        mode: host
+    networks:
+      - airbd_net
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    deploy:
+      placement:
+        constraints: [node.labels.ws == true]
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 5
+        window: 1h
+
+configs:
+  traefik_static:
+    file: ../configs/traefik/prod/traefik.yaml
+
+  traefik_tls:
+    file: ../configs/traefik/prod/providers/tls.yaml
+
+  traefik_frontend:
+    file: ../configs/traefik/common/providers/frontend.yaml
+
+  traefik_backend:
+    file: ../configs/traefik/common/providers/backend.yaml

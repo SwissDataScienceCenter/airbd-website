@@ -1,0 +1,59 @@
+# label:prod traefik.yaml
+
+entryPoints:
+  web:
+    address: ":80"
+    http:
+      redirections:
+        entryPoint:
+          to: websecure
+          scheme: https
+
+  websecure:
+    address: ":443"
+    http:
+      tls:
+        certResolver: letsencrypt
+
+providers:
+  file:
+    directory: /etc/traefik/providers
+    watch: true
+
+certificatesResolvers:
+  letsencrypt:
+    acme:
+      email: ${ACME_EMAIL}
+      storage: /letsencrypt/acme.json
+      httpChallenge:
+        entryPoint: websecure
+
+ping:
+  entrypoint: traefik
+
+api:
+  # - https://doc.traefik.io/traefik/operations/dashboard/
+  dashboard: true
+  disableDashboardAd: true
+  debug: false
+  insecure: false
+
+log:
+  # - https://doc.traefik.io/traefik/reference/install-configuration/observability/logs-and-accesslogs/
+  level: INFO
+  filePath: /var/log/traefik/traefik.log
+  maxAge: 0
+  maxSize: 100
+  compress: true
+
+accessLogs:
+  # - https://doc.traefik.io/traefik/reference/install-configuration/observability/logs-and-accesslogs/#accesslogs
+  bufferingSize: 100
+  filePath: /var/log/traefik/access.log
+
+metrics:
+  # - https://doc.traefik.io/traefik/reference/install-configuration/observability/metrics/#prometheus
+  #   listen on traefik service .*:8080/metrics
+  prometheus:
+    headerLabels:
+      host: X-Forwarded-Host

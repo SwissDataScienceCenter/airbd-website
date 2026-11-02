@@ -1,0 +1,15 @@
+{{- $domain := env "DOMAIN" | default "localhost" -}}
+
+http:
+  routers:
+    frontend:
+      rule: "Host(`{{ $domain }}`)"
+      entryPoints:
+        - websecure
+      service: frontend
+
+  services:
+    frontend:
+      loadBalancer:
+        servers:
+          - url: http://frontend:3000
