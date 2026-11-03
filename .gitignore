@@ -39,3 +39,4 @@ secrets
 
 # Runtime env
 runtime
+.env
