@@ -5,12 +5,6 @@ CLAUDE.local.md
 # Agent worktrees: checkouts of other branches, not content
 .claude/worktrees/
 
-# Dependencies
-node_modules/
-
-# Generated from packages/contract/openapi.yaml by `pnpm generate`
-packages/contract/src/schema.ts
-
 # Build output
 dist/
 .astro/
@@ -40,3 +34,8 @@ secrets
 # Runtime env
 runtime
 .env
+
+node_modules/
+build/
+.react-router/
+*.local
