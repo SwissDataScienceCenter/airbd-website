@@ -1,0 +1,9 @@
+openapi: 3.0.2
+info:
+  title: AIR.BD Data Services API
+  description: |
+    This service is the main backend for AIR.BD.
+    It provides methods to explore and interact with the data.
+  version: v1
+servers:
+  - url: /api/v1

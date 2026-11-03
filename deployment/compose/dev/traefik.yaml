@@ -35,6 +35,11 @@ services:
         mode: 0o444
         uid: "0"
         gid: "0"
+      - source: traefik_swagger
+        target: /etc/traefik/providers/swagger.yaml
+        mode: 0o444
+        uid: "0"
+        gid: "0"
       - source: traefik.crt
         target: /certs/traefik.crt
         mode: 0o444
@@ -90,3 +95,7 @@ configs:
 
   traefik_backend:
     file: ../configs/traefik/common/providers/backend.yaml
+
+  traefik_swagger:
+    file: ../configs/traefik/dev/providers/swagger.yaml
+

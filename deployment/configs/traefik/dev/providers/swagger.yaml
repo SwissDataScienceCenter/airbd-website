@@ -1,0 +1,15 @@
+{{- $domain := env "DOMAIN" | default "localhost" -}}
+
+http:
+  routers:
+    swagger:
+      rule: "Host(`{{ $domain }}`) && PathPrefix(`/swagger`)"
+      entryPoints:
+        - websecure
+      service: swagger
+
+  services:
+    swagger:
+      loadBalancer:
+        servers:
+          - url: "http://swagger:8080"

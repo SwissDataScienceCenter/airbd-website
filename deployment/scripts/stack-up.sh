@@ -65,12 +65,12 @@ main() {
   fi
 
   if ! check_swarm; then
-    printf 'ERROR - No Docker Swarm manager available.\n(stack-up.sh)\n' >&2
+    printf 'ERROR - No Docker Swarm manager available.\n(swarm-up.sh)\n' >&2
     return 1
   fi
 
   generate_templates
-  compose | docker stack deploy --prune --compose-file - airbd
+  compose | docker stack deploy --detach --prune --compose-file - airbd
 }
 
 main "$@"
