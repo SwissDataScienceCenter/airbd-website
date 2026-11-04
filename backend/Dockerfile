@@ -2,10 +2,11 @@
 FROM golang:1.27-alpine AS build
 WORKDIR /app
 
-COPY ./go/catalog .
+COPY go.mod go.sum ./
 RUN go mod download
 
-RUN go build -o catalog catalog/app
+COPY . .
+RUN go build -o catalog ./cmd/app
 
 FROM alpine:3.19
 
