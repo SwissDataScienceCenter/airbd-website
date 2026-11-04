@@ -10,7 +10,7 @@ import (
 func main() {
 	e := echo.New()
 
-	// Instantiate your application handlers.
+	// Instantiate application handlers.
 	catalogHandler := api.NewCatalogHandler()
 
 	// Register generated OpenAPI routes.

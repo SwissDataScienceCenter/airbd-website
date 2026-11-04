@@ -23,7 +23,7 @@ clean:
 
 .PHONY: image-build
 image-build:
-	docker buildx build -t airbd-website-backend:dev -f ../Dockerfile ..
+	docker buildx build -t ghcr.io/swissdatasciencecenter/airbd-website-backend:dev .
 
 .PHONY: gen-oapi
 gen-oapi: ./internal/oapi/server.go
