@@ -1,25 +1,5 @@
 # version: "3.9"
 
-services:
-  frontend:
-    image: frontend:latest
-    healthcheck:
-      test: ["CMD", "wget", "-T", "1", "-q", "--spider", "http://127.0.0.1:3000/"]
-      interval: 30s
-      timeout: 5s
-      retries: 5
-      start_period: 20s
-    deploy:
-      placement:
-        constraints: [node.labels.ws == true]
-      restart_policy:
-        condition: on-failure
-        delay: 5s
-        max_attempts: 5
-        window: 1h
-    networks:
-      - airbd_net
-
 secrets:
   admin.htpass:
     file: ../runtime/secrets/admin.htpass
