@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import type { DatasetRecord } from "../api/api.types";
-import { formatDate } from "../utils";
+import { formatDate } from "../utils/date.utils";
 
 export default function DatasetList({
   datasets,

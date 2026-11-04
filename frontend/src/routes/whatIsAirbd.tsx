@@ -1,3 +1,15 @@
+import type { Route } from "./+types/whatIsAirbd";
+
+export function meta(_args: Route.MetaArgs) {
+  return [
+    { title: "What is AIR.BD?" },
+    {
+      name: "description",
+      content: "An overview of the AIR.BD platform and its purpose",
+    },
+  ];
+}
+
 export default function WhatIsAirbd() {
   return (
     <>

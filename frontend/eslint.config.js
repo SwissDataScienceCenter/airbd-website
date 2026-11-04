@@ -5,6 +5,21 @@ import reactHooksPlugin from "eslint-plugin-react-hooks";
 import tseslint from "typescript-eslint";
 import eslintConfigPrettier from "eslint-config-prettier";
 
+/** * @type { Partial<import("@eslint/core").RuleConfig> } */
+const jsRules = {
+  "no-eval": "error",
+  "no-unused-vars": "off",
+  "no-console": "warn",
+  "react/prop-types": "off",
+  "react/jsx-indent": [0],
+  "max-nested-callbacks": ["warn", 3],
+  "no-alert": "error",
+  "no-else-return": "warn",
+  "no-unsafe-finally": "off",
+  "react-hooks/rules-of-hooks": "error",
+  "react-hooks/exhaustive-deps": "warn",
+};
+
 export default defineConfig(
   {
     ignores: ["build/", ".react-router/", "node_modules/"],
@@ -26,6 +41,7 @@ export default defineConfig(
       react: { version: "detect" },
     },
     rules: {
+      ...jsRules,
       ...reactPlugin.configs.recommended.rules,
       ...reactHooksPlugin.configs.recommended.rules,
       "react/react-in-jsx-scope": "off",
