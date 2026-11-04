@@ -1,0 +1,31 @@
+BIN=catalog
+
+API_SPECS=../deployment/api/apispec.yaml
+
+.PHONY: check-lint
+check-lint:
+	golangci-lint run ./...
+
+.PHONY: check-vuln
+check-vuln:
+	govulncheck --show verbose ./...
+
+.PHONY: check-all
+check-all: check-lint check-vuln
+
+.PHONY: build
+build:
+	go build -o build/$(BIN) ./cmd/app
+
+.PHONY: clean
+clean:
+	rm -rf build
+
+.PHONY: gen-oapi
+gen-oapi: ./internal/oapi/server.go
+
+./internal/oapi/server.go: $(API_SPECS) oapi-gen.yaml
+	set -euC && docker run --rm -w /api \
+		-v ./oapi-gen.yaml:/cfg/oapi-gen.yaml \
+		-v $(dir $(abspath $<)):/api hidori/oapi-codegen \
+		--config /cfg/oapi-gen.yaml $(notdir $<) > $@
