@@ -1,0 +1,4 @@
+package: oapi
+generate:
+  models: true
+  echo-server: true
