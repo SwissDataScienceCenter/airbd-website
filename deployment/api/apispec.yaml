@@ -80,14 +80,12 @@ paths:
 
         - name: filter
           in: query
-          description: |
-            JSON-encoded object defining the metadata search criteria.
-            The JSON must be URL-encoded when sent in the query string.
+          description: JSON-encoded catalog filter.
           required: false
-          style: form
-          explode: false
-          schema:
-            $ref: '#/components/schemas/CatalogFilter'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogFilter'
 
       responses:
         '200':
