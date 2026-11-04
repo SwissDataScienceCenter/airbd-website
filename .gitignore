@@ -13,6 +13,7 @@ packages/contract/src/schema.ts
 
 # Build output
 dist/
+build/
 .astro/
 *.tsbuildinfo
 
