@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import type { Route } from "./+types/home";
-import { getLatestDatasets } from "../api/client";
+import { getLatestDatasets, testApi } from "../api/client";
 import DatasetList from "../components/DatasetList";
 
 export function meta(_args: Route.MetaArgs) {
@@ -16,11 +16,12 @@ export function meta(_args: Route.MetaArgs) {
 
 export async function loader() {
   const datasets = await getLatestDatasets();
-  return { datasets };
+  const testResult = await testApi();
+  return { datasets, testResult };
 }
 
 export default function Home({ loaderData }: Route.ComponentProps) {
-  const { datasets } = loaderData;
+  const { datasets, testResult } = loaderData;
   return (
     <>
       <h1>AI-Ready Brain Data Platform</h1>
@@ -55,6 +56,8 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         <Link to="/datasets">All Datasets</Link>
         <DatasetList datasets={datasets} />
       </div>
+      {/* TODO: Remove this once the API is working properly */}
+      <p>API test: {JSON.stringify(testResult, null, 2)}</p>
     </>
   );
 }

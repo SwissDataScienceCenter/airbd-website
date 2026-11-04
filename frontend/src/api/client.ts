@@ -1,5 +1,19 @@
 import { fakeDatasets } from "../mocks/handlers";
 
+export async function testApi() {
+  const baseUrl = "http://backend:8080";
+  const url = `${baseUrl}/catalog/metadata?limit=20&offset=0`;
+  try {
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(`Failed to fetch data: ${response.statusText}`);
+    }
+    return await response.json();
+  } catch {
+    return {};
+  }
+}
+
 export async function getDatasets(query?: string | null) {
   // Simulate a network delay for demonstration purposes
   await new Promise((resolve) => setTimeout(resolve, 500));
