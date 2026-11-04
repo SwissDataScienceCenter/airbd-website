@@ -1,0 +1,13 @@
+# version: "3.9"
+
+services:
+  backend:
+    image: ghcr.io/swissdatasciencecenter/airbd-website:latest
+    deploy:
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 5
+        window: 1h
+    networks:
+      - airbd_net
