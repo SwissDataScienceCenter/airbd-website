@@ -2,7 +2,7 @@
 
 services:
   backend:
-    image: ghcr.io/swissdatasciencecenter/airbd-website:latest
+    image: ghcr.io/swissdatasciencecenter/airbd-website-backend:latest
     deploy:
       restart_policy:
         condition: on-failure
