@@ -1,5 +1,7 @@
 import { Link } from "react-router";
 import type { Route } from "./+types/home";
+import { getLatestDatasets } from "../api/client";
+import DatasetList from "../components/DatasetList";
 
 export function meta(_args: Route.MetaArgs) {
   return [
@@ -12,7 +14,13 @@ export function meta(_args: Route.MetaArgs) {
   ];
 }
 
-export default function Home() {
+export async function loader() {
+  const datasets = await getLatestDatasets();
+  return { datasets };
+}
+
+export default function Home({ loaderData }: Route.ComponentProps) {
+  const { datasets } = loaderData;
   return (
     <>
       <h1>AI-Ready Brain Data Platform</h1>
@@ -45,13 +53,7 @@ export default function Home() {
       <div>
         <h2>Recently updated</h2>
         <Link to="/datasets">All Datasets</Link>
-        <ul>
-          <li>
-            <Link to="/datasets/paediatric-polysomnography">
-              Paediatric polysomnography
-            </Link>
-          </li>
-        </ul>
+        <DatasetList datasets={datasets} />
       </div>
     </>
   );

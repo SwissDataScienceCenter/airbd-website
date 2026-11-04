@@ -1,0 +1,22 @@
+import { Link } from "react-router";
+import type { DatasetRecord } from "../api/api.types";
+import { formatDate } from "../utils";
+
+export default function DatasetList({
+  datasets,
+}: {
+  datasets: DatasetRecord[];
+}) {
+  return datasets.length > 0 ? (
+    <ul>
+      {datasets.map((dataset) => (
+        <li key={dataset.id}>
+          <Link to={`/datasets/${dataset.id}`}>{dataset.title}</Link> (updated:{" "}
+          {formatDate(dataset.updatedAt)})
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <p style={{ fontWeight: "lighter" }}>No dataset available ...</p>
+  );
+}

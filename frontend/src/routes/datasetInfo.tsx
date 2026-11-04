@@ -1,18 +1,9 @@
 import type { Route } from "./+types/datasetInfo";
-
-function getDatasetInfo(slug: string) {
-  // TODO: Replace this with a real API call to fetch dataset info based on the slug
-  if (slug === "paediatric-polysomnography") {
-    return {
-      title: "Paediatric polysomnography",
-      description: "A dataset containing paediatric polysomnography data.",
-    };
-  }
-  return null;
-}
+import { getDataset } from "../api/client";
+import { Link } from "react-router";
 
 export async function loader({ params }: Route.LoaderArgs) {
-  const datasetInfo = getDatasetInfo(params.datasetSlug);
+  const datasetInfo = await getDataset(params.datasetSlug);
   if (!datasetInfo) {
     throw new Response("Not Found", { status: 404 });
   }
@@ -23,8 +14,10 @@ export default function DatasetInfo({ loaderData }: Route.ComponentProps) {
   const { datasetInfo } = loaderData;
   return (
     <>
+      <br />
+      <Link to="/datasets">All Datasets</Link>
       <h1>{datasetInfo.title}</h1>
-      <p>Description: {datasetInfo.description}</p>
+      <p><b>Description:</b> {datasetInfo.description || "No description available."}</p>
     </>
   );
 }

@@ -1,21 +1,24 @@
-import { Link } from "react-router";
+import type { Route } from "./+types/datasets";
+import { getDatasets } from "../api/client";
+import DatasetList from "../components/DatasetList";
 
-export default function Datasets() {
+export async function loader() {
+  // TODO: display loading indicator while fetching datasets
+  const datasets = await getDatasets();
+  return { datasets };
+}
+
+export default function Datasets({ loaderData }: Route.ComponentProps) {
+  const { datasets } = loaderData;
   return (
     <>
       <h1>Datasets</h1>
       <p>
-        Every dataset partner projects work with on AIR.BD. Each one&apos;s page says
-        what is in it, who is in it, whether it is ready for your work and how
-        to get access.
+        Every dataset partner projects work with on AIR.BD. Each one&apos;s page
+        says what is in it, who is in it, whether it is ready for your work and
+        how to get access.
       </p>
-      <ul>
-        <li>
-          <Link to="/datasets/paediatric-polysomnography">
-            Paediatric polysomnography
-          </Link>
-        </li>
-      </ul>
+      <DatasetList datasets={datasets} />
     </>
   );
 }
