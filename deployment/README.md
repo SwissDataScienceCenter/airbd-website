@@ -8,6 +8,15 @@ The following tools are required to deploy the AIR.BD stack:
 - Bash 3.3 or later.
 - Apache htpasswd.
 
+
+Since the repository is private, you must authenticate with _ghcr.io_ before pulling images.
+You need a [GitHub PAT](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens) with `read:packages` permission.
+
+```bash
+cat "YOUR_GITHUB_TOKEN_FILE.PAT" | docker login ghcr.io -u "YOUR_GITHUB_USERNAME" --password-stdin
+```
+
+
 ## Configuration
 
 The stack can be deployed in one of two modes:
@@ -51,8 +60,6 @@ The following labels are required by the stack:
 
 The application stack is configured through environment variables defined in the _.env_ file. An example configuration is provided in [_env.example_](./env.example).
 
-To get started, copy the example file to .env and adjust the values to match your environment.
-
 The following table describes the available configuration variables:
 
 | Variable | Description | Example | Default |
@@ -64,6 +71,7 @@ The following table describes the available configuration variables:
 | IPv6 | Optional IPv6 address to include in the server certificate's Subject Alternative Names (SAN). | ::1 | No default
 | WS_PORT | Published port number used to expose the web service. | 443 | 443
 
+To get started, copy the example file to .env and adjust the values to match your environment.
 
 **Notes:**
 - _ENVIRON_, _DOMAIN_, and _ACME_EMAIL_ must be configured according to the deployment environment. _ACME_EMAIL_ is only required in production mode.
