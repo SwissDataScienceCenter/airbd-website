@@ -21,6 +21,10 @@ build:
 clean:
 	rm -rf build
 
+.PHONY: image-build
+image-build:
+	docker buildx build -t airbd-website-backend:dev -f ../Dockerfile ..
+
 .PHONY: gen-oapi
 gen-oapi: ./internal/oapi/server.go
 
