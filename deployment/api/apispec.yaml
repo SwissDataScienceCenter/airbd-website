@@ -147,7 +147,7 @@ components:
         Criteria used to filter datasets.
         Multiple criteria are combined using logical AND.
       properties:
-        age_range:
+        participant_count:
           type: object
           description: Age range of the subjects.
           properties:
@@ -161,17 +161,20 @@ components:
               description: Maximum age (inclusive).
           additionalProperties: false
 
-        gender:
-          type: array
+        updated_range:
+          type: object
           description: |
-            Allowed subject genders.
-          items:
-            type: string
-            enum:
-              - male
-              - female
-              - unknown
-          uniqueItems: true
+            Range of timestamps for when the dataset was last updated.
+          properties:
+            start:
+              type: string
+              format: date-time
+              description: Start of the updated range (inclusive).
+            end:
+              type: string
+              format: date-time
+              description: End of the updated range (inclusive).
+          additionalProperties: false
 
         modalities:
           type: array

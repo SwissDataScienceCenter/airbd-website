@@ -14,13 +14,6 @@ import (
 	openapi_types "github.com/oapi-codegen/runtime/types"
 )
 
-// Defines values for DatasetFilterGender.
-const (
-	Female  DatasetFilterGender = "female"
-	Male    DatasetFilterGender = "male"
-	Unknown DatasetFilterGender = "unknown"
-)
-
 // Defines values for GetDatasetsParamsSort.
 const (
 	UpdatedAtAsc  GetDatasetsParamsSort = "updated_at:asc"
@@ -47,25 +40,28 @@ type DatasetDetail struct {
 // DatasetFilter Criteria used to filter datasets.
 // Multiple criteria are combined using logical AND.
 type DatasetFilter struct {
-	// AgeRange Age range of the subjects.
-	AgeRange *struct {
+	// Modalities Modalities that must be available in the dataset.
+	// All specified modalities must be present.
+	Modalities *[]string `json:"modalities,omitempty"`
+
+	// ParticipantCount Age range of the subjects.
+	ParticipantCount *struct {
 		// Max Maximum age (inclusive).
 		Max *float32 `json:"max,omitempty"`
 
 		// Min Minimum age (inclusive).
 		Min *float32 `json:"min,omitempty"`
-	} `json:"age_range,omitempty"`
+	} `json:"participant_count,omitempty"`
 
-	// Gender Allowed subject genders.
-	Gender *[]DatasetFilterGender `json:"gender,omitempty"`
+	// UpdatedRange Range of timestamps for when the dataset was last updated.
+	UpdatedRange *struct {
+		// End End of the updated range (inclusive).
+		End *time.Time `json:"end,omitempty"`
 
-	// Modalities Modalities that must be available in the dataset.
-	// All specified modalities must be present.
-	Modalities *[]string `json:"modalities,omitempty"`
+		// Start Start of the updated range (inclusive).
+		Start *time.Time `json:"start,omitempty"`
+	} `json:"updated_range,omitempty"`
 }
-
-// DatasetFilterGender defines model for DatasetFilter.Gender.
-type DatasetFilterGender string
 
 // DatasetId Unique identifier of a dataset.
 type DatasetId = openapi_types.UUID
