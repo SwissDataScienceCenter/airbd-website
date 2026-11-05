@@ -33,6 +33,8 @@ The deployment relies on two separate configuration files: one for the Docker Sw
 
 ### Docker Swarm Cluster Configuration
 
+The stack can be deployed using either Docker Swarm or Docker Compose. If you are deploying with Docker Swarm, proceed with this section; otherwise, you can skip it.
+
 The cluster configuration defines the nodes participating in the Docker Swarm cluster, including their respective roles and placement labels.
 
 The configuration is loaded at runtime from _./runtime/cluster/nodes.in._ If this file does not exist, the deployment falls back to the default configuration provided in [_./configs/cluster/nodes.ini_](./configs/cluster/nodes.ini), which contains a minimal working setup.
@@ -82,20 +84,23 @@ To get started, copy the example file to .env and adjust the values to match you
 
 Deployment involves the following steps:
 
-* Configure the environment as described above.
-* Generate the required passwords and authentication files:
+1. Configure the environment as described above.
+2. Generate the required passwords and authentication files:
 ```bash
 ./scripts/gen-secrets.sh
 ```
-* Development only (_dev_): generate the self-signed CA and server certificates:
+3. Development only (_dev_): generate the self-signed CA and server certificates:
 ```bash
 ./scripts/gen-certs.sh
 ```
-* Initialize and configure the Docker Swarm cluster:
+4. Optional - Docker Swarm: To deploy the application using Docker Swarm instead of Docker Compose,
+initialize and configure the Swarm cluster:
 ```bash
 ./scripts/swarm-up.sh
 ```
-* Deploy the application stack:
+If this step is skipped, Docker Compose is used by default.
+
+5. Deploy the application stack:
 ```bash
 ./scripts/stack-up.sh
 ```

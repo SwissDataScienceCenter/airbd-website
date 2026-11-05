@@ -61,16 +61,17 @@ main() {
 
   if [[ "${1:-}" == "--config" ]]; then
     compose
-	return
-  fi
-
-  if ! check_swarm; then
-    printf 'ERROR - No Docker Swarm manager available.\n(swarm-up.sh)\n' >&2
-    return 1
+    return
   fi
 
   generate_templates
-  compose | docker stack deploy --detach --prune --compose-file - airbd
+
+  if check_swarm; then
+    compose | docker stack deploy --detach --prune --compose-file - airbd
+  else
+    compose | docker compose --project-name airbd --file - up --detach
+  fi
+
 }
 
 main "$@"
