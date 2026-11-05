@@ -77,6 +77,8 @@ Table project_user_roles [headercolor: #e65a2b] {
 Ref: project_user_roles.project_id - projects.id
 Ref: project_user_roles.user_id - users.id
 
+// NOTE: a dataset should have at least one owner. Add check constraint to enforce this
+// We can do without this table at first, but it will be useful to have a dataset_user_roles table to manage dataset access and roles in the future.
 Table dataset_user_roles [headercolor: #27ae60] {
   id uuid [ pk, default: `gen_random_uuid()` ]
   dataset_id uuid [not null, ref: > datasets.id]
@@ -92,21 +94,12 @@ Table dataset_user_roles [headercolor: #27ae60] {
 Ref: dataset_user_roles.dataset_id - datasets.id
 Ref: dataset_user_roles.user_id - users.id
 
-Table participants [headercolor: #175e7a] {
-  id uuid [ pk, default: `gen_random_uuid()` ]
-  label varchar(255) [ not null ]
-  age_min int
-  age_max int
-  gender varchar(10)
-
-  Note: 'Also referred to as patients or subjects.'
-}
-
 Table datasets [headercolor: #27ae60] {
 	id uuid [ pk, default: `gen_random_uuid()` ]
     slug varchar(255) [ not null, unique, note: 'Unique identifier for the dataset, used in linux paths, ACLs / groups' ]
 	title varchar(255) [ not null ]
 	description text
+  owner_id uuid [ not null, ref: > users.id, note: 'User who owns the dataset and has full control over it' ]
 	created_at timestamptz [ default: `NOW()` ]
 	updated_at timestamptz [ default: `NOW()` ]
 	metadata jsonb [ note: 'Dataset metadata (eg. custodian, authors, keywords, etc.)' ]
@@ -137,6 +130,25 @@ Table project_dataset_shares [headercolor: #e65a2b] {
 Ref: project_dataset_shares.project_id - projects.id
 Ref: project_dataset_shares.dataset_id - datasets.id
 
+
+Table participants [headercolor: #27ae60] {
+  id uuid [ pk, default: `gen_random_uuid()` ]
+  dataset_id uuid [ not null, ref: > datasets.id ]
+  label varchar(255) [ not null ]
+  age_min int
+  age_max int
+  gender varchar(10)
+  consent consent
+  metadata jsonb [ note: 'Participant metadata (eg. diagnostic groups, etc.)' ]
+
+  indexes {
+    (dataset_id, participant_id) [ unique, name: 'idx_dataset_participants_unique' ]
+  }
+
+  Note: 'Also referred to as patients or subjects.'
+}
+Ref: participants.dataset_id - datasets.id
+
 Table modalities [headercolor: #175e7a] {
   id uuid [ pk, default: `gen_random_uuid()` ]
   code varchar(50) [ not null, unique ]
@@ -144,6 +156,9 @@ Table modalities [headercolor: #175e7a] {
   metadata jsonb [ note: 'Modality metadata (eg. list of filenames for this modality, tags / categories for filters, etc.)' ]
 }
 
+// NOTE: This is to enforce which modalities are available for a given dataset.
+// Otherwise we could also compute the modalities from the dataset_participant_modalities table
+// We can do without this table at first
 Table dataset_modalities [headercolor: #27ae60] {
   id uuid [ pk, default: `gen_random_uuid()` ]
   dataset_id uuid [ not null, ref: > datasets.id ]
@@ -157,46 +172,34 @@ Table dataset_modalities [headercolor: #27ae60] {
 Ref: dataset_modalities.dataset_id - datasets.id
 Ref: dataset_modalities.modality_id - modalities.id
 
-Table dataset_participants [headercolor: #27ae60] {
-  id uuid [ pk, default: `gen_random_uuid()` ]
-  dataset_id uuid [ not null, ref: > datasets.id ]
-  participant_id uuid [ not null, ref: > participants.id ]
-  consent consent
-
-  indexes {
-    (dataset_id, participant_id) [ unique, name: 'idx_dataset_participants_unique' ]
-  }
-}
-Ref: dataset_participants.dataset_id - datasets.id
-Ref: dataset_participants.participant_id - participants.id
-
 Table dataset_participant_modalities [headercolor: #27ae60] {
   id uuid [ pk, default: `gen_random_uuid()` ]
   dataset_modality_id uuid [ not null, ref: > dataset_modalities.id ]
-  dataset_participant_id uuid [ not null, ref: > dataset_participants.id ]
+  participant_id uuid [ not null, ref: > participants.id ]
   dataset_id uuid [ not null ]
   metadata jsonb [ note: 'Modality metadata (eg. file paths for a given modality and participant, size, clinical annotations, etc.)' ]
 
   indexes {
-    (dataset_modality_id, dataset_participant_id) [ unique, name: 'idx_dataset_participant_modalities_unique' ]
+    (dataset_modality_id, participant_id) [ unique, name: 'idx_dataset_participant_modalities_unique' ]
   }
 }
 Ref: dataset_participant_modalities.(dataset_modality_id, dataset_id)    > dataset_modalities.(id, dataset_id)
-Ref: dataset_participant_modalities.(dataset_participant_id, dataset_id) > dataset_participants.(id, dataset_id)
+Ref: dataset_participant_modalities.(participant_id, dataset_id) > participants.(id, dataset_id)
 
+// NOTE: be careful with potential inconsistencies between the consent field in participants and the consent field in project_participant_consent.
 Table project_participant_consent [headercolor: #e65a2b] {
   id uuid [ pk, default: `gen_random_uuid()` ]
   project_dataset_id uuid [ not null, ref: > project_dataset_shares.id ]
-  dataset_participant_id uuid [ not null, ref: > dataset_participants.id ]
+  participant_id uuid [ not null, ref: > participants.id ]
   dataset_id uuid [ not null]
   consent consent
 
   indexes {
-    (project_dataset_id, dataset_participant_id) [ unique, name: 'idx_project_dataset_participants_unique' ]
+    (project_dataset_id, participant_id) [ unique, name: 'idx_project_dataset_participants_unique' ]
   }
 }
 Ref: project_participant_consent.(project_dataset_id, dataset_id)     > project_dataset_shares.(id, dataset_id)
-Ref: project_participant_consent.(dataset_participant_id, dataset_id) > dataset_participants.(id, dataset_id)
+Ref: project_participant_consent.(participant_id, dataset_id) > participants.(id, dataset_id)
 
 Table project_dataset_participant_modality_permissions [headercolor: #e65a2b] {
   id uuid [ pk, default: `gen_random_uuid()` ]
