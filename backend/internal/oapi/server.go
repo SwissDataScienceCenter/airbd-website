@@ -4,6 +4,7 @@
 package oapi
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/http"
 
@@ -129,8 +130,7 @@ type GetCatalogMetadataParams struct {
 	// The order of criteria defines sorting priority.
 	Sort *[]GetCatalogMetadataParamsSort `form:"sort,omitempty" json:"sort,omitempty"`
 
-	// Filter JSON-encoded object defining the metadata search criteria.
-	// The JSON must be URL-encoded when sent in the query string.
+	// Filter JSON-encoded catalog filter.
 	Filter *CatalogFilter `form:"filter,omitempty" json:"filter,omitempty"`
 }
 
@@ -178,9 +178,15 @@ func (w *ServerInterfaceWrapper) GetCatalogMetadata(ctx echo.Context) error {
 
 	// ------------- Optional query parameter "filter" -------------
 
-	err = runtime.BindQueryParameter("form", false, false, "filter", ctx.QueryParams(), &params.Filter)
-	if err != nil {
-		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter filter: %s", err))
+	if paramValue := ctx.QueryParam("filter"); paramValue != "" {
+
+		var value CatalogFilter
+		err = json.Unmarshal([]byte(paramValue), &value)
+		if err != nil {
+			return echo.NewHTTPError(http.StatusBadRequest, "Error unmarshaling parameter 'filter' as JSON")
+		}
+		params.Filter = &value
+
 	}
 
 	// Invoke the callback with all the unmarshaled arguments
