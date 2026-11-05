@@ -13,6 +13,8 @@ FROM alpine:3.19
 USER root
 RUN apk add --no-cache tini curl
 
+EXPOSE 8080/tcp
+
 WORKDIR /app
 
 COPY --from=build /app/catalog /app/catalog

@@ -19,7 +19,7 @@ func (h *CatalogHandler) GetCatalogMetadata(
 	params oapi.GetCatalogMetadataParams,
 ) error {
 
-	// Your implementation goes here.
+	// Implementation.
 
 	return ctx.JSON(200, map[string]interface{}{
 		"total":   0,
