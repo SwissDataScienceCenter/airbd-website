@@ -29,6 +29,7 @@ image-build:
 gen-oapi: ./internal/oapi/server.go
 
 ./internal/oapi/server.go: $(API_SPECS) oapi-gen.yaml
+	rm -i $@
 	set -euC && docker run --rm -w /api \
 		-v ./oapi-gen.yaml:/cfg/oapi-gen.yaml \
 		-v $(dir $(abspath $<)):/api hidori/oapi-codegen \

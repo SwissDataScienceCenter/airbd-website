@@ -6,17 +6,17 @@ import (
 	"github.com/labstack/echo/v4"
 )
 
-type CatalogHandler struct {
+type DatasetsHandler struct {
 	// Database connection, query repository, etc.
 }
 
-func NewCatalogHandler() *CatalogHandler {
-	return &CatalogHandler{}
+func NewDatasetsHandler() *DatasetsHandler {
+	return &DatasetsHandler{}
 }
 
-func (h *CatalogHandler) GetCatalogMetadata(
+func (h *DatasetsHandler) GetDatasets(
 	ctx echo.Context,
-	params oapi.GetCatalogMetadataParams,
+	params oapi.GetDatasetsParams,
 ) error {
 
 	// Implementation.
@@ -26,5 +26,17 @@ func (h *CatalogHandler) GetCatalogMetadata(
 		"limit":   20,
 		"offset":  0,
 		"results": []interface{}{},
+	})
+}
+
+func (h *DatasetsHandler) GetDataset(
+	ctx echo.Context,
+	datasetID oapi.DatasetId,
+) error {
+
+	// Implementation.
+
+	return ctx.JSON(200, map[string]interface{}{
+		"id": datasetID,
 	})
 }

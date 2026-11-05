@@ -3,19 +3,19 @@ info:
   title: AIR.BD Data Services API
   description: |
     This service is the main backend for AIR.BD.
-    It provides methods to explore and interact with the data.
+    It provides methods to explore and interact with the datasets.
   version: v1
 
 servers:
   - url: /api/v1
 
 paths:
-  /catalog/metadata:
+  /datasets:
     get:
-      operationId: getCatalogMetadata
-      summary: Retrieve metadata from the data catalog
+      operationId: getDatasets
+      summary: Retrieve datasets
       description: |
-        Returns metadata entries from the AIR.BD data catalog.
+        Returns dataset entries from the AIR.BD data catalog.
         Results can be filtered using a JSON-encoded filter object
         passed as a query parameter.
       tags:
@@ -58,45 +58,64 @@ paths:
             items:
               type: string
               enum:
-                - id
-                - id:asc
-                - id:desc
-                - name
-                - name:asc
-                - name:desc
-                - age_min
-                - age_min:asc
-                - age_min:desc
-                - age_max
-                - age_max:asc
-                - age_max:desc
-                - participants_count
-                - participants_count:asc
-                - participants_count:desc
+                - updated_at:asc
+                - updated_at:desc
           example:
-            - name:asc
-            - age_range.min:desc
-            - id:asc
+            - updated_at:asc
 
         - name: filter
           in: query
-          description: JSON-encoded catalog filter.
+          description: JSON-encoded dataset filter.
           required: false
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CatalogFilter'
+                $ref: '#/components/schemas/DatasetFilter'
 
       responses:
         '200':
-          description: Successfully retrieved catalog metadata.
+          description: Successfully retrieved datasets.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CatalogMetadataResponse'
+                $ref: '#/components/schemas/DatasetPageResponse'
 
         '400':
           description: Invalid query parameters or filter format.
+
+        '401':
+          description: Unauthorized. Authentication is required or the provided credentials are invalid.
+
+        '403':
+          description: Forbidden. The authenticated user does not have sufficient permissions to access this resource.
+
+        '500':
+          description: Internal server error.
+
+  /datasets/{dataset_id}:
+    get:
+      operationId: getDataset
+      summary: Retrieve a specific dataset
+      description: |
+        Returns the details of a single dataset identified by its ID.
+      tags:
+        - Data Catalog
+      parameters:
+        - name: dataset_id
+          in: path
+          description: Unique identifier of the dataset to retrieve.
+          required: true
+          schema:
+            $ref: '#/components/schemas/DatasetId'
+      responses:
+        '200':
+          description: Successfully retrieved the dataset.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatasetDetail'
+        '404':
+          description: Dataset not found.
 
         '401':
           description: Unauthorized. Authentication is required or the provided credentials are invalid.
@@ -112,15 +131,20 @@ components:
     DatasetId:
       type: string
       description: Unique identifier of a dataset.
-      minLength: 3
-      maxLength: 64
-      pattern: '^[a-z0-9_-]+$'
-      example: eeg-sleep-001
+      format: uuid
 
-    CatalogFilter:
+    Slug:
+      type: string
+      description: Identifier used in URLs and file systems for a dataset.
+      minLength: 3
+      maxLength: 128
+      pattern: '^[a-z0-9_-]+$'
+      example: motor-imagery-eeg-stroke
+
+    DatasetFilter:
       type: object
       description: |
-        Criteria used to filter catalog metadata.
+        Criteria used to filter datasets.
         Multiple criteria are combined using logical AND.
       properties:
         age_range:
@@ -146,7 +170,6 @@ components:
             enum:
               - male
               - female
-              - other
               - unknown
           uniqueItems: true
 
@@ -157,20 +180,11 @@ components:
             All specified modalities must be present.
           items:
             type: string
-            enum:
-              - EEG
-              - EKG
-              - ECG
-              - MRI
-              - fMRI
-              - MEG
-              - EMG
-              - EOG
           uniqueItems: true
 
       additionalProperties: false
 
-    CatalogMetadataResponse:
+    DatasetPageResponse:
       type: object
       required:
         - total
@@ -188,56 +202,58 @@ components:
         results:
           type: array
           items:
-            $ref: '#/components/schemas/CatalogMetadata'
+            $ref: '#/components/schemas/DatasetSummary'
 
-    CatalogMetadata:
+    DatasetSummary:
       type: object
       properties:
         id:
           $ref: '#/components/schemas/DatasetId'
-        name:
+        slug:
+          $ref: '#/components/schemas/Slug'
+        title:
           type: string
-          example: EEG Sleep Study
+          example: Motor imagery EEG in stroke rehabilitation
+        organization:
+          type: string
+          example: Wyss Center for Bio and Neuroengineering
+        participants:
+          type: integer
+          minimum: 0
+          example: 48
+        modalities:
+          type: array
+          items:
+            type: string
+          uniqueItems: true
+          example:
+            - EEG
+            - EMG
+        conditions:
+          type: string
+          example: Stroke
+        label_coverage:
+          type: string
+          example: 100%
+        updated_at:
+          type: string
+          format: date-time
+          example: '2026-11-04T23:30:00Z'
+      additionalProperties: false
+
+    DatasetDetail:
+      allOf:
+        - $ref: '#/components/schemas/DatasetSummary'
+        - type: object
+      properties:
         description:
           type: string
-        age_range:
+          example: |
+            This dataset contains EEG and EMG recordings from stroke patients performing motor imagery tasks.
+            The data was collected over multiple sessions and includes detailed annotations of the experimental conditions.
+        metadata:
           type: object
-          properties:
-            min:
-              type: number
-              example: 18
-            max:
-              type: number
-              example: 65
-        gender:
-          type: object
-          description: Number of participants per gender in the dataset.
-          properties:
-            male:
-              type: integer
-              minimum: 0
-              example: 120
-            female:
-              type: integer
-              minimum: 0
-              example: 85
-            other:
-              type: integer
-              minimum: 0
-              example: 2
-            unknown:
-              type: integer
-              minimum: 0
-              example: 3
-          additionalProperties: false
-        modalities:
-          type: object
-          description: Number of recordings per modality.
-          additionalProperties:
-            type: integer
-            minimum: 0
-          example:
-            EEG: 120
-            MRI: 30
-            EKG: 85
+          description: Additional metadata specific to the dataset.
+      additionalProperties: false
+
 
