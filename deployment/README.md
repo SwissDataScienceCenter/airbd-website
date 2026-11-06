@@ -105,6 +105,11 @@ If this step is skipped, Docker Compose is used by default.
 ./scripts/stack-up.sh
 ```
 
+6. Initialize and apply all pending database schema migrations.
+```bash
+./scripts/migrate.sh
+```
+
 To remove the application stack and tear down the Docker Swarm cluster, run the following scripts, respectively:
 
 ```bash
@@ -113,6 +118,5 @@ To remove the application stack and tear down the Docker Swarm cluster, run the 
 ```bash
 ./scripts/swarm-down.sh
 ```
-
 
 

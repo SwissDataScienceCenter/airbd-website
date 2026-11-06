@@ -6,12 +6,12 @@ services:
     command:
       - --config_file=/etc/postgresql/postgresql.conf
     environment:
-      POSTGRES_DB: metastore
+      POSTGRES_DB: airbd
       POSTGRES_USER: metastore
-      POSTGRES_PASSWORD_FILE: /etc/configs/system/password
+      POSTGRES_PASSWORD_FILE: /run/secrets/db.pass
       POSTGRES_HOST_AUTH_METHOD: scram-sha-256
     healthcheck:
-      test: ["CMD", "pg_isready", "-d", "metastore", "-U", "metastore"]
+      test: ["CMD", "pg_isready", "-d", "airbd", "-U", "metastore"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -24,7 +24,7 @@ services:
         gid: "70"
     secrets:
       - source: metastore.pass
-        target: /etc/configs/system/password
+        target: /run/secrets/db.pass
         mode: 0o400
         uid: "70"
         gid: "70"

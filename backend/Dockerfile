@@ -6,7 +6,10 @@ COPY go.mod go.sum ./
 RUN go mod download
 
 COPY . .
-RUN go build -o catalog ./cmd/app
+
+RUN CGO_ENABLED=0 go build -o catalog ./cmd/app
+
+RUN go install github.com/pressly/goose/v3/cmd/goose@v3.26.0
 
 FROM alpine:3.19
 
@@ -18,6 +21,8 @@ EXPOSE 8080/tcp
 WORKDIR /app
 
 COPY --from=build /app/catalog /app/catalog
+COPY --from=build /go/bin/goose /usr/local/bin/goose
+COPY --chmod=755 ./goose.sh /app/goose.sh
 
 ENTRYPOINT ["/sbin/tini", "-g", "--"]
 CMD ["./catalog"]
