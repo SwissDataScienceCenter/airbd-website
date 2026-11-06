@@ -1,4 +1,5 @@
 BIN=catalog
+IMAGE_TAG?=latest
 
 API_SPECS=../deployment/api/apispec.yaml
 
@@ -23,7 +24,7 @@ clean:
 
 .PHONY: image-build
 image-build:
-	docker buildx build -t ghcr.io/swissdatasciencecenter/airbd-website-backend:dev .
+	docker buildx build -t ghcr.io/swissdatasciencecenter/airbd-website-backend:$(IMAGE_TAG) .
 
 .PHONY: gen-oapi
 gen-oapi: ./internal/oapi/server.go
