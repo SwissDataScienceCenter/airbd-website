@@ -16,7 +16,7 @@ migrate_up() {
 	--network airbd_net \
 	--volume "${root_dir}/db/migrations:/app/db/migrations:ro" \
 	--volume "${root_dir}/runtime/secrets/metastore.pass:/run/secrets/db.pass" \
-	--rm "ghcr.io/swissdatasciencecenter/airbd-website-backend:${IMAGE_TAG}" \
+	--rm "ghcr.io/swissdatasciencecenter/airbd-website-backend:${IMAGE_TAG:-latest}" \
 	/app/goose.sh up
 }
 
