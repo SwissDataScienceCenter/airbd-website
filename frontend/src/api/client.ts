@@ -1,8 +1,30 @@
-import { fakeDatasets } from "../mocks/handlers";
+import { fakeDatasets, getFakeDatasets } from "../mocks/handlers";
+import type { getDatasetsParams, getDatasetsResponse } from "../api/api.types";
 
-export async function testApi() {
-  const baseUrl = "http://backend:8080";
-  const url = `${baseUrl}/catalog/metadata?limit=20&offset=0`;
+const baseUrl = process.env.API_URL || "http://backend:8080";
+
+export async function getDatasets(
+  params: getDatasetsParams = {},
+): Promise<getDatasetsResponse> {
+  const { limit = 20, offset = 0, sort = [], filter = {} } = params;
+  if (process.env.NODE_ENV === "development") {
+    return await getFakeDatasets(limit, offset);
+  }
+
+  const url = new URL(`${baseUrl}/datasets`);
+
+  // Set query parameters
+  url.searchParams.set("limit", limit.toString());
+  url.searchParams.set("offset", offset.toString());
+
+  if (sort.length > 0) {
+    url.searchParams.set("sort", sort.join(","));
+  }
+
+  if (Object.keys(filter).length > 0) {
+    url.searchParams.set("filter", JSON.stringify(filter));
+  }
+
   try {
     const response = await fetch(url);
     if (!response.ok) {
@@ -10,27 +32,23 @@ export async function testApi() {
     }
     return await response.json();
   } catch {
-    return {};
+    return { limit: 0, offset: 0, total: 0, results: [] };
   }
-}
-
-export async function getDatasets(query?: string | null) {
-  // Simulate a network delay for demonstration purposes
-  await new Promise((resolve) => setTimeout(resolve, 500));
-  let datasets = await fakeDatasets.getAll();
-  if (query) {
-    datasets = datasets.filter((dataset) =>
-      dataset.title?.toLowerCase().includes(query.toLowerCase()),
-    );
-  }
-  return datasets;
-}
-
-export async function getLatestDatasets(limit: number = 4) {
-  const datasets = await fakeDatasets.getAll();
-  return datasets.slice(0, limit);
 }
 
 export async function getDataset(id: string) {
-  return fakeDatasets.get(id);
+  if (process.env.NODE_ENV === "development") {
+    return fakeDatasets.get(id);
+  }
+
+  const url = new URL(`${baseUrl}/datasets/${id}`);
+  try {
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(`Failed to fetch data: ${response.statusText}`);
+    }
+    return await response.json();
+  } catch {
+    return null;
+  }
 }

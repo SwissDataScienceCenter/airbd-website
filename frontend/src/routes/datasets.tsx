@@ -14,8 +14,7 @@ export function meta(_args: Route.MetaArgs) {
 
 export async function loader() {
   // TODO: display loading indicator while fetching datasets
-  const datasets = await getDatasets();
-  return { datasets };
+  return { datasets: await getDatasets() };
 }
 
 export default function Datasets({ loaderData }: Route.ComponentProps) {
@@ -28,7 +27,7 @@ export default function Datasets({ loaderData }: Route.ComponentProps) {
         says what is in it, who is in it, whether it is ready for your work and
         how to get access.
       </p>
-      <DatasetList datasets={datasets} />
+      <DatasetList datasets={datasets.results} />
     </>
   );
 }

@@ -50,7 +50,7 @@ Table users [headercolor: #175e7a] {
 	email text
 	username text
 	display_name text
-    organisation uuid [ not null, ref: > organisations.id ]
+  organisation uuid [ not null, ref: > organisations.id ]
 	role user_role [ default: 'user' ]
 	created_at timestamptz [ not null ]
 	updated_at timestamptz [ not null ]
@@ -96,23 +96,31 @@ Ref: dataset_user_roles.user_id - users.id
 
 Table datasets [headercolor: #27ae60] {
 	id uuid [ pk, default: `gen_random_uuid()` ]
-    slug varchar(255) [ not null, unique, note: 'Unique identifier for the dataset, used in linux paths, ACLs / groups' ]
+  slug varchar(255) [ not null, unique, note: 'Unique identifier for the dataset, used in linux paths, ACLs / groups, should be immutable' ]
 	title varchar(255) [ not null ]
 	description text
   owner_id uuid [ not null, ref: > users.id, note: 'User who owns the dataset and has full control over it' ]
 	created_at timestamptz [ default: `NOW()` ]
 	updated_at timestamptz [ default: `NOW()` ]
 	metadata jsonb [ note: 'Dataset metadata (eg. custodian, authors, keywords, etc.)' ]
+
+  indexes {
+    (slug) [ unique, name: 'idx_datasets_slug' ]
+  }
 }
 
 Table projects [headercolor: #e65a2b] {
   id uuid [ pk, default: `gen_random_uuid()` ]
-  slug varchar(255) [ not null, unique, note: 'Unique identifier for the project, used in linux paths, ACLs / groups' ]
+  slug varchar(255) [ not null, unique, note: 'Unique identifier for the project, used in linux paths, ACLs / groups, should be immutable' ]
   title varchar(255) [ not null ]
   description text
   created_at timestamptz [ default: `NOW()` ]
   updated_at timestamptz [ default: `NOW()` ]
   metadata jsonb [ note: 'Project metadata' ]
+
+  indexes {
+    (slug) [ unique, name: 'idx_projects_slug' ]
+  }
 }
 
 Table project_dataset_shares [headercolor: #e65a2b] {

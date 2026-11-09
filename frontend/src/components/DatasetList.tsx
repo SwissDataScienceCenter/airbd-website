@@ -12,7 +12,7 @@ export default function DatasetList({
       {datasets.map((dataset) => (
         <li key={dataset.id}>
           <Link to={`/datasets/${dataset.id}`}>{dataset.title}</Link> (updated:{" "}
-          {formatDate(dataset.updatedAt)})
+          {formatDate(new Date(dataset.updated_at))})
         </li>
       ))}
     </ul>
