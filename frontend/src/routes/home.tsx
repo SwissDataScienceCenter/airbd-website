@@ -2,7 +2,10 @@ import { Link } from "react-router";
 import type { Route } from "./+types/home";
 import { getDatasets } from "../api/client";
 import DatasetList from "../components/DatasetList";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { SquareArrowUpRightEnter } from "lucide-react";
+import { cn } from "cn";
 
 export function meta(_args: Route.MetaArgs) {
   return [
@@ -38,35 +41,57 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           data, and partner projects develop clinical algorithms where the data
           lives.
         </p>
-        <ul className="list-disc list-inside space-y-2">
-          <li>
-            <Button variant="link" className="text-lg">
-              <Link
-                to="https://wysscenter.ch/ai-hub/"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                What is the AI Hub? &#8599;
-              </Link>
-            </Button>
-          </li>
-          <li>
-            <Button variant="link" className="text-lg">
-              <Link to="/what-is-airbd">What is AIR.BD?</Link>
-            </Button>
-          </li>
-          <li>
-            <Button variant="link" className="text-lg">
-              <Link to="/datasets">Browse Datasets</Link>
-            </Button>
-          </li>
-        </ul>
+        <div className="grid grid-cols-2 gap-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>What is AIR.BD?</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p>
+                AIR.BD, the AI-Ready Brain Data Platform, is a secure data
+                commons for brain research. It brings clinical brain data, the
+                computing to analyse it and the governance to share it together
+                on one platform, so that analyses, AI models and clinical tools
+                are built where the data is kept.
+              </p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle>
+                <div className="flex items-center gap-2">
+                  <span>What is the AI Hub?</span>
+                  <Link
+                    to="https://wysscenter.ch/ai-hub/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <SquareArrowUpRightEnter className="size-5" />
+                  </Link>
+                </div>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p>
+                Geneva&apos;s hub for AI in care, health and neurotechnology,
+                founded by the Geneva University Hospitals, the Canton of Geneva
+                and the Wyss Center.
+              </p>
+            </CardContent>
+          </Card>
+        </div>
       </div>
       <div>
         <h2 className="text-2xl font-bold mb-4">Recently updated</h2>
-        <Button variant="link" className="text-lg mb-4">
-          <Link to="/datasets">All Datasets</Link>
-        </Button>
+        <Link
+          to="/datasets"
+          className={cn(
+            buttonVariants({ variant: "link", size: "sm" }),
+            "text-lg mb-4",
+          )}
+        >
+          All Datasets
+        </Link>
         <DatasetList datasets={datasets.results} />
       </div>
     </>

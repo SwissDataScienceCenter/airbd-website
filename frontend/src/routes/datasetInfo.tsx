@@ -1,6 +1,8 @@
 import type { Route } from "./+types/datasetInfo";
 import { getDataset } from "../api/client";
 import { Link } from "react-router";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "cn";
 
 export function meta(_args: Route.MetaArgs) {
   return [
@@ -23,14 +25,21 @@ export async function loader({ params }: Route.LoaderArgs) {
 export default function DatasetInfo({ loaderData }: Route.ComponentProps) {
   const { datasetInfo } = loaderData;
   return (
-    <>
-      <br />
-      <Link to="/datasets">All Datasets</Link>
-      <h1>{datasetInfo.title}</h1>
-      <p>
+    <div>
+      <Link
+        to="/datasets"
+        className={cn(
+          buttonVariants({ variant: "link", size: "sm" }),
+          "text-lg mb-4",
+        )}
+      >
+        All Datasets
+      </Link>
+      <h1 className="text-3xl font-bold mb-4">{datasetInfo.title}</h1>
+      <p className="text-lg">
         <b>Description:</b>{" "}
         {datasetInfo.description || "No description available."}
       </p>
-    </>
+    </div>
   );
 }

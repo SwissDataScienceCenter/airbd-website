@@ -27,10 +27,6 @@ const navigationData: NavigationSection[] = [
     href: "/",
   },
   {
-    title: "What is AIR.BD?",
-    href: "/what-is-airbd",
-  },
-  {
     title: "Datasets",
     href: "/datasets",
   },
@@ -76,10 +72,7 @@ export default function Navbar() {
                     <NavigationMenuItem key={navItem.title}>
                       <NavigationMenuLink
                         render={<NavLink to={navItem.href} />}
-                        className={
-                          "px-2 lg:px-4 py-2 text-sm font-medium rounded-full text-muted-foreground hover:text-foreground hover:bg-background outline outline-transparent hover:outline-border hover:shadow-xs transition tracking-normal"
-                        }
-                        // TODO: Add active class when the link is active
+                        className="px-2 lg:px-4 py-2 text-sm font-medium rounded-full text-muted-foreground hover:text-foreground hover:bg-background outline outline-transparent hover:outline-border hover:shadow-xs transition tracking-normal aria-[current=page]:bg-background aria-[current=page]:text-foreground aria-[current=page]:shadow-xs"
                       >
                         {navItem.title}
                       </NavigationMenuLink>
