@@ -11,13 +11,8 @@ usage() {
 	EOF
 }
 
-migrate_up() {
-  docker run \
-	--network airbd_net \
-	--volume "${root_dir}/db/migrations:/app/db/migrations:ro" \
-	--volume "${root_dir}/runtime/secrets/metastore.pass:/run/secrets/db.pass" \
-	--rm "ghcr.io/swissdatasciencecenter/airbd-website-backend:${IMAGE_TAG:-latest}" \
-	/app/goose.sh up
+check_swarm() {
+    [[ "$(docker info --format '{{.Swarm.ControlAvailable}}')" == 'true' ]]
 }
 
 main() {
@@ -35,7 +30,18 @@ main() {
   # shellcheck disable=SC1091
   source .env
 
-  migrate_up
+  if check_swarm; then
+	container_id="$(docker ps --quiet --filter label=com.docker.swarm.service.name=airbd_backend|head -1)"
+  else
+    container_id="$(docker compose -p airbd ps --quiet backend|head -1)"
+  fi
+
+  if [[ -z "${container_id}" ]]; then
+    printf 'ERROR - backend service not found.\n' >&2
+      return 1
+  fi
+
+  docker exec "${container_id}" /app/goose.sh up
 }
 
 main "$@"

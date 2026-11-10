@@ -9,6 +9,11 @@ services:
       timeout: 5s
       retries: 5
       start_period: 20s
+    secrets:
+      - source: metastore.pass
+        target: /run/secrets/db.pass
+        mode: 0o400
+
     deploy:
       restart_policy:
         condition: on-failure

@@ -45,10 +45,6 @@ configs:
   metastore.conf:
     file: ../configs/metastore/postgresql.conf
 
-secrets:
-  metastore.pass:
-    file: ../runtime/secrets/metastore.pass
-
 volumes:
   metastore_data:
     name: metastore_data
