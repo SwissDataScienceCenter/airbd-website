@@ -74,7 +74,7 @@ func (h *DatasetsHandler) GetDataset(
 			"metadata":       map[string]interface{}{},
 		})
 	case "7b2e91a4-8c63-4d5f-a129-6e4f3b82c701":
-		return ctx.JSON(404, map[string]interface{}{
+		return ctx.JSON(200, map[string]interface{}{
 			"id":             "7b2e91a4-8c63-4d5f-a129-6e4f3b82c701",
 			"slug":           "resting-state-eeg-alzheimers",
 			"title":          "Resting-state EEG analysis in Alzheimer's disease",

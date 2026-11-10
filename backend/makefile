@@ -3,13 +3,22 @@ IMAGE_TAG?=latest
 
 API_SPECS=../deployment/api/apispec.yaml
 
+.PHONY: help
+help:
+	@echo "check-lint:    run golangci linter"
+	@echo "check-vuln:    check for vulnerabilities"
+	@echo "check-all:     run all checks"
+	@echo "image-build:   build docker image"
+	@echo "gen-oapi:      regenerate ./internal/oapi code from openapi"
+	@echo "clean:         remove build"
+
 .PHONY: check-lint
 check-lint:
-	golangci-lint run ./...
+	@golangci-lint run ./...
 
 .PHONY: check-vuln
 check-vuln:
-	govulncheck --show verbose ./...
+	@govulncheck --show verbose ./...
 
 .PHONY: check-all
 check-all: check-lint check-vuln
@@ -23,7 +32,7 @@ clean:
 	rm -rf build
 
 .PHONY: image-build
-image-build:
+image-build: check-lint
 	docker buildx build -t ghcr.io/swissdatasciencecenter/airbd-website-backend:$(IMAGE_TAG) .
 
 .PHONY: gen-oapi
