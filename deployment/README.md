@@ -100,14 +100,9 @@ initialize and configure the Swarm cluster:
 ```
 If this step is skipped, Docker Compose is used by default.
 
-5. Deploy the application stack:
+5. Deploy the application stack. The application automatically applies all pending database schema migrations during startup:
 ```bash
 ./scripts/stack-up.sh
-```
-
-6. Initialize and apply all pending database schema migrations.
-```bash
-./scripts/migrate.sh
 ```
 
 To remove the application stack and tear down the Docker Swarm cluster, run the following scripts, respectively:
