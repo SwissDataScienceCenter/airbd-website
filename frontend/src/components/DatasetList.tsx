@@ -8,7 +8,7 @@ export default function DatasetList({
   datasets: DatasetRecord[];
 }) {
   return datasets.length > 0 ? (
-    <ul>
+    <ul className="list-disc list-inside space-y-2">
       {datasets.map((dataset) => (
         <li key={dataset.id}>
           <Link to={`/datasets/${dataset.id}`}>{dataset.title}</Link> (updated:{" "}
