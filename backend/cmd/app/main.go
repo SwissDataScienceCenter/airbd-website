@@ -21,7 +21,12 @@ func main() {
 	// Public facing HTTP server.
 	e := echo.New()
 
-	datasetsHandler := api.NewDatasetsHandler()
+	datasetsHandler, err := api.NewDatasetsHandler(ctx)
+	if err != nil {
+		e.Logger.Fatal("failed to initialize datasets handler: ", err)
+	}
+	defer datasetsHandler.Close()
+
 	oapi.RegisterHandlers(e, datasetsHandler)
 
 	// Internal HTTP server.

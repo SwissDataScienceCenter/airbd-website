@@ -2,16 +2,36 @@ package api
 
 import (
 	"catalog/internal/oapi"
+	"context"
+	"fmt"
+	"time"
+
+	"catalog/internal/db"
 
 	"github.com/labstack/echo/v4"
 )
 
 type DatasetsHandler struct {
-	// Database connection, query repository, etc.
+	Pool *db.Pool
 }
 
-func NewDatasetsHandler() *DatasetsHandler {
-	return &DatasetsHandler{}
+func NewDatasetsHandler(ctx context.Context) (*DatasetsHandler, error) {
+	handler := &DatasetsHandler{}
+	handler.Pool = &db.Pool{}
+	if err := handler.Pool.Open(ctx, 30*time.Second); err != nil {
+		return nil, fmt.Errorf("initializing datasets handler: %w", err)
+	}
+
+	if err := handler.Pool.Up(ctx); err != nil {
+		return nil, fmt.Errorf("migrating database: %w", err)
+	}
+	return handler, nil
+}
+
+func (h *DatasetsHandler) Close() {
+	if h.Pool != nil {
+		h.Pool.Close()
+	}
 }
 
 func (h *DatasetsHandler) GetDatasets(

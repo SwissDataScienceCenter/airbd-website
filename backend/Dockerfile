@@ -1,4 +1,3 @@
-# FROM golang:1.26 AS build
 FROM golang:1.27-alpine AS build
 WORKDIR /app
 
@@ -23,7 +22,6 @@ WORKDIR /app
 COPY --from=build /app/catalog /app/catalog
 COPY --from=build /go/bin/goose /usr/local/bin/goose
 COPY --chmod=755 ./goose.sh /app/goose.sh
-COPY --chmod=755 ./internal/db/migrations /app/db/migrations
 
 ENTRYPOINT ["/sbin/tini", "-g", "--"]
 CMD ["./catalog"]
