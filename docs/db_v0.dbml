@@ -1,0 +1,88 @@
+Project "AIR-BD" {
+  database_type: 'PostgreSQL'
+  Note: 'DB schema for AIR-BD v0'
+}
+
+Table datasets [headercolor: #27ae60] {
+	id uuid [ pk, default: `gen_random_uuid()` ]
+  slug varchar(255) [ not null, unique, note: 'Unique identifier for the dataset, used in linux paths, ACLs / groups, should be immutable' ]
+	title varchar(255) [ not null ]
+	description text
+  age_range int4range [ note: 'Age range of participants in the dataset' ]
+  participants int [ note: 'Number of participants in the dataset' ]
+  created_at timestamptz [ default: `NOW()` ]
+	updated_at timestamptz [ default: `NOW()` ]
+
+  indexes {
+    (slug) [ unique, name: 'idx_datasets_slug' ]
+  }
+}
+
+// For recording modalities
+Table modalities [headercolor: #175e7a] {
+  id uuid [ pk, default: `gen_random_uuid()` ]
+  name varchar(255) [ not null ]
+}
+
+Table dataset_modalities [headercolor: #27ae60] {
+  id uuid [ pk, default: `gen_random_uuid()` ]
+  dataset_id uuid [ not null, ref: > datasets.id ]
+  modality_id uuid [ not null, ref: > modalities.id ]
+
+  indexes {
+    (dataset_id, modality_id) [ unique, name: 'idx_dataset_modalities_unique' ]
+  }
+}
+Ref: dataset_modalities.dataset_id    > datasets.id
+Ref: dataset_modalities.modality_id   > modalities.id
+
+Table conditions [headercolor: #175e7a] {
+  id uuid [ pk, default: `gen_random_uuid()` ]
+  name varchar(255) [ not null ]
+}
+
+Table dataset_conditions [headercolor: #27ae60] {
+  id uuid [ pk, default: `gen_random_uuid()` ]
+  dataset_id uuid [ not null, ref: > datasets.id ]
+  condition_id uuid [ not null, ref: > conditions.id ]
+
+  indexes {
+    (dataset_id, condition_id) [ unique, name: 'idx_dataset_conditions_unique' ]
+  }
+}
+Ref: dataset_conditions.dataset_id    > datasets.id
+Ref: dataset_conditions.condition_id  > conditions.id
+
+Table tasks [headercolor: #175e7a] {
+  id uuid [ pk, default: `gen_random_uuid()` ]
+  name varchar(255) [ not null ]
+}
+
+Table dataset_tasks [headercolor: #27ae60] {
+  id uuid [ pk, default: `gen_random_uuid()` ]
+  dataset_id uuid [ not null, ref: > datasets.id ]
+  task_id uuid [ not null, ref: > tasks.id ]
+
+  indexes {
+    (dataset_id, task_id) [ unique, name: 'idx_dataset_tasks_unique' ]
+  }
+}
+Ref: dataset_tasks.dataset_id    > datasets.id
+Ref: dataset_tasks.task_id       > tasks.id
+
+Table organizations [headercolor: #175e7a] {
+  id uuid [ pk, default: `gen_random_uuid()` ]
+  name varchar(255) [ not null ]
+}
+
+Table dataset_organizations [headercolor: #27ae60] {
+  id uuid [ pk, default: `gen_random_uuid()` ]
+  dataset_id uuid [ not null, ref: > datasets.id ]
+  organization_id uuid [ not null, ref: > organizations.id ]
+
+  indexes {
+    (dataset_id, organization_id) [ unique, name: 'idx_dataset_organizations_unique' ]
+  }
+}
+Ref: dataset_organizations.dataset_id    > datasets.id
+Ref: dataset_organizations.organization_id > organizations.id
