@@ -1,7 +1,7 @@
 import type { Route } from "./+types/datasets";
 import { getDatasets } from "@/api/client";
 import { Container } from "@/components/Container";
-import DatasetList from "@/components/DatasetList";
+import DatasetTable from "@/components/DatasetTable";
 
 export function meta(_args: Route.MetaArgs) {
   return [
@@ -30,7 +30,7 @@ export default function Datasets({ loaderData }: Route.ComponentProps) {
         says what is in it, who is in it, whether it is ready for your work and
         how to get access.
       </p>
-      <DatasetList datasets={datasets.results} />
+      <DatasetTable datasets={datasets} />
     </Container>
   );
 }
