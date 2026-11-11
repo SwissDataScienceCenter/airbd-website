@@ -5,9 +5,10 @@
 -- ENUMS
 -- ============================================================
 
-CREATE TYPE user_role AS ENUM (
-    'admin',
-    'user'
+CREATE TYPE gender_type AS ENUM (
+    'female',
+    'male',
+    'undisclosed'
 );
 
 -- ============================================================
@@ -32,10 +33,13 @@ CREATE TABLE users (
     username TEXT UNIQUE,
     display_name TEXT,
     organisation_id UUID NOT NULL REFERENCES organisations(id),
-    role user_role NOT NULL DEFAULT 'user',
+    role VARCHAR(32) NOT NULL DEFAULT 'user',
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    metadata JSONB NOT NULL DEFAULT '{}'::jsonb
+    metadata JSONB NOT NULL DEFAULT '{}'::jsonb,
+
+    CONSTRAINT users_role_check
+        CHECK (role IN ('admin', 'user'))
 );
 
 CREATE INDEX idx_users_organisation
@@ -67,24 +71,20 @@ CREATE TABLE participants (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     dataset_id UUID NOT NULL REFERENCES datasets(id) ON DELETE CASCADE,
     label VARCHAR(255) NOT NULL,
-    age_min INTEGER,
-    age_max INTEGER,
-    gender VARCHAR(50),
+    age_range INT4RANGE,
+    gender gender_type,
     metadata JSONB NOT NULL DEFAULT '{}'::jsonb,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 
-    CONSTRAINT participants_age_min_check
-        CHECK (age_min IS NULL OR age_min >= 0),
-
-    CONSTRAINT participants_age_max_check
-        CHECK (age_max IS NULL OR age_max >= 0),
-
     CONSTRAINT participants_age_range_check
         CHECK (
-            age_min IS NULL
-            OR age_max IS NULL
-            OR age_min <= age_max
+            age_range IS NULL
+            OR (
+                NOT isempty(age_range)
+                AND (lower_inf(age_range) OR lower(age_range) >= 0)
+                AND (upper_inf(age_range) OR upper(age_range) >= 0)
+            )
         ),
 
     CONSTRAINT participants_dataset_label_unique
@@ -144,5 +144,5 @@ DROP TABLE IF EXISTS datasets;
 DROP TABLE IF EXISTS users;
 DROP TABLE IF EXISTS organisations;
 
-DROP TYPE IF EXISTS user_role;
+DROP TYPE IF EXISTS gender_type;
 

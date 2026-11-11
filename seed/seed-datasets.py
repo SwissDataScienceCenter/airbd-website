@@ -403,7 +403,7 @@ def create_participants(
         age_max = min(90, age_min + rng.randint(0, 10))
 
         gender = rng.choices(
-            ["female", "male", "other", None],
+            ["female", "male", "undisclosed", None],
             weights=[0.49, 0.48, 0.02, 0.01],
             k=1,
         )[0]
@@ -422,12 +422,11 @@ def create_participants(
             """
             INSERT INTO participants (
                 id, dataset_id, label,
-                age_min, age_max, gender, metadata
+                age_range, gender, metadata
             )
-            VALUES (%s, %s, %s, %s, %s, %s, %s)
+            VALUES (%s, %s, %s, int4range(%s, %s, '[]'), %s, %s)
             ON CONFLICT (id) DO UPDATE SET
-                age_min = EXCLUDED.age_min,
-                age_max = EXCLUDED.age_max,
+                age_range = EXCLUDED.age_range,
                 gender = EXCLUDED.gender,
                 metadata = EXCLUDED.metadata,
                 updated_at = NOW()
