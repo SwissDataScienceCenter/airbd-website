@@ -2,7 +2,7 @@ FROM python:3.15-alpine
 
 WORKDIR /app
 
-RUN pip3 install "psycopg[binary]" Faker
+RUN pip install "psycopg[binary]>=3.2"
 
 COPY ./seed-datasets.py /app/seed-datasets.py
 
