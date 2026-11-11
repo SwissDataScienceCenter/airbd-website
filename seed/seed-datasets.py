@@ -1,199 +1,23 @@
 #!/usr/bin/env python3
 
 import argparse
+import json
 import os
 import uuid
+from pathlib import Path
 from urllib.parse import quote
 
 import psycopg
 
 
-NAMESPACE = uuid.UUID("d2c6b9c0-9f3e-4d81-a832-5d8b1e8c1234")
+NAMESPACE = uuid.UUID(
+    "d2c6b9c0-9f3e-4d81-a832-5d8b1e8c1234"
+)
 
 
 def stable_id(kind: str, key: str) -> uuid.UUID:
     """Generate a deterministic UUID for an entity."""
     return uuid.uuid5(NAMESPACE, f"{kind}:{key}")
-
-
-# ---------------------------------------------------------------------
-# Seed definitions
-# ---------------------------------------------------------------------
-
-MODALITIES = [
-    "Magnetic Resonance Imaging",
-    "Electroencephalography",
-    "Magnetoencephalography",
-    "Positron Emission Tomography",
-    "Computed Tomography",
-    "Electronic Health Records",
-    "Functional MRI",
-    "Diffusion MRI",
-    "Structural MRI",
-    "Eye Tracking",
-    "Motion Capture",
-    "Genomics",
-]
-
-CONDITIONS = [
-    "Healthy Control",
-    "Alzheimer's Disease",
-    "Parkinson's Disease",
-    "Epilepsy",
-    "Multiple Sclerosis",
-    "Stroke",
-    "Depression",
-    "Schizophrenia",
-    "Autism Spectrum Disorder",
-    "Mild Cognitive Impairment",
-    "Traumatic Brain Injury",
-    "Anxiety Disorder",
-]
-
-TASKS = [
-    "Resting State",
-    "Motor Task",
-    "Working Memory",
-    "Visual Stimulation",
-    "Auditory Stimulation",
-    "Oddball Task",
-    "Go / No-Go",
-    "N-Back",
-    "Flanker Task",
-    "Language Processing",
-    "Emotional Processing",
-    "Sleep Monitoring",
-]
-
-ORGANIZATIONS = [
-    "Swiss Neuroinformatics Institute",
-    "University Hospital Zurich",
-    "Geneva Biomedical Research Center",
-    "University of Zurich",
-    "ETH Zurich",
-    "Lausanne University Hospital",
-    "University of Basel",
-    "University of Bern",
-]
-
-
-DATASETS = [
-    {
-        "slug": "healthy-brain-mri",
-        "title": "Healthy Brain MRI",
-        "description": "Synthetic dataset of healthy brain MRI scans.",
-        "age_range": (18, 80),
-        "participants": 50,
-        "modalities": [
-            "Magnetic Resonance Imaging",
-            "Structural MRI",
-            "Functional MRI",
-        ],
-        "conditions": ["Healthy Control"],
-        "tasks": ["Resting State"],
-        "organizations": [
-            "University Hospital Zurich",
-            "Swiss Neuroinformatics Institute",
-        ],
-    },
-    {
-        "slug": "epilepsy-eeg",
-        "title": "Epilepsy EEG Study",
-        "description": "Synthetic EEG recordings for epilepsy research.",
-        "age_range": (18, 75),
-        "participants": 80,
-        "modalities": [
-            "Electroencephalography",
-            "Magnetic Resonance Imaging",
-        ],
-        "conditions": ["Epilepsy"],
-        "tasks": [
-            "Resting State",
-            "Oddball Task",
-            "Sleep Monitoring",
-        ],
-        "organizations": [
-            "University Hospital Zurich",
-            "Geneva Biomedical Research Center",
-        ],
-    },
-    {
-        "slug": "neurodegeneration",
-        "title": "Neurodegeneration Study",
-        "description": "Synthetic multimodal neurodegeneration dataset.",
-        "age_range": (45, 90),
-        "participants": 100,
-        "modalities": [
-            "Magnetic Resonance Imaging",
-            "Positron Emission Tomography",
-            "Electroencephalography",
-        ],
-        "conditions": [
-            "Alzheimer's Disease",
-            "Parkinson's Disease",
-            "Mild Cognitive Impairment",
-        ],
-        "tasks": [
-            "Resting State",
-            "Working Memory",
-            "Motor Task",
-        ],
-        "organizations": [
-            "University Hospital Zurich",
-            "ETH Zurich",
-            "University of Basel",
-        ],
-    },
-    {
-        "slug": "cognitive-development",
-        "title": "Cognitive Development Study",
-        "description": "Synthetic dataset covering cognitive development.",
-        "age_range": (6, 25),
-        "participants": 35,
-        "modalities": [
-            "Functional MRI",
-            "Electroencephalography",
-            "Eye Tracking",
-        ],
-        "conditions": ["Healthy Control"],
-        "tasks": [
-            "Working Memory",
-            "Visual Stimulation",
-            "Language Processing",
-        ],
-        "organizations": [
-            "University of Zurich",
-            "University of Bern",
-        ],
-    },
-    {
-        "slug": "multimodal-pilot",
-        "title": "Multimodal Research Pilot",
-        "description": "Synthetic multimodal research dataset.",
-        "age_range": (18, 65),
-        "participants": 20,
-        "modalities": [
-            "Magnetic Resonance Imaging",
-            "Electroencephalography",
-            "Magnetoencephalography",
-            "Motion Capture",
-        ],
-        "conditions": [
-            "Healthy Control",
-            "Depression",
-        ],
-        "tasks": [
-            "Motor Task",
-            "Working Memory",
-            "Emotional Processing",
-        ],
-        "organizations": [
-            "Swiss Neuroinformatics Institute",
-            "ETH Zurich",
-            "Lausanne University Hospital",
-        ],
-    },
-]
 
 
 # ---------------------------------------------------------------------
@@ -207,22 +31,32 @@ def connect():
         url_file = os.environ.get("DATABASE_URL_FILE")
 
         if url_file:
-            with open(url_file, encoding="utf-8") as f:
-                database_url = f.read().strip()
+            database_url = Path(url_file).read_text(
+                encoding="utf-8"
+            ).strip()
 
     if not database_url:
-        database_name = os.environ.get("DATABASE_NAME", "airbd")
-        database_user = os.environ.get("DATABASE_USER", "metastore")
-        database_host = os.environ.get("DATABASE_HOST", "metastore")
-        database_port = os.environ.get("DATABASE_PORT", "5432")
+        database_name = os.environ.get(
+            "DATABASE_NAME", "airbd"
+        )
+        database_user = os.environ.get(
+            "DATABASE_USER", "metastore"
+        )
+        database_host = os.environ.get(
+            "DATABASE_HOST", "metastore"
+        )
+        database_port = os.environ.get(
+            "DATABASE_PORT", "5432"
+        )
         password_file = os.environ.get(
             "DATABASE_PASSWORD_FILE",
             "/run/secrets/db.pass",
         )
 
         if os.path.isfile(password_file):
-            with open(password_file, encoding="utf-8") as f:
-                password = f.read().strip()
+            password = Path(password_file).read_text(
+                encoding="utf-8"
+            ).strip()
 
             database_url = (
                 f"postgresql://{quote(database_user, safe='')}:"
@@ -241,18 +75,161 @@ def connect():
 
 
 # ---------------------------------------------------------------------
+# Catalog loading and validation
+# ---------------------------------------------------------------------
+
+def load_catalog(path: Path) -> list[dict]:
+    with path.open(encoding="utf-8") as f:
+        catalog = json.load(f)
+
+    if not isinstance(catalog, dict):
+        raise ValueError("Catalog root must be a JSON object.")
+
+    records = catalog.get("records")
+
+    if not isinstance(records, list):
+        raise ValueError("'records' must be an array.")
+
+    if not records:
+        raise ValueError("Catalog contains no records.")
+
+    slugs = set()
+
+    for index, record in enumerate(records):
+        prefix = f"records[{index}]"
+
+        if not isinstance(record, dict):
+            raise ValueError(f"{prefix} must be an object.")
+
+        slug = record.get("slug")
+        name = record.get("Name")
+
+        if not isinstance(slug, str) or not slug.strip():
+            raise ValueError(f"{prefix}.slug is required.")
+
+        if not isinstance(name, str) or not name.strip():
+            raise ValueError(f"{prefix}.Name is required.")
+
+        if len(slug) > 255 or len(name) > 255:
+            raise ValueError(
+                f"{prefix}: slug and Name must be "
+                "at most 255 characters."
+            )
+
+        if slug in slugs:
+            raise ValueError(f"Duplicate dataset slug: {slug}")
+
+        slugs.add(slug)
+
+        description = record.get("Description")
+
+        if description is not None and not isinstance(
+            description, str
+        ):
+            raise ValueError(
+                f"{prefix}.Description must be a string."
+            )
+
+        participants = record.get("Participants")
+
+        if participants is not None:
+            if (
+                isinstance(participants, bool)
+                or not isinstance(participants, int)
+                or participants < 0
+            ):
+                raise ValueError(
+                    f"{prefix}.Participants must be "
+                    "a non-negative integer."
+                )
+
+        age_range = record.get("AgeRange")
+
+        if age_range is not None:
+            if not isinstance(age_range, dict):
+                raise ValueError(
+                    f"{prefix}.AgeRange must be an object."
+                )
+
+            minimum = age_range.get("Min")
+            maximum = age_range.get("Max")
+
+            for label, value in (
+                ("Min", minimum),
+                ("Max", maximum),
+            ):
+                if (
+                    isinstance(value, bool)
+                    or not isinstance(value, int)
+                ):
+                    raise ValueError(
+                        f"{prefix}.AgeRange.{label} "
+                        "must be an integer."
+                    )
+
+            if minimum > maximum:
+                raise ValueError(
+                    f"{prefix}.AgeRange.Min cannot exceed Max."
+                )
+
+        for field in (
+            "Modalities",
+            "Conditions",
+            "Tasks",
+            "Custodians",
+        ):
+            values = record.get(field, [])
+
+            if not isinstance(values, list):
+                raise ValueError(
+                    f"{prefix}.{field} must be an array."
+                )
+
+            for item in values:
+                if not isinstance(item, dict):
+                    raise ValueError(
+                        f"{prefix}.{field} entries must "
+                        "be objects."
+                    )
+
+                description = item.get("Description")
+
+                if (
+                    not isinstance(description, str)
+                    or not description.strip()
+                ):
+                    raise ValueError(
+                        f"{prefix}.{field} entries require "
+                        "a non-empty Description."
+                    )
+
+                if len(description) > 255:
+                    raise ValueError(
+                        f"{prefix}.{field} Description "
+                        "exceeds 255 characters."
+                    )
+
+    return records
+
+
+# ---------------------------------------------------------------------
 # Lookup entities
 # ---------------------------------------------------------------------
 
-def create_lookup_entities(cur, table: str, kind: str, names: list[str]):
+def create_lookup_entities(
+    cur,
+    table: str,
+    kind: str,
+    names: set[str],
+) -> dict[str, uuid.UUID]:
     """
-    Create lookup entities using deterministic IDs.
+    Insert lookup entities and return their IDs.
 
-    Table names are internal constants, not user input.
+    Table names are internal constants, never catalog input.
     """
     entities = {}
 
-    for name in names:
+    for name in sorted(names):
         entity_id = stable_id(kind, name)
 
         cur.execute(
@@ -271,13 +248,32 @@ def create_lookup_entities(cur, table: str, kind: str, names: list[str]):
     return entities
 
 
-def create_datasets(cur):
+def collect_entities(
+    records: list[dict],
+    field: str,
+) -> set[str]:
+    return {
+        item["Description"]
+        for record in records
+        for item in record.get(field, [])
+    }
+
+
+# ---------------------------------------------------------------------
+# Dataset records
+# ---------------------------------------------------------------------
+
+def create_datasets(cur, records: list[dict]):
     datasets = {}
 
-    for dataset in DATASETS:
-        dataset_id = stable_id("dataset", dataset["slug"])
+    for record in records:
+        slug = record["slug"]
+        dataset_id = stable_id("dataset", slug)
 
-        age_range = dataset.get("age_range")
+        age_range = record.get("AgeRange")
+
+        minimum = age_range["Min"] if age_range else None
+        maximum = age_range["Max"] if age_range else None
 
         cur.execute(
             """
@@ -290,8 +286,11 @@ def create_datasets(cur):
                 participants
             )
             VALUES (
-                %s, %s, %s, %s,
-                int4range(%s, %s, '[]'),
+                %s,
+                %s,
+                %s,
+                %s,
+                int4range(%s::integer, %s::integer, '[]'),
                 %s
             )
             ON CONFLICT (slug) DO UPDATE SET
@@ -304,16 +303,16 @@ def create_datasets(cur):
             """,
             (
                 dataset_id,
-                dataset["slug"],
-                dataset["title"],
-                dataset["description"],
-                age_range[0] if age_range else None,
-                age_range[1] if age_range else None,
-                dataset["participants"],
+                slug,
+                record["Name"],
+                record.get("Description"),
+                minimum,
+                maximum,
+                record.get("Participants"),
             ),
         )
 
-        datasets[dataset["slug"]] = cur.fetchone()[0]
+        datasets[slug] = cur.fetchone()[0]
 
     return datasets
 
@@ -322,17 +321,54 @@ def create_datasets(cur):
 # Dataset relationships
 # ---------------------------------------------------------------------
 
+RELATIONSHIPS = {
+    "Modalities": (
+        "dataset_modalities",
+        "modality_id",
+        "modality",
+    ),
+    "Conditions": (
+        "dataset_conditions",
+        "condition_id",
+        "condition",
+    ),
+    "Tasks": (
+        "dataset_tasks",
+        "task_id",
+        "task",
+    ),
+    "Custodians": (
+        "dataset_organizations",
+        "organization_id",
+        "organization",
+    ),
+}
+
+
 def create_dataset_relationships(
     cur,
     dataset_id,
-    dataset,
+    record,
     entities,
     table,
     column,
-    key,
+    kind,
 ):
-    for name in dataset[key]:
+    for item in record.get(
+        next(
+            field
+            for field, config in RELATIONSHIPS.items()
+            if config == (table, column, kind)
+        ),
+        [],
+    ):
+        name = item["Description"]
         entity_id = entities[name]
+
+        relationship_id = stable_id(
+            table,
+            f"{record['slug']}:{name}",
+        )
 
         cur.execute(
             f"""
@@ -342,13 +378,11 @@ def create_dataset_relationships(
                 {column}
             )
             VALUES (%s, %s, %s)
-            ON CONFLICT (dataset_id, {column}) DO NOTHING
+            ON CONFLICT (dataset_id, {column})
+            DO NOTHING
             """,
             (
-                stable_id(
-                    table,
-                    f"{dataset['slug']}:{name}",
-                ),
+                relationship_id,
                 dataset_id,
                 entity_id,
             ),
@@ -356,101 +390,115 @@ def create_dataset_relationships(
 
 
 # ---------------------------------------------------------------------
-# Main
+# Main import
 # ---------------------------------------------------------------------
 
-def seed():
+def seed(records: list[dict]):
     with connect() as conn:
         with conn.cursor() as cur:
 
+            # Gather all global lookup entities.
             modalities = create_lookup_entities(
                 cur,
                 "modalities",
                 "modality",
-                MODALITIES,
+                collect_entities(records, "Modalities"),
             )
 
             conditions = create_lookup_entities(
                 cur,
                 "conditions",
                 "condition",
-                CONDITIONS,
+                collect_entities(records, "Conditions"),
             )
 
             tasks = create_lookup_entities(
                 cur,
                 "tasks",
                 "task",
-                TASKS,
+                collect_entities(records, "Tasks"),
             )
 
             organizations = create_lookup_entities(
                 cur,
                 "organizations",
                 "organization",
-                ORGANIZATIONS,
+                collect_entities(records, "Custodians"),
             )
 
-            datasets = create_datasets(cur)
+            datasets = create_datasets(cur, records)
 
-            for dataset in DATASETS:
-                dataset_id = datasets[dataset["slug"]]
+            entity_maps = {
+                "Modalities": modalities,
+                "Conditions": conditions,
+                "Tasks": tasks,
+                "Custodians": organizations,
+            }
 
-                create_dataset_relationships(
-                    cur,
-                    dataset_id,
-                    dataset,
-                    modalities,
-                    "dataset_modalities",
-                    "modality_id",
-                    "modalities",
-                )
+            for record in records:
+                dataset_id = datasets[record["slug"]]
 
-                create_dataset_relationships(
-                    cur,
-                    dataset_id,
-                    dataset,
-                    conditions,
-                    "dataset_conditions",
-                    "condition_id",
-                    "conditions",
-                )
+                for field, (
+                    table,
+                    column,
+                    kind,
+                ) in RELATIONSHIPS.items():
+                    for item in record.get(field, []):
+                        name = item["Description"]
+                        entity_id = entity_maps[field][name]
 
-                create_dataset_relationships(
-                    cur,
-                    dataset_id,
-                    dataset,
-                    tasks,
-                    "dataset_tasks",
-                    "task_id",
-                    "tasks",
-                )
+                        relationship_id = stable_id(
+                            table,
+                            f"{record['slug']}:{name}",
+                        )
 
-                create_dataset_relationships(
-                    cur,
-                    dataset_id,
-                    dataset,
-                    organizations,
-                    "dataset_organizations",
-                    "organization_id",
-                    "organizations",
-                )
+                        cur.execute(
+                            f"""
+                            INSERT INTO {table} (
+                                id,
+                                dataset_id,
+                                {column}
+                            )
+                            VALUES (%s, %s, %s)
+                            ON CONFLICT (dataset_id, {column})
+                            DO NOTHING
+                            """,
+                            (
+                                relationship_id,
+                                dataset_id,
+                                entity_id,
+                            ),
+                        )
 
-    print("AIR-BD successfully seeded.")
-    print(f"Datasets: {len(DATASETS)}")
-    print(f"Modalities: {len(MODALITIES)}")
-    print(f"Conditions: {len(CONDITIONS)}")
-    print(f"Tasks: {len(TASKS)}")
-    print(f"Organizations: {len(ORGANIZATIONS)}")
+            conn.commit()
+
+    print("Catalog validation and import successful.")
+    print(f"Datasets: {len(records)}")
+    print(f"Modalities: {len(modalities)}")
+    print(f"Conditions: {len(conditions)}")
+    print(f"Tasks: {len(tasks)}")
+    print(f"Organizations: {len(organizations)}")
 
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Populate AIR-BD with synthetic seed data."
+        description="Import an AIR-BD JSON catalog."
     )
 
-    parser.parse_args()
-    seed()
+    parser.add_argument(
+        "--catalog",
+        type=Path,
+        default=Path("catalog.json"),
+        help="Path to catalog JSON (default: catalog.json).",
+    )
+
+    args = parser.parse_args()
+
+    records = load_catalog(args.catalog)
+
+    print(f"Loaded {len(records)} records from {args.catalog}")
+
+    seed(records)
 
 
 if __name__ == "__main__":
