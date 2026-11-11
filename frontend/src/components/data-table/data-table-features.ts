@@ -12,6 +12,7 @@ import {
   sortFn_alphanumeric,
   sortFn_text,
   sortFn_datetime,
+  filterFn_arrIncludes,
   tableFeatures,
 } from "@tanstack/react-table";
 
@@ -27,7 +28,10 @@ export const features = tableFeatures({
   filteredRowModel: createFilteredRowModel(),
   // paginatedRowModel: createPaginatedRowModel(),
   sortedRowModel: createSortedRowModel(),
-  filterFns: { includesString: filterFn_includesString },
+  filterFns: {
+    includesString: filterFn_includesString,
+    arrIncludes: filterFn_arrIncludes,
+  },
   sortFns: {
     alphanumeric: sortFn_alphanumeric,
     text: sortFn_text,
