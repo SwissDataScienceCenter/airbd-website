@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import type { Route } from "./+types/home";
-import { getDatasets } from "../api/client";
-import DatasetList from "../components/DatasetList";
+import { getDatasets } from "@/api/client";
+import DatasetList from "@/components/DatasetList";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { SquareArrowUpRightEnter } from "lucide-react";

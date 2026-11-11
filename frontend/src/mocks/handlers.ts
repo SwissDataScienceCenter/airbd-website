@@ -1,5 +1,5 @@
 import { datasets } from "./seeds";
-import type { DatasetRecord, getDatasetsResponse } from "../api/api.types";
+import type { DatasetRecord, getDatasetsResponse } from "@/api/api.types";
 
 export const fakeDatasets = {
   records: {} as Record<string, DatasetRecord>,

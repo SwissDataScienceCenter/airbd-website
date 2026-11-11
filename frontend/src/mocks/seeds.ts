@@ -1,4 +1,4 @@
-import type { DatasetRecord } from "../api/api.types";
+import type { DatasetRecord } from "@/api/api.types";
 
 export const datasets: DatasetRecord[] = [
   {

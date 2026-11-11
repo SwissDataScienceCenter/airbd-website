@@ -1,8 +1,8 @@
 import type { Route } from "./+types/datasetInfo";
-import { getDataset } from "../api/client";
 import { Link } from "react-router";
-import { buttonVariants } from "@/components/ui/button";
 import { cn } from "cn";
+import { buttonVariants } from "@/components/ui/button";
+import { getDataset } from "@/api/client";
 
 export function meta(_args: Route.MetaArgs) {
   return [

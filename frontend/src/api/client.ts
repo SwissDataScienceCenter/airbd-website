@@ -1,5 +1,5 @@
-import { fakeDatasets, getFakeDatasets } from "../mocks/handlers";
-import type { getDatasetsParams, getDatasetsResponse } from "../api/api.types";
+import { fakeDatasets, getFakeDatasets } from "@/mocks/handlers";
+import type { getDatasetsParams, getDatasetsResponse } from "./api.types";
 
 const baseUrl = process.env.API_URL || "http://backend:8080";
 

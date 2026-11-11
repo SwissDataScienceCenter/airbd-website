@@ -1,6 +1,6 @@
 import type { Route } from "./+types/datasets";
-import { getDatasets } from "../api/client";
-import DatasetList from "../components/DatasetList";
+import { getDatasets } from "@/api/client";
+import DatasetList from "@/components/DatasetList";
 
 export function meta(_args: Route.MetaArgs) {
   return [

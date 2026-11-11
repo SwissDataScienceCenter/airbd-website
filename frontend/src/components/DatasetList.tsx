@@ -1,8 +1,8 @@
-import { Link } from "react-router";
-import type { DatasetRecord } from "../api/api.types";
-import { formatDate } from "../utils/date";
-import { buttonVariants } from "@/components/ui/button";
 import { cn } from "cn";
+import { Link } from "react-router";
+import type { DatasetRecord } from "@/api/api.types";
+import { formatDate } from "@/utils/date";
+import { buttonVariants } from "@/components/ui/button";
 
 export default function DatasetList({
   datasets,
