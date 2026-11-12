@@ -10,6 +10,25 @@ servers:
   - url: /api/v1
 
 paths:
+  /datasets/facets:
+    get:
+      operationId: getDatasetFacets
+      summary: Retrieve dataset facets
+      description: |
+        Returns the available facets for datasets in the AIR.BD data catalog.
+        Facets can be used to filter and categorize datasets.
+      tags:
+        - Data Catalog
+
+      responses:
+        '200':
+          description: Successfully retrieved dataset facets.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatasetFacets'
+        '500':
+          description: Internal server error.
   /datasets:
     get:
       operationId: getDatasets
@@ -22,25 +41,6 @@ paths:
         - Data Catalog
 
       parameters:
-        - name: limit
-          in: query
-          description: Maximum number of entries to return.
-          required: false
-          schema:
-            type: integer
-            default: 20
-            minimum: 1
-            maximum: 100
-
-        - name: offset
-          in: query
-          description: Number of entries to skip.
-          required: false
-          schema:
-            type: integer
-            default: 0
-            minimum: 0
-
         - name: sort
           in: query
           description: |
@@ -62,15 +62,14 @@ paths:
                 - updated_at:desc
           example:
             - updated_at:asc
-
-        - name: filter
+        - name: facets
           in: query
-          description: JSON-encoded dataset filter.
+          description: |
+            JSON-encoded object specifying filtering criteria.
+            The structure of the filter object is defined by the DatasetFilter schema.
           required: false
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/DatasetFilter'
+          schema:
+            $ref: '#/components/schemas/DatasetFilter'
 
       responses:
         '200':
@@ -78,7 +77,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/DatasetPageResponse'
+                $ref: '#/components/schemas/DatasetResponse'
 
         '400':
           description: Invalid query parameters or filter format.
@@ -113,7 +112,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/DatasetDetail'
+                $ref: '#/components/schemas/DatasetRecord'
         '404':
           description: Dataset not found.
 
@@ -128,10 +127,15 @@ paths:
 
 components:
   schemas:
-    DatasetId:
+
+    UUID:
       type: string
-      description: Unique identifier of a dataset.
       format: uuid
+
+    DatasetId:
+      allOf:
+        - $ref: '#/components/schemas/UUID'
+      description: Unique identifier of a dataset.
 
     Slug:
       type: string
@@ -141,67 +145,11 @@ components:
       pattern: '^[a-z0-9_-]+$'
       example: motor-imagery-eeg-stroke
 
-    DatasetFilter:
-      type: object
-      description: |
-        Criteria used to filter datasets.
-        Multiple criteria are combined using logical AND.
-      properties:
-        participant_count:
-          type: object
-          description: Age range of the subjects.
-          properties:
-            min:
-              type: number
-              minimum: 0
-              description: Minimum age (inclusive).
-            max:
-              type: number
-              minimum: 0
-              description: Maximum age (inclusive).
-          additionalProperties: false
-
-        updated_range:
-          type: object
-          description: |
-            Range of timestamps for when the dataset was last updated.
-          properties:
-            start:
-              type: string
-              format: date-time
-              description: Start of the updated range (inclusive).
-            end:
-              type: string
-              format: date-time
-              description: End of the updated range (inclusive).
-          additionalProperties: false
-
-        modalities:
-          type: array
-          description: |
-            Modalities that must be available in the dataset.
-            All specified modalities must be present.
-          items:
-            type: string
-          uniqueItems: true
-
-      additionalProperties: false
-
-    DatasetPageResponse:
+    DatasetResponse:
       type: object
       required:
-        - total
-        - limit
-        - offset
         - results
       properties:
-        total:
-          type: integer
-          description: Total number of matching entries.
-        limit:
-          type: integer
-        offset:
-          type: integer
         results:
           type: array
           items:
@@ -217,9 +165,12 @@ components:
         title:
           type: string
           example: Motor imagery EEG in stroke rehabilitation
-        organization:
-          type: string
-          example: Wyss Center for Bio and Neuroengineering
+        organizations:
+          type: array
+          items:
+            type: string
+            example: Wyss Center for Bio and Neuroengineering
+          uniqueItems: true
         participants:
           type: integer
           minimum: 0
@@ -228,23 +179,44 @@ components:
           type: array
           items:
             type: string
+            example: EEG
           uniqueItems: true
-          example:
-            - EEG
-            - EMG
         conditions:
-          type: string
-          example: Stroke
-        label_coverage:
-          type: string
-          example: 100%
+          type: array
+          items:
+            type: string
+            example: Stroke
+          uniqueItems: true
+        tasks:
+          type: array
+          items:
+            type: string
+            example: Motor imagery
+          uniqueItems: true
+        stimulations:
+          type: array
+          items:
+            type: string
+            example: Visual cues
+          uniqueItems: true
+        age_range:
+          type: object
+          properties:
+            min:
+              type: integer
+              minimum: 0
+              example: 18
+            max:
+              type: integer
+              minimum: 0
+              example: 65
         updated_at:
           type: string
           format: date-time
           example: '2026-11-04T23:30:00Z'
       additionalProperties: false
 
-    DatasetDetail:
+    DatasetRecord:
       allOf:
         - $ref: '#/components/schemas/DatasetSummary'
         - type: object
@@ -259,4 +231,92 @@ components:
           description: Additional metadata specific to the dataset.
       additionalProperties: false
 
+    DatasetFacetsItem:
+      type: object
+      required:
+        - id
+        - name
+        - count
+      properties:
+        id:
+          allOf:
+          - $ref: '#/components/schemas/UUID'
+          description: Unique identifier of the facet.
+        name:
+          type: string
+          description: Name of the facet.
+        count:
+          type: integer
+          description: Number of datasets associated with this facet.
+      additionalProperties: false
 
+    DatasetFacets:
+      type: object
+      properties:
+        modalities:
+          type: array
+          items:
+            $ref: '#/components/schemas/DatasetFacetsItem'
+          uniqueItems: true
+          description: List of available modalities across datasets.
+        conditions:
+          type: array
+          items:
+            $ref: '#/components/schemas/DatasetFacetsItem'
+          uniqueItems: true
+          description: List of conditions represented in the datasets.
+        tasks:
+          type: array
+          items:
+            $ref: '#/components/schemas/DatasetFacetsItem'
+          uniqueItems: true
+          description: List of tasks associated with the datasets.
+        stimulations:
+          type: array
+          items:
+            $ref: '#/components/schemas/DatasetFacetsItem'
+          uniqueItems: true
+          description: List of stimuli used in the datasets.
+        age_groups:
+          type: array
+          items:
+            $ref: '#/components/schemas/DatasetFacetsItem'
+          uniqueItems: true
+          description: List of age groups represented in the datasets.
+
+      additionalProperties: false
+
+    DatasetFilter:
+      type: object
+      properties:
+        modalities:
+          type: array
+          items:
+            $ref: '#/components/schemas/UUID'
+          uniqueItems: true
+
+        conditions:
+          type: array
+          items:
+            $ref: '#/components/schemas/UUID'
+          uniqueItems: true
+
+        tasks:
+          type: array
+          items:
+            $ref: '#/components/schemas/UUID'
+          uniqueItems: true
+
+        stimulations:
+          type: array
+          items:
+            $ref: '#/components/schemas/UUID'
+          uniqueItems: true
+
+        age_groups:
+          type: array
+          items:
+            $ref: '#/components/schemas/UUID'
+          uniqueItems: true
+
+      additionalProperties: false

@@ -1,0 +1,218 @@
+{
+  "records": [
+    {
+      "slug": "ecog-overt-speech",
+      "Name": "ECoG during overt speech",
+      "Description": "High-density electrocorticography (ECoG) from grids placed for clinical epilepsy monitoring, recorded while participants read words and sentences aloud, with the audio of their speech on the same clock. Every recording marks when each utterance is spoken.",
+      "Custodians": [
+        "Geneva University Hospitals"
+      ],
+      "Modalities": [
+        "ECoG"
+      ],
+      "Stimulation": [],
+      "Tasks": [
+        "Reading aloud"
+      ],
+      "Conditions": [
+        "Epilepsy"
+      ],
+      "Participants": 9,
+      "AgeRange": {
+        "Min": 15,
+        "Max": 55
+      }
+    },
+    {
+      "slug": "motor-imagery-eeg-stroke",
+      "Name": "Motor imagery EEG in stroke rehabilitation",
+      "Description": "EEG and forearm EMG from people in rehabilitation after a stroke, recorded while they imagine grasping with the affected hand on a cue, for developing brain-computer interfaces that support motor recovery. Every recording marks each imagery period.",
+      "Custodians": [
+        "Wyss Center for Bio and Neuroengineering"
+      ],
+      "Modalities": [
+        "EEG",
+        "EMG"
+      ],
+      "Stimulation": [],
+      "Tasks": [
+        "Imagined movement"
+      ],
+      "Conditions": [
+        "Stroke"
+      ],
+      "Participants": 48,
+      "AgeRange": {
+        "Min": 30,
+        "Max": 85
+      }
+    },
+    {
+      "slug": "paediatric-polysomnography",
+      "Name": "Paediatric polysomnography",
+      "Description": "Clinical overnight polysomnography of children and adolescents referred to the paediatric sleep laboratory, with EEG, the electrocardiogram, electromyography and respiration, and the sleep stages scored by the clinical team for every night.",
+      "Custodians": [
+        "Geneva University Hospitals"
+      ],
+      "Modalities": [
+        "EEG",
+        "EMG"
+      ],
+      "Stimulation": [],
+      "Tasks": [
+        "Sleep"
+      ],
+      "Conditions": [],
+      "Participants": 210,
+      "AgeRange": {
+        "Min": 0,
+        "Max": 17
+      }
+    },
+    {
+      "slug": "rest-eeg-emg-parkinsons",
+      "Name": "Rest EEG and EMG on and off medication in Parkinson's disease",
+      "Description": "Resting-state electroencephalography (EEG) with surface electromyography (EMG) of the forearms, from people with Parkinson's disease recorded both on and off their usual dopaminergic medication, and from healthy adults of a similar age. Each session pairs a few minutes of rest with the eyes open and closed with the motor examination of the Unified Parkinson's Disease Rating Scale, so that changes in cortical rhythms and tremor can be related to the motor state.",
+      "Custodians": [
+        "Geneva University Hospitals",
+        "Inselspital, Bern University Hospital"
+      ],
+      "Modalities": [
+        "EEG",
+        "EMG"
+      ],
+      "Stimulation": [],
+      "Tasks": [
+        "Rest, eyes open",
+        "Rest, eyes closed"
+      ],
+      "Conditions": [
+        "Parkinson's disease",
+        "Healthy"
+      ],
+      "Participants": 95,
+      "AgeRange": {
+        "Min": 40,
+        "Max": 85
+      }
+    },
+    {
+      "slug": "resting-meg-healthy-ageing",
+      "Name": "Resting-state MEG across healthy ageing",
+      "Description": "Magnetoencephalography (MEG) at rest with the eyes closed, with simultaneous EEG and a T1-weighted structural MRI, from healthy adults between their twenties and their late eighties, recruited to cover each decade of the adult lifespan.",
+      "Custodians": [
+        "Charité – Universitätsmedizin Berlin"
+      ],
+      "Modalities": [
+        "MEG",
+        "EEG",
+        "MRI"
+      ],
+      "Stimulation": [],
+      "Tasks": [
+        "Rest, eyes closed"
+      ],
+      "Conditions": [
+        "Healthy"
+      ],
+      "Participants": 540,
+      "AgeRange": {
+        "Min": 20,
+        "Max": 90
+      }
+    },
+    {
+      "slug": "sleep-eeg-depression-insomnia",
+      "Name": "Sleep EEG in depression and insomnia",
+      "Description": "High-density electroencephalography (EEG) over a full night in the sleep laboratory, with the electrocardiogram, chin and leg electromyography and respiration, from adults with major depressive disorder, adults with insomnia and healthy adults. Sleep stages are scored by trained scorers for the nights scored so far, and each participant completed the PHQ-9 depression questionnaire on the evening of the recording.",
+      "Custodians": [
+        "University of Geneva"
+      ],
+      "Modalities": [
+        "EEG",
+        "EMG"
+      ],
+      "Stimulation": [],
+      "Tasks": [
+        "Sleep"
+      ],
+      "Conditions": [
+        "Major depressive disorder",
+        "Insomnia",
+        "Healthy"
+      ],
+      "Participants": 180,
+      "AgeRange": {
+        "Min": 20,
+        "Max": 70
+      }
+    },
+    {
+      "slug": "stereo-eeg-presurgical-epilepsy",
+      "Name": "Stereo-EEG in presurgical epilepsy monitoring",
+      "Description": "Stereo-electroencephalography (stereo-EEG) from depth electrodes implanted to locate the seizure onset zone before epilepsy surgery. Each participant carries between 80 and 180 contacts, recorded continuously for days of monitoring, and the recordings scored so far mark electroencephalographic seizures and focal-onset epileptic seizures.",
+      "Custodians": [
+        "Inselspital, Bern University Hospital"
+      ],
+      "Modalities": [
+        "sEEG"
+      ],
+      "Stimulation": [],
+      "Tasks": [
+        "Clinical monitoring"
+      ],
+      "Conditions": [
+        "Epilepsy"
+      ],
+      "Participants": 22,
+      "AgeRange": {
+        "Min": 15,
+        "Max": 60
+      }
+    },
+    {
+      "slug": "surface-emg-spinal-cord-injury",
+      "Name": "Surface EMG after spinal cord injury",
+      "Description": "Surface electromyography (EMG) from sixteen forearm and hand muscles of people with a cervical spinal cord injury, recorded while they attempt to grasp with the help of functional electrical stimulation, to detect residual movement intent.",
+      "Custodians": [
+        "University of Bern"
+      ],
+      "Modalities": [
+        "EMG"
+      ],
+      "Stimulation": [
+        "FES"
+      ],
+      "Tasks": [
+        "Grasping"
+      ],
+      "Conditions": [
+        "Spinal cord injury"
+      ],
+      "Participants": 31
+    },
+    {
+      "slug": "tms-eeg-major-depression",
+      "Name": "TMS-EEG excitability in major depression",
+      "Description": "EEG responses to transcranial magnetic stimulation (TMS) of the left dorsolateral prefrontal cortex in adults with major depressive disorder, before and after a course of treatment, as markers of cortical excitability. Every recording marks each pulse, and the PHQ-9 was filled in at each session.",
+      "Custodians": [
+        "Geneva University Hospitals"
+      ],
+      "Modalities": [
+        "EEG"
+      ],
+      "Stimulation": [
+        "TMS"
+      ],
+      "Tasks": [],
+      "Conditions": [
+        "Major depressive disorder"
+      ],
+      "Participants": 40,
+      "AgeRange": {
+        "Min": 20,
+        "Max": 64
+      }
+    }
+  ]
+}

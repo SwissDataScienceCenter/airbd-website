@@ -4,7 +4,6 @@
 package oapi
 
 import (
-	"encoding/json"
 	"fmt"
 	"net/http"
 	"time"
@@ -20,90 +19,105 @@ const (
 	UpdatedAtDesc GetDatasetsParamsSort = "updated_at:desc"
 )
 
-// DatasetDetail defines model for DatasetDetail.
-type DatasetDetail struct {
-	Conditions *string `json:"conditions,omitempty"`
+// DatasetFacets defines model for DatasetFacets.
+type DatasetFacets struct {
+	// AgeGroups List of age groups represented in the datasets.
+	AgeGroups *[]DatasetFacetsItem `json:"age_groups,omitempty"`
+
+	// Conditions List of conditions represented in the datasets.
+	Conditions *[]DatasetFacetsItem `json:"conditions,omitempty"`
+
+	// Modalities List of available modalities across datasets.
+	Modalities *[]DatasetFacetsItem `json:"modalities,omitempty"`
+
+	// Stimulations List of stimuli used in the datasets.
+	Stimulations *[]DatasetFacetsItem `json:"stimulations,omitempty"`
+
+	// Tasks List of tasks associated with the datasets.
+	Tasks *[]DatasetFacetsItem `json:"tasks,omitempty"`
+}
+
+// DatasetFacetsItem defines model for DatasetFacetsItem.
+type DatasetFacetsItem struct {
+	// Count Number of datasets associated with this facet.
+	Count int `json:"count"`
+
+	// Id Unique identifier of the facet.
+	Id UUID `json:"id"`
+
+	// Name Name of the facet.
+	Name string `json:"name"`
+}
+
+// DatasetFilter defines model for DatasetFilter.
+type DatasetFilter struct {
+	AgeGroups    *[]UUID `json:"age_groups,omitempty"`
+	Conditions   *[]UUID `json:"conditions,omitempty"`
+	Modalities   *[]UUID `json:"modalities,omitempty"`
+	Stimulations *[]UUID `json:"stimulations,omitempty"`
+	Tasks        *[]UUID `json:"tasks,omitempty"`
+}
+
+// DatasetId defines model for DatasetId.
+type DatasetId = UUID
+
+// DatasetRecord defines model for DatasetRecord.
+type DatasetRecord struct {
+	AgeRange *struct {
+		Max *int `json:"max,omitempty"`
+		Min *int `json:"min,omitempty"`
+	} `json:"age_range,omitempty"`
+	Conditions *[]string `json:"conditions,omitempty"`
 
 	// Id Unique identifier of a dataset.
 	Id            *DatasetId `json:"id,omitempty"`
-	LabelCoverage *string    `json:"label_coverage,omitempty"`
 	Modalities    *[]string  `json:"modalities,omitempty"`
-	Organization  *string    `json:"organization,omitempty"`
+	Organizations *[]string  `json:"organizations,omitempty"`
 	Participants  *int       `json:"participants,omitempty"`
 
 	// Slug Identifier used in URLs and file systems for a dataset.
-	Slug      *Slug      `json:"slug,omitempty"`
-	Title     *string    `json:"title,omitempty"`
-	UpdatedAt *time.Time `json:"updated_at,omitempty"`
+	Slug         *Slug      `json:"slug,omitempty"`
+	Stimulations *[]string  `json:"stimulations,omitempty"`
+	Tasks        *[]string  `json:"tasks,omitempty"`
+	Title        *string    `json:"title,omitempty"`
+	UpdatedAt    *time.Time `json:"updated_at,omitempty"`
 }
 
-// DatasetFilter Criteria used to filter datasets.
-// Multiple criteria are combined using logical AND.
-type DatasetFilter struct {
-	// Modalities Modalities that must be available in the dataset.
-	// All specified modalities must be present.
-	Modalities *[]string `json:"modalities,omitempty"`
-
-	// ParticipantCount Age range of the subjects.
-	ParticipantCount *struct {
-		// Max Maximum age (inclusive).
-		Max *float32 `json:"max,omitempty"`
-
-		// Min Minimum age (inclusive).
-		Min *float32 `json:"min,omitempty"`
-	} `json:"participant_count,omitempty"`
-
-	// UpdatedRange Range of timestamps for when the dataset was last updated.
-	UpdatedRange *struct {
-		// End End of the updated range (inclusive).
-		End *time.Time `json:"end,omitempty"`
-
-		// Start Start of the updated range (inclusive).
-		Start *time.Time `json:"start,omitempty"`
-	} `json:"updated_range,omitempty"`
-}
-
-// DatasetId Unique identifier of a dataset.
-type DatasetId = openapi_types.UUID
-
-// DatasetPageResponse defines model for DatasetPageResponse.
-type DatasetPageResponse struct {
-	Limit   int              `json:"limit"`
-	Offset  int              `json:"offset"`
+// DatasetResponse defines model for DatasetResponse.
+type DatasetResponse struct {
 	Results []DatasetSummary `json:"results"`
-
-	// Total Total number of matching entries.
-	Total int `json:"total"`
 }
 
 // DatasetSummary defines model for DatasetSummary.
 type DatasetSummary struct {
-	Conditions *string `json:"conditions,omitempty"`
+	AgeRange *struct {
+		Max *int `json:"max,omitempty"`
+		Min *int `json:"min,omitempty"`
+	} `json:"age_range,omitempty"`
+	Conditions *[]string `json:"conditions,omitempty"`
 
 	// Id Unique identifier of a dataset.
 	Id            *DatasetId `json:"id,omitempty"`
-	LabelCoverage *string    `json:"label_coverage,omitempty"`
 	Modalities    *[]string  `json:"modalities,omitempty"`
-	Organization  *string    `json:"organization,omitempty"`
+	Organizations *[]string  `json:"organizations,omitempty"`
 	Participants  *int       `json:"participants,omitempty"`
 
 	// Slug Identifier used in URLs and file systems for a dataset.
-	Slug      *Slug      `json:"slug,omitempty"`
-	Title     *string    `json:"title,omitempty"`
-	UpdatedAt *time.Time `json:"updated_at,omitempty"`
+	Slug         *Slug      `json:"slug,omitempty"`
+	Stimulations *[]string  `json:"stimulations,omitempty"`
+	Tasks        *[]string  `json:"tasks,omitempty"`
+	Title        *string    `json:"title,omitempty"`
+	UpdatedAt    *time.Time `json:"updated_at,omitempty"`
 }
 
 // Slug Identifier used in URLs and file systems for a dataset.
 type Slug = string
 
+// UUID defines model for UUID.
+type UUID = openapi_types.UUID
+
 // GetDatasetsParams defines parameters for GetDatasets.
 type GetDatasetsParams struct {
-	// Limit Maximum number of entries to return.
-	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
-
-	// Offset Number of entries to skip.
-	Offset *int `form:"offset,omitempty" json:"offset,omitempty"`
-
 	// Sort Ordered list of sorting criteria.
 	// Each criterion consists of a field and an optional direction,
 	// separated by a colon.
@@ -112,8 +126,9 @@ type GetDatasetsParams struct {
 	// The order of criteria defines sorting priority.
 	Sort *[]GetDatasetsParamsSort `form:"sort,omitempty" json:"sort,omitempty"`
 
-	// Filter JSON-encoded dataset filter.
-	Filter *DatasetFilter `form:"filter,omitempty" json:"filter,omitempty"`
+	// Facets JSON-encoded object specifying filtering criteria.
+	// The structure of the filter object is defined by the DatasetFilter schema.
+	Facets *DatasetFilter `form:"facets,omitempty" json:"facets,omitempty"`
 }
 
 // GetDatasetsParamsSort defines parameters for GetDatasets.
@@ -124,6 +139,9 @@ type ServerInterface interface {
 	// Retrieve datasets
 	// (GET /datasets)
 	GetDatasets(ctx echo.Context, params GetDatasetsParams) error
+	// Retrieve dataset facets
+	// (GET /datasets/facets)
+	GetDatasetFacets(ctx echo.Context) error
 	// Retrieve a specific dataset
 	// (GET /datasets/{dataset_id})
 	GetDataset(ctx echo.Context, datasetId DatasetId) error
@@ -140,20 +158,6 @@ func (w *ServerInterfaceWrapper) GetDatasets(ctx echo.Context) error {
 
 	// Parameter object where we will unmarshal all parameters from the context
 	var params GetDatasetsParams
-	// ------------- Optional query parameter "limit" -------------
-
-	err = runtime.BindQueryParameter("form", true, false, "limit", ctx.QueryParams(), &params.Limit)
-	if err != nil {
-		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter limit: %s", err))
-	}
-
-	// ------------- Optional query parameter "offset" -------------
-
-	err = runtime.BindQueryParameter("form", true, false, "offset", ctx.QueryParams(), &params.Offset)
-	if err != nil {
-		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter offset: %s", err))
-	}
-
 	// ------------- Optional query parameter "sort" -------------
 
 	err = runtime.BindQueryParameter("form", false, false, "sort", ctx.QueryParams(), &params.Sort)
@@ -161,21 +165,24 @@ func (w *ServerInterfaceWrapper) GetDatasets(ctx echo.Context) error {
 		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
 	}
 
-	// ------------- Optional query parameter "filter" -------------
+	// ------------- Optional query parameter "facets" -------------
 
-	if paramValue := ctx.QueryParam("filter"); paramValue != "" {
-
-		var value DatasetFilter
-		err = json.Unmarshal([]byte(paramValue), &value)
-		if err != nil {
-			return echo.NewHTTPError(http.StatusBadRequest, "Error unmarshaling parameter 'filter' as JSON")
-		}
-		params.Filter = &value
-
+	err = runtime.BindQueryParameter("form", true, false, "facets", ctx.QueryParams(), &params.Facets)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter facets: %s", err))
 	}
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.GetDatasets(ctx, params)
+	return err
+}
+
+// GetDatasetFacets converts echo context to params.
+func (w *ServerInterfaceWrapper) GetDatasetFacets(ctx echo.Context) error {
+	var err error
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetDatasetFacets(ctx)
 	return err
 }
 
@@ -224,6 +231,7 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	}
 
 	router.GET(baseURL+"/datasets", wrapper.GetDatasets)
+	router.GET(baseURL+"/datasets/facets", wrapper.GetDatasetFacets)
 	router.GET(baseURL+"/datasets/:dataset_id", wrapper.GetDataset)
 
 }

@@ -1,4 +1,3 @@
-# FROM golang:1.26 AS build
 FROM golang:1.27-alpine AS build
 WORKDIR /app
 
@@ -8,8 +7,6 @@ RUN go mod download
 COPY . .
 
 RUN CGO_ENABLED=0 go build -o catalog ./cmd/app
-
-RUN go install github.com/pressly/goose/v3/cmd/goose@v3.26.0
 
 FROM alpine:3.19
 

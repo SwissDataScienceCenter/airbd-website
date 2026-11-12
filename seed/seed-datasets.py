@@ -1,20 +1,18 @@
-#!/usr/bin/env python3.15
-
-
 #!/usr/bin/env python3
 
 import argparse
+import json
 import os
-import random
 import uuid
+from pathlib import Path
 from urllib.parse import quote
 
 import psycopg
-from faker import Faker
-from psycopg.types.json import Jsonb
 
 
-NAMESPACE = uuid.UUID("d2c6b9c0-9f3e-4d81-a832-5d8b1e8c1234")
+NAMESPACE = uuid.UUID(
+    "d2c6b9c0-9f3e-4d81-a832-5d8b1e8c1234"
+)
 
 
 def stable_id(kind: str, key: str) -> uuid.UUID:
@@ -22,125 +20,9 @@ def stable_id(kind: str, key: str) -> uuid.UUID:
     return uuid.uuid5(NAMESPACE, f"{kind}:{key}")
 
 
-MODALITIES = [
-    {
-        "code": "MRI",
-        "name": "Magnetic Resonance Imaging",
-        "format": "NIfTI",
-        "extension": ".nii.gz",
-        "metadata": {
-            "category": "imaging",
-            "description": "Magnetic resonance imaging",
-        },
-    },
-    {
-        "code": "EEG",
-        "name": "Electroencephalography",
-        "format": "EDF",
-        "extension": ".edf",
-        "metadata": {
-            "category": "neurophysiology",
-            "description": "Electroencephalography recordings",
-        },
-    },
-    {
-        "code": "MEG",
-        "name": "Magnetoencephalography",
-        "format": "FIF",
-        "extension": ".fif",
-        "metadata": {
-            "category": "neurophysiology",
-            "description": "Magnetoencephalography recordings",
-        },
-    },
-    {
-        "code": "PET",
-        "name": "Positron Emission Tomography",
-        "format": "NIfTI",
-        "extension": ".nii.gz",
-        "metadata": {
-            "category": "imaging",
-            "description": "PET imaging",
-        },
-    },
-    {
-        "code": "CT",
-        "name": "Computed Tomography",
-        "format": "DICOM",
-        "extension": ".dcm",
-        "metadata": {
-            "category": "imaging",
-            "description": "Computed tomography imaging",
-        },
-    },
-    {
-        "code": "EHR",
-        "name": "Electronic Health Records",
-        "format": "JSON",
-        "extension": ".json",
-        "metadata": {
-            "category": "clinical",
-            "description": "Electronic health records",
-        },
-    },
-]
-
-
-ORGANISATIONS = [
-    "Swiss Neuroinformatics Institute",
-    "University Hospital Zurich",
-    "Geneva Biomedical Research Center",
-]
-
-
-DATASETS = [
-    {
-        "slug": "healthy-brain-mri",
-        "title": "Healthy Brain MRI",
-        "description": "Synthetic dataset of healthy brain MRI scans.",
-        "participants": 50,
-    },
-    {
-        "slug": "epilepsy-eeg",
-        "title": "Epilepsy EEG Study",
-        "description": "Synthetic EEG recordings for epilepsy research.",
-        "participants": 80,
-    },
-    {
-        "slug": "neurodegeneration",
-        "title": "Neurodegeneration Study",
-        "description": "Synthetic multimodal neurodegeneration dataset.",
-        "participants": 100,
-    },
-    {
-        "slug": "cognitive-development",
-        "title": "Cognitive Development Study",
-        "description": "Synthetic dataset covering cognitive development.",
-        "participants": 35,
-    },
-    {
-        "slug": "multimodal-pilot",
-        "title": "Multimodal Research Pilot",
-        "description": "Synthetic multimodal research dataset.",
-        "participants": 20,
-    },
-]
-
-DEPARTMENTS = [
-    "Neuroscience",
-    "Neurology",
-    "Neuroradiology",
-    "Neuroimaging",
-    "Clinical Research",
-    "Biomedical Engineering",
-    "Medical Imaging",
-    "Cognitive Science",
-    "Neuroinformatics",
-    "Data Science",
-    "Psychiatry",
-    "Research Administration",
-]
-
+# ---------------------------------------------------------------------
+# Database connection
+# ---------------------------------------------------------------------
 
 def connect():
     database_url = os.environ.get("DATABASE_URL")
@@ -149,399 +31,482 @@ def connect():
         url_file = os.environ.get("DATABASE_URL_FILE")
 
         if url_file:
-            with open(url_file, encoding="utf-8") as f:
-                database_url = f.read().strip()
+            database_url = Path(url_file).read_text(
+                encoding="utf-8"
+            ).strip()
 
     if not database_url:
-        database_name = os.environ.get("DATABASE_NAME", "airbd")
-        database_user = os.environ.get("DATABASE_USER", "metastore")
-        database_host = os.environ.get("DATABASE_HOST", "metastore")
-        database_port = os.environ.get("DATABASE_PORT", "5432")
-        database_password_file = os.environ.get("DATABASE_PASSWORD_FILE", "/run/secrets/db.pass")
+        database_name = os.environ.get(
+            "DATABASE_NAME", "airbd"
+        )
+        database_user = os.environ.get(
+            "DATABASE_USER", "metastore"
+        )
+        database_host = os.environ.get(
+            "DATABASE_HOST", "metastore"
+        )
+        database_port = os.environ.get(
+            "DATABASE_PORT", "5432"
+        )
+        password_file = os.environ.get(
+            "DATABASE_PASSWORD_FILE",
+            "/run/secrets/db.pass",
+        )
 
-        if database_password_file and os.path.isfile(database_password_file):
-            with open(database_password_file, encoding="utf-8") as f:
-                database_password = f.read().strip()
+        if os.path.isfile(password_file):
+            password = Path(password_file).read_text(
+                encoding="utf-8"
+            ).strip()
 
             database_url = (
                 f"postgresql://{quote(database_user, safe='')}:"
-                f"{quote(database_password, safe='')}@{database_host}:{database_port}/"
+                f"{quote(password, safe='')}@"
+                f"{database_host}:{database_port}/"
                 f"{quote(database_name, safe='')}"
             )
 
     if not database_url:
         raise RuntimeError(
-            "Set DATABASE_URL_FILE or DATABASE_PASSWORD_FILE."
+            "Set DATABASE_URL, DATABASE_URL_FILE, "
+            "or DATABASE_PASSWORD_FILE."
         )
 
     return psycopg.connect(database_url)
 
 
-def create_organisations(cur):
-    organisations = []
+# ---------------------------------------------------------------------
+# Catalog loading and validation
+# ---------------------------------------------------------------------
 
-    for index, name in enumerate(ORGANISATIONS):
-        org_id = stable_id("organisation", name)
+def load_catalog(path: Path) -> list[dict]:
+    with path.open(encoding="utf-8") as f:
+        catalog = json.load(f)
 
-        email = f"contact{index + 1}@example.test"
+    if not isinstance(catalog, dict):
+        raise ValueError("Catalog root must be a JSON object.")
 
-        cur.execute(
-            """
-            INSERT INTO organisations (id, name, contact_email)
-            VALUES (%s, %s, %s)
-            ON CONFLICT (id) DO UPDATE SET
-                name = EXCLUDED.name,
-                contact_email = EXCLUDED.contact_email,
-                updated_at = NOW()
-            """,
-            (org_id, name, email),
-        )
+    records = catalog.get("records")
 
-        organisations.append(org_id)
+    if not isinstance(records, list):
+        raise ValueError("'records' must be an array.")
 
-    return organisations
+    if not records:
+        raise ValueError("Catalog contains no records.")
 
+    slugs = set()
 
-def create_users(cur, fake, rng, organisations):
-    users = []
+    for index, record in enumerate(records):
+        prefix = f"records[{index}]"
 
-    for index in range(10):
-        user_id = stable_id("user", str(index))
+        if not isinstance(record, dict):
+            raise ValueError(f"{prefix} must be an object.")
 
-        first_name = fake.first_name()
-        last_name = fake.last_name()
+        slug = record.get("slug")
+        name = record.get("Name")
 
-        username = f"{first_name.lower()}.{last_name.lower()}{index}"
-        email = f"{username}@example.test"
-        display_name = f"{first_name} {last_name}"
+        if not isinstance(slug, str) or not slug.strip():
+            raise ValueError(f"{prefix}.slug is required.")
 
-        organisation_id = organisations[index % len(organisations)]
+        if not isinstance(name, str) or not name.strip():
+            raise ValueError(f"{prefix}.Name is required.")
 
-        role = "admin" if index == 0 else "user"
-
-        metadata = {
-            "department": rng.choice(DEPARTMENTS),
-            "synthetic": True,
-        }
-
-        cur.execute(
-            """
-            INSERT INTO users (
-                id, email, username, display_name,
-                organisation_id, role, metadata
+        if len(slug) > 255 or len(name) > 255:
+            raise ValueError(
+                f"{prefix}: slug and Name must be "
+                "at most 255 characters."
             )
-            VALUES (%s, %s, %s, %s, %s, %s, %s)
+
+        if slug in slugs:
+            raise ValueError(f"Duplicate dataset slug: {slug}")
+
+        slugs.add(slug)
+
+        description = record.get("Description")
+
+        if description is not None and not isinstance(
+            description, str
+        ):
+            raise ValueError(
+                f"{prefix}.Description must be a string."
+            )
+
+        participants = record.get("Participants")
+
+        if participants is not None:
+            if (
+                isinstance(participants, bool)
+                or not isinstance(participants, int)
+                or participants < 0
+            ):
+                raise ValueError(
+                    f"{prefix}.Participants must be "
+                    "a non-negative integer."
+                )
+
+        age_range = record.get("AgeRange")
+
+        if age_range is not None:
+            if not isinstance(age_range, dict):
+                raise ValueError(
+                    f"{prefix}.AgeRange must be an object."
+                )
+
+            minimum = age_range.get("Min")
+            maximum = age_range.get("Max")
+
+            for label, value in (
+                ("Min", minimum),
+                ("Max", maximum),
+            ):
+                if (
+                    isinstance(value, bool)
+                    or not isinstance(value, int)
+                ):
+                    raise ValueError(
+                        f"{prefix}.AgeRange.{label} "
+                        "must be an integer."
+                    )
+
+            if minimum > maximum:
+                raise ValueError(
+                    f"{prefix}.AgeRange.Min cannot exceed Max."
+                )
+
+        for field in (
+            "Modalities",
+            "Stimulation",
+            "Conditions",
+            "Tasks",
+            "Custodians",
+        ):
+            values = record.get(field, [])
+
+            if not isinstance(values, list):
+                raise ValueError(
+                    f"{prefix}.{field} must be an array."
+                )
+
+            for item in values:
+                if (
+                    not isinstance(item, str)
+                    or not item.strip()
+                ):
+                    raise ValueError(
+                        f"{prefix}.{field} entries require "
+                        "a non-empty Description."
+                    )
+
+                if len(item) > 255:
+                    raise ValueError(
+                        f"{prefix}.{field} Description "
+                        "exceeds 255 characters."
+                    )
+
+    return records
+
+
+# ---------------------------------------------------------------------
+# Lookup entities
+# ---------------------------------------------------------------------
+
+def create_lookup_entities(
+    cur,
+    table: str,
+    kind: str,
+    names: set[str],
+) -> dict[str, uuid.UUID]:
+    """
+    Insert lookup entities and return their IDs.
+
+    Table names are internal constants, never catalog input.
+    """
+    entities = {}
+
+    for name in sorted(names):
+        entity_id = stable_id(kind, name)
+
+        cur.execute(
+            f"""
+            INSERT INTO {table} (id, name)
+            VALUES (%s, %s)
             ON CONFLICT (id) DO UPDATE SET
-                email = EXCLUDED.email,
-                username = EXCLUDED.username,
-                display_name = EXCLUDED.display_name,
-                organisation_id = EXCLUDED.organisation_id,
-                role = EXCLUDED.role,
-                metadata = EXCLUDED.metadata,
-                updated_at = NOW()
+                name = EXCLUDED.name
+            RETURNING id
             """,
-            (
-                user_id,
-                email,
-                username,
-                display_name,
-                organisation_id,
-                role,
-                Jsonb(metadata),
-            ),
+            (entity_id, name),
         )
 
-        users.append(user_id)
+        entities[name] = cur.fetchone()[0]
 
-    return users
+    return entities
 
 
-def create_datasets(cur, fake, users):
-    datasets = []
+def collect_entities(
+    records: list[dict],
+    field: str,
+) -> set[str]:
+    return {
+        item
+        for record in records
+        for item in record.get(field)
+    }
 
-    for index, dataset in enumerate(DATASETS):
-        dataset_id = stable_id("dataset", dataset["slug"])
-        owner_id = users[index % len(users)]
 
-        metadata = {
-            "synthetic": True,
-            "root_path": f"/data/datasets/{dataset['slug']}",
-            "keywords": ["neuroscience", "research"],
-            "custodian": fake.name(),
-        }
+# ---------------------------------------------------------------------
+# Dataset records
+# ---------------------------------------------------------------------
+
+def create_datasets(cur, records: list[dict]):
+    datasets = {}
+
+    for record in records:
+        slug = record["slug"]
+        dataset_id = stable_id("dataset", slug)
+
+        age_range = record.get("AgeRange")
+
+        minimum = age_range["Min"] if age_range else None
+        maximum = age_range["Max"] if age_range else None
 
         cur.execute(
             """
             INSERT INTO datasets (
-                id, slug, title, description, owner_id, metadata
+                id,
+                slug,
+                title,
+                description,
+                age_range,
+                participants
             )
-            VALUES (%s, %s, %s, %s, %s, %s)
-            ON CONFLICT (id) DO UPDATE SET
-                slug = EXCLUDED.slug,
+            VALUES (
+                %s,
+                %s,
+                %s,
+                %s,
+                int4range(%s::integer, %s::integer, '[]'),
+                %s
+            )
+            ON CONFLICT (slug) DO UPDATE SET
                 title = EXCLUDED.title,
                 description = EXCLUDED.description,
-                owner_id = EXCLUDED.owner_id,
-                metadata = EXCLUDED.metadata,
+                age_range = EXCLUDED.age_range,
+                participants = EXCLUDED.participants,
                 updated_at = NOW()
+            RETURNING id
             """,
             (
                 dataset_id,
-                dataset["slug"],
-                dataset["title"],
-                dataset["description"],
-                owner_id,
-                Jsonb(metadata),
+                slug,
+                record["Name"],
+                record.get("Description"),
+                minimum,
+                maximum,
+                record.get("Participants"),
             ),
         )
 
-        datasets.append((dataset_id, dataset))
+        datasets[slug] = cur.fetchone()[0]
 
     return datasets
 
 
-def create_modalities(cur):
-    modalities = {}
+# ---------------------------------------------------------------------
+# Dataset relationships
+# ---------------------------------------------------------------------
 
-    for modality in MODALITIES:
-        modality_id = stable_id("modality", modality["code"])
-
-        cur.execute(
-            """
-            INSERT INTO modalities (id, code, name, metadata)
-            VALUES (%s, %s, %s, %s)
-            ON CONFLICT (code) DO UPDATE SET
-                name = EXCLUDED.name,
-                metadata = EXCLUDED.metadata
-            RETURNING id
-            """,
-            (
-                modality_id,
-                modality["code"],
-                modality["name"],
-                Jsonb(modality["metadata"]),
-            ),
-        )
-
-        modalities[modality["code"]] = (
-            cur.fetchone()[0],
-            modality,
-        )
-
-    return modalities
-
-
-def modality_metadata(fake, rng, dataset_slug, label, modality):
-    code = modality["code"]
-
-    filename = f"recording{modality['extension']}"
-
-    metadata = {
-        "synthetic": True,
-        "files": [
-            {
-                "path": (
-                    f"datasets/{dataset_slug}/"
-                    f"participants/{label}/{code.lower()}/{filename}"
-                ),
-                "format": modality["format"],
-                "size_bytes": rng.randint(
-                    1_000_000, 500_000_000
-                ),
-            }
-        ],
-    }
-
-    if code in ("MRI", "CT", "PET"):
-        metadata["scanner"] = {
-            "manufacturer": rng.choice(
-                ["Siemens", "GE Healthcare", "Philips"]
-            ),
-            "model": rng.choice(
-                ["Prisma", "Discovery", "Ingenia"]
-            ),
-            "field_strength": "3T" if code == "MRI" else None,
-        }
-
-    elif code == "EEG":
-        metadata["acquisition"] = {
-            "sampling_frequency_hz": rng.choice(
-                [250, 500, 1000]
-            ),
-            "channels": rng.choice([19, 32, 64, 128]),
-            "duration_seconds": rng.randint(60, 3600),
-        }
-
-    elif code == "MEG":
-        metadata["acquisition"] = {
-            "sampling_frequency_hz": rng.choice(
-                [600, 1000, 1200]
-            ),
-            "channels": rng.choice([102, 204, 306]),
-        }
-
-    elif code == "EHR":
-        metadata["record_type"] = "synthetic_clinical_record"
-
-    return metadata
+RELATIONSHIPS = {
+    "Modalities": (
+        "dataset_modalities",
+        "modality_id",
+        "modality",
+    ),
+    "Conditions": (
+        "dataset_conditions",
+        "condition_id",
+        "condition",
+    ),
+    "Tasks": (
+        "dataset_tasks",
+        "task_id",
+        "task",
+    ),
+    "Stimulation": (
+        "dataset_stimulations",
+        "stimulation_id",
+        "stimulation",
+    ),
+    "Custodians": (
+        "dataset_organizations",
+        "organization_id",
+        "organization",
+    ),
+}
 
 
-def create_participants(
-    cur, fake, rng, dataset_id, dataset, modalities
+def create_dataset_relationships(
+    cur,
+    dataset_id,
+    record,
+    entities,
+    table,
+    column,
+    kind,
 ):
-    participant_count = dataset["participants"]
+    for item in record.get(
+        next(
+            field
+            for field, config in RELATIONSHIPS.items()
+            if config == (table, column, kind)
+        ),
+        [],
+    ):
+        name = item["Description"]
+        entity_id = entities[name]
 
-    available_modalities = list(modalities.values())
-
-    for index in range(participant_count):
-        label = f"sub-{index + 1:03d}"
-        participant_id = stable_id(
-            "participant",
-            f"{dataset['slug']}:{label}",
+        relationship_id = stable_id(
+            table,
+            f"{record['slug']}:{name}",
         )
-
-        age_min = rng.randint(18, 85)
-        age_max = min(90, age_min + rng.randint(0, 10))
-
-        gender = rng.choices(
-            ["female", "male", "other", None],
-            weights=[0.49, 0.48, 0.02, 0.01],
-            k=1,
-        )[0]
-
-        participant_metadata = {
-            "synthetic": True,
-            "diagnostic_group": rng.choice(
-                ["control", "patient", "unknown"]
-            ),
-            "site": rng.choice(
-                ["Zurich", "Geneva", "Lausanne", "Basel", "Bern"]
-            ),
-        }
 
         cur.execute(
-            """
-            INSERT INTO participants (
-                id, dataset_id, label,
-                age_min, age_max, gender, metadata
+            f"""
+            INSERT INTO {table} (
+                id,
+                dataset_id,
+                {column}
             )
-            VALUES (%s, %s, %s, %s, %s, %s, %s)
-            ON CONFLICT (id) DO UPDATE SET
-                age_min = EXCLUDED.age_min,
-                age_max = EXCLUDED.age_max,
-                gender = EXCLUDED.gender,
-                metadata = EXCLUDED.metadata,
-                updated_at = NOW()
+            VALUES (%s, %s, %s)
+            ON CONFLICT (dataset_id, {column})
+            DO NOTHING
             """,
             (
-                participant_id,
+                relationship_id,
                 dataset_id,
-                label,
-                age_min,
-                age_max,
-                gender,
-                Jsonb(participant_metadata),
+                entity_id,
             ),
         )
 
-        # Select one to three modalities per participant.
-        selected = rng.sample(
-            available_modalities,
-            rng.randint(1, 3),
-        )
 
-        for modality_id, modality in selected:
-            metadata = modality_metadata(
-                fake,
-                rng,
-                dataset["slug"],
-                label,
-                modality,
+# ---------------------------------------------------------------------
+# Main import
+# ---------------------------------------------------------------------
+
+def seed(records: list[dict]):
+    with connect() as conn:
+        with conn.cursor() as cur:
+
+            # Gather all global lookup entities.
+            modalities = create_lookup_entities(
+                cur,
+                "modalities",
+                "modality",
+                collect_entities(records, "Modalities"),
             )
 
-            modality_record_id = stable_id(
-                "participant_modality",
-                f"{dataset['slug']}:{label}:{modality['code']}",
+            stimulations = create_lookup_entities(
+                cur,
+                "stimulations",
+                "stimulation",
+                collect_entities(records, "Stimulation"),
             )
 
-            cur.execute(
-                """
-                INSERT INTO dataset_participant_modalities (
-                    id, dataset_id, participant_id,
-                    modality_id, metadata
-                )
-                VALUES (%s, %s, %s, %s, %s)
-                ON CONFLICT (participant_id, modality_id)
-                DO UPDATE SET
-                    metadata = EXCLUDED.metadata,
-                    updated_at = NOW()
-                """,
-                (
-                    modality_record_id,
-                    dataset_id,
-                    participant_id,
-                    modality_id,
-                    Jsonb(metadata),
-                ),
+            conditions = create_lookup_entities(
+                cur,
+                "conditions",
+                "condition",
+                collect_entities(records, "Conditions"),
             )
+
+            tasks = create_lookup_entities(
+                cur,
+                "tasks",
+                "task",
+                collect_entities(records, "Tasks"),
+            )
+
+            organizations = create_lookup_entities(
+                cur,
+                "organizations",
+                "organization",
+                collect_entities(records, "Custodians"),
+            )
+
+            datasets = create_datasets(cur, records)
+
+            entity_maps = {
+                "Modalities": modalities,
+                "Stimulation": stimulations,
+                "Conditions": conditions,
+                "Tasks": tasks,
+                "Custodians": organizations,
+            }
+
+            for record in records:
+                dataset_id = datasets[record["slug"]]
+
+                for field, (
+                    table,
+                    column,
+                    kind,
+                ) in RELATIONSHIPS.items():
+                    for name in record.get(field, []):
+                        entity_id = entity_maps[field][name]
+
+                        relationship_id = stable_id(
+                            table,
+                            f"{record['slug']}:{name}",
+                        )
+
+                        cur.execute(
+                            f"""
+                            INSERT INTO {table} (
+                                id,
+                                dataset_id,
+                                {column}
+                            )
+                            VALUES (%s, %s, %s)
+                            ON CONFLICT (dataset_id, {column})
+                            DO NOTHING
+                            """,
+                            (
+                                relationship_id,
+                                dataset_id,
+                                entity_id,
+                            ),
+                        )
+
+            conn.commit()
+
+    print("Catalog validation and import successful.")
+    print(f"Datasets: {len(records)}")
+    print(f"Modalities: {len(modalities)}")
+    print(f"Stimulations: {len(stimulations)}")
+    print(f"Conditions: {len(conditions)}")
+    print(f"Tasks: {len(tasks)}")
+    print(f"Organizations: {len(organizations)}")
 
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Populate AIR-BD with synthetic data."
+        description="Import an AIR-BD JSON catalog."
     )
+
     parser.add_argument(
-        "--seed",
-        type=int,
-        default=42,
-        help="Random seed for reproducible data (default: 42).",
-    )
-    parser.add_argument(
-        "--locale",
-        type=str,
-        default="fr_CH",
-        help="Locale (default: fr_CH)",
+        "--catalog",
+        type=Path,
+        default=Path("catalog.json"),
+        help="Path to catalog JSON (default: catalog.json).",
     )
 
     args = parser.parse_args()
 
-    fake = Faker(args.locale)
-    fake.seed_instance(args.seed)
+    records = load_catalog(args.catalog)
 
-    rng = random.Random(args.seed)
+    print(f"Loaded {len(records)} records from {args.catalog}")
 
-    with connect() as conn:
-        with conn.cursor() as cur:
-            organisations = create_organisations(cur)
-
-            users = create_users(
-                cur, fake, rng, organisations
-            )
-
-            datasets = create_datasets(
-                cur, fake, users
-            )
-
-            modalities = create_modalities(cur)
-
-            for dataset_id, dataset in datasets:
-                create_participants(
-                    cur,
-                    fake,
-                    rng,
-                    dataset_id,
-                    dataset,
-                    modalities,
-                )
-
-    print("Synthetic data successfully populated.")
-    print(f"Organisations: {len(ORGANISATIONS)}")
-    print("Users: 10")
-    print(f"Datasets: {len(DATASETS)}")
-    print(f"Global modalities: {len(MODALITIES)}")
-    print(
-        f"Participants: {sum(d['participants'] for d in DATASETS)}"
-    )
+    seed(records)
 
 
 if __name__ == "__main__":
     main()
+

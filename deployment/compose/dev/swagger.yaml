@@ -28,5 +28,5 @@ services:
 
 configs:
   apispec.yaml:
-    file: ../api/apispec.yaml
+    file: ../../backend/api/apispec.yaml
 
