@@ -6,6 +6,8 @@ package sqlc
 
 import (
 	"context"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type Querier interface {
@@ -14,6 +16,12 @@ type Querier interface {
 	CountOrganizationDatasets(ctx context.Context) ([]CountOrganizationDatasetsRow, error)
 	CountStimulationDatasets(ctx context.Context) ([]CountStimulationDatasetsRow, error)
 	CountTaskDatasets(ctx context.Context) ([]CountTaskDatasetsRow, error)
+	GetDataset(ctx context.Context, id pgtype.UUID) (GetDatasetRow, error)
+	GetDatasetConditions(ctx context.Context, datasetID pgtype.UUID) ([]Condition, error)
+	GetDatasetModalities(ctx context.Context, datasetID pgtype.UUID) ([]Modality, error)
+	GetDatasetOrganizations(ctx context.Context, datasetID pgtype.UUID) ([]Organization, error)
+	GetDatasetStimulations(ctx context.Context, datasetID pgtype.UUID) ([]Stimulation, error)
+	GetDatasetTasks(ctx context.Context, datasetID pgtype.UUID) ([]Task, error)
 }
 
 var _ Querier = (*Queries)(nil)
