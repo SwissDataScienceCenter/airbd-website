@@ -5,18 +5,18 @@ Project "AIR-BD" {
 
 Table datasets [headercolor: #27ae60] {
 	id uuid [ pk, default: `gen_random_uuid()` ]
-  bids_version: varchar(16)
-  type: varchar(255)
   slug varchar(255) [ not null, unique, note: 'Unique identifier for the dataset, used in linux paths, ACLs / groups, should be immutable' ]
 	title varchar(255) [ not null ]
 	description text
+  bids_version varchar(16)
+  type varchar(255)
   age_range int4range [ note: 'Age range of participants in the dataset' ]
   participants int [ note: 'Number of participants in the dataset' ]
   created_at timestamptz [ default: `NOW()` ]
 	updated_at timestamptz [ default: `NOW()` ]
 
   indexes {
-    (slug) [ unique, name: 'idx_datasets_slug' ]
+    (slug) [ name: 'idx_datasets_slug' ]
   }
 }
 

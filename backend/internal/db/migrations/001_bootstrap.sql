@@ -18,7 +18,7 @@ CREATE TABLE datasets (
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
-CREATE UNIQUE INDEX idx_datasets_slug
+CREATE INDEX idx_datasets_slug
     ON datasets (slug);
 
 -- Modalities
