@@ -5,6 +5,8 @@ Project "AIR-BD" {
 
 Table datasets [headercolor: #27ae60] {
 	id uuid [ pk, default: `gen_random_uuid()` ]
+  bids_version: varchar(16)
+  type: varchar(255)
   slug varchar(255) [ not null, unique, note: 'Unique identifier for the dataset, used in linux paths, ACLs / groups, should be immutable' ]
 	title varchar(255) [ not null ]
 	description text
@@ -35,6 +37,24 @@ Table dataset_modalities [headercolor: #27ae60] {
 }
 Ref: dataset_modalities.dataset_id    > datasets.id
 Ref: dataset_modalities.modality_id   > modalities.id
+
+// For stimulation modalities
+Table stimulations [headercolor: #175e7a] {
+  id uuid [ pk, default: `gen_random_uuid()` ]
+  name varchar(255) [ not null ]
+}
+
+Table dataset_stimulations [headercolor: #27ae60] {
+  id uuid [ pk, default: `gen_random_uuid()` ]
+  dataset_id uuid [ not null, ref: > datasets.id ]
+  stimulation_id uuid [ not null, ref: > stimulations.id ]
+
+  indexes {
+    (dataset_id, stimulation_id) [ unique, name: 'idx_dataset_stimulations_unique' ]
+  }
+}
+Ref: dataset_stimulations.dataset_id    > datasets.id
+Ref: dataset_stimulations.stimulation_id   > stimulations.id
 
 Table conditions [headercolor: #175e7a] {
   id uuid [ pk, default: `gen_random_uuid()` ]
