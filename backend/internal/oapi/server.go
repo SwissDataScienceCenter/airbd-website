@@ -4,144 +4,147 @@
 package oapi
 
 import (
-	"encoding/json"
 	"fmt"
 	"net/http"
+	"time"
 
 	"github.com/labstack/echo/v4"
 	"github.com/oapi-codegen/runtime"
+	openapi_types "github.com/oapi-codegen/runtime/types"
 )
 
-// Defines values for CatalogFilterGender.
+// Defines values for GetDatasetsParamsSort.
 const (
-	Female  CatalogFilterGender = "female"
-	Male    CatalogFilterGender = "male"
-	Other   CatalogFilterGender = "other"
-	Unknown CatalogFilterGender = "unknown"
+	UpdatedAtAsc  GetDatasetsParamsSort = "updated_at:asc"
+	UpdatedAtDesc GetDatasetsParamsSort = "updated_at:desc"
 )
 
-// Defines values for CatalogFilterModalities.
-const (
-	ECG  CatalogFilterModalities = "ECG"
-	EEG  CatalogFilterModalities = "EEG"
-	EKG  CatalogFilterModalities = "EKG"
-	EMG  CatalogFilterModalities = "EMG"
-	EOG  CatalogFilterModalities = "EOG"
-	FMRI CatalogFilterModalities = "fMRI"
-	MEG  CatalogFilterModalities = "MEG"
-	MRI  CatalogFilterModalities = "MRI"
-)
+// DatasetFacets defines model for DatasetFacets.
+type DatasetFacets struct {
+	// AgeGroups List of age groups represented in the datasets.
+	AgeGroups *[]DatasetFacetsItem `json:"age_groups,omitempty"`
 
-// Defines values for GetCatalogMetadataParamsSort.
-const (
-	AgeMax                GetCatalogMetadataParamsSort = "age_max"
-	AgeMaxAsc             GetCatalogMetadataParamsSort = "age_max:asc"
-	AgeMaxDesc            GetCatalogMetadataParamsSort = "age_max:desc"
-	AgeMin                GetCatalogMetadataParamsSort = "age_min"
-	AgeMinAsc             GetCatalogMetadataParamsSort = "age_min:asc"
-	AgeMinDesc            GetCatalogMetadataParamsSort = "age_min:desc"
-	Id                    GetCatalogMetadataParamsSort = "id"
-	IdAsc                 GetCatalogMetadataParamsSort = "id:asc"
-	IdDesc                GetCatalogMetadataParamsSort = "id:desc"
-	Name                  GetCatalogMetadataParamsSort = "name"
-	NameAsc               GetCatalogMetadataParamsSort = "name:asc"
-	NameDesc              GetCatalogMetadataParamsSort = "name:desc"
-	ParticipantsCount     GetCatalogMetadataParamsSort = "participants_count"
-	ParticipantsCountAsc  GetCatalogMetadataParamsSort = "participants_count:asc"
-	ParticipantsCountDesc GetCatalogMetadataParamsSort = "participants_count:desc"
-)
+	// Conditions List of conditions represented in the datasets.
+	Conditions *[]DatasetFacetsItem `json:"conditions,omitempty"`
 
-// CatalogFilter Criteria used to filter catalog metadata.
-// Multiple criteria are combined using logical AND.
-type CatalogFilter struct {
-	// AgeRange Age range of the subjects.
-	AgeRange *struct {
-		// Max Maximum age (inclusive).
-		Max *float32 `json:"max,omitempty"`
+	// Modalities List of available modalities across datasets.
+	Modalities *[]DatasetFacetsItem `json:"modalities,omitempty"`
 
-		// Min Minimum age (inclusive).
-		Min *float32 `json:"min,omitempty"`
-	} `json:"age_range,omitempty"`
+	// Stimulations List of stimuli used in the datasets.
+	Stimulations *[]DatasetFacetsItem `json:"stimulations,omitempty"`
 
-	// Gender Allowed subject genders.
-	Gender *[]CatalogFilterGender `json:"gender,omitempty"`
-
-	// Modalities Modalities that must be available in the dataset.
-	// All specified modalities must be present.
-	Modalities *[]CatalogFilterModalities `json:"modalities,omitempty"`
+	// Tasks List of tasks associated with the datasets.
+	Tasks *[]DatasetFacetsItem `json:"tasks,omitempty"`
 }
 
-// CatalogFilterGender defines model for CatalogFilter.Gender.
-type CatalogFilterGender string
+// DatasetFacetsItem defines model for DatasetFacetsItem.
+type DatasetFacetsItem struct {
+	// Count Number of datasets associated with this facet.
+	Count int `json:"count"`
 
-// CatalogFilterModalities defines model for CatalogFilter.Modalities.
-type CatalogFilterModalities string
+	// Id Unique identifier of the facet.
+	Id UUID `json:"id"`
 
-// CatalogMetadata defines model for CatalogMetadata.
-type CatalogMetadata struct {
+	// Name Name of the facet.
+	Name string `json:"name"`
+}
+
+// DatasetFilter defines model for DatasetFilter.
+type DatasetFilter struct {
+	AgeGroups    *[]UUID `json:"age_groups,omitempty"`
+	Conditions   *[]UUID `json:"conditions,omitempty"`
+	Modalities   *[]UUID `json:"modalities,omitempty"`
+	Stimulations *[]UUID `json:"stimulations,omitempty"`
+	Tasks        *[]UUID `json:"tasks,omitempty"`
+}
+
+// DatasetId defines model for DatasetId.
+type DatasetId = UUID
+
+// DatasetRecord defines model for DatasetRecord.
+type DatasetRecord struct {
 	AgeRange *struct {
-		Max *float32 `json:"max,omitempty"`
-		Min *float32 `json:"min,omitempty"`
+		Max *int `json:"max,omitempty"`
+		Min *int `json:"min,omitempty"`
 	} `json:"age_range,omitempty"`
-	Description *string `json:"description,omitempty"`
-
-	// Gender Number of participants per gender in the dataset.
-	Gender *struct {
-		Female  *int `json:"female,omitempty"`
-		Male    *int `json:"male,omitempty"`
-		Other   *int `json:"other,omitempty"`
-		Unknown *int `json:"unknown,omitempty"`
-	} `json:"gender,omitempty"`
+	Conditions *[]string `json:"conditions,omitempty"`
 
 	// Id Unique identifier of a dataset.
-	Id *DatasetId `json:"id,omitempty"`
+	Id            *DatasetId `json:"id,omitempty"`
+	Modalities    *[]string  `json:"modalities,omitempty"`
+	Organizations *[]string  `json:"organizations,omitempty"`
+	Participants  *int       `json:"participants,omitempty"`
 
-	// Modalities Number of recordings per modality.
-	Modalities *map[string]int `json:"modalities,omitempty"`
-	Name       *string         `json:"name,omitempty"`
+	// Slug Identifier used in URLs and file systems for a dataset.
+	Slug         *Slug      `json:"slug,omitempty"`
+	Stimulations *[]string  `json:"stimulations,omitempty"`
+	Tasks        *[]string  `json:"tasks,omitempty"`
+	Title        *string    `json:"title,omitempty"`
+	UpdatedAt    *time.Time `json:"updated_at,omitempty"`
 }
 
-// CatalogMetadataResponse defines model for CatalogMetadataResponse.
-type CatalogMetadataResponse struct {
-	Limit   int               `json:"limit"`
-	Offset  int               `json:"offset"`
-	Results []CatalogMetadata `json:"results"`
-
-	// Total Total number of matching entries.
-	Total int `json:"total"`
+// DatasetResponse defines model for DatasetResponse.
+type DatasetResponse struct {
+	Results []DatasetSummary `json:"results"`
 }
 
-// DatasetId Unique identifier of a dataset.
-type DatasetId = string
+// DatasetSummary defines model for DatasetSummary.
+type DatasetSummary struct {
+	AgeRange *struct {
+		Max *int `json:"max,omitempty"`
+		Min *int `json:"min,omitempty"`
+	} `json:"age_range,omitempty"`
+	Conditions *[]string `json:"conditions,omitempty"`
 
-// GetCatalogMetadataParams defines parameters for GetCatalogMetadata.
-type GetCatalogMetadataParams struct {
-	// Limit Maximum number of entries to return.
-	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+	// Id Unique identifier of a dataset.
+	Id            *DatasetId `json:"id,omitempty"`
+	Modalities    *[]string  `json:"modalities,omitempty"`
+	Organizations *[]string  `json:"organizations,omitempty"`
+	Participants  *int       `json:"participants,omitempty"`
 
-	// Offset Number of entries to skip.
-	Offset *int `form:"offset,omitempty" json:"offset,omitempty"`
+	// Slug Identifier used in URLs and file systems for a dataset.
+	Slug         *Slug      `json:"slug,omitempty"`
+	Stimulations *[]string  `json:"stimulations,omitempty"`
+	Tasks        *[]string  `json:"tasks,omitempty"`
+	Title        *string    `json:"title,omitempty"`
+	UpdatedAt    *time.Time `json:"updated_at,omitempty"`
+}
 
+// Slug Identifier used in URLs and file systems for a dataset.
+type Slug = string
+
+// UUID defines model for UUID.
+type UUID = openapi_types.UUID
+
+// GetDatasetsParams defines parameters for GetDatasets.
+type GetDatasetsParams struct {
 	// Sort Ordered list of sorting criteria.
 	// Each criterion consists of a field and an optional direction,
 	// separated by a colon.
 	// Multiple criteria are comma-separated.
 	// The default direction is ascending.
 	// The order of criteria defines sorting priority.
-	Sort *[]GetCatalogMetadataParamsSort `form:"sort,omitempty" json:"sort,omitempty"`
+	Sort *[]GetDatasetsParamsSort `form:"sort,omitempty" json:"sort,omitempty"`
 
-	// Filter JSON-encoded catalog filter.
-	Filter *CatalogFilter `form:"filter,omitempty" json:"filter,omitempty"`
+	// Facets JSON-encoded object specifying filtering criteria.
+	// The structure of the filter object is defined by the DatasetFilter schema.
+	Facets *DatasetFilter `form:"facets,omitempty" json:"facets,omitempty"`
 }
 
-// GetCatalogMetadataParamsSort defines parameters for GetCatalogMetadata.
-type GetCatalogMetadataParamsSort string
+// GetDatasetsParamsSort defines parameters for GetDatasets.
+type GetDatasetsParamsSort string
 
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
-	// Retrieve metadata from the data catalog
-	// (GET /catalog/metadata)
-	GetCatalogMetadata(ctx echo.Context, params GetCatalogMetadataParams) error
+	// Retrieve datasets
+	// (GET /datasets)
+	GetDatasets(ctx echo.Context, params GetDatasetsParams) error
+	// Retrieve dataset facets
+	// (GET /datasets/facets)
+	GetDatasetFacets(ctx echo.Context) error
+	// Retrieve a specific dataset
+	// (GET /datasets/{dataset_id})
+	GetDataset(ctx echo.Context, datasetId DatasetId) error
 }
 
 // ServerInterfaceWrapper converts echo contexts to parameters.
@@ -149,26 +152,12 @@ type ServerInterfaceWrapper struct {
 	Handler ServerInterface
 }
 
-// GetCatalogMetadata converts echo context to params.
-func (w *ServerInterfaceWrapper) GetCatalogMetadata(ctx echo.Context) error {
+// GetDatasets converts echo context to params.
+func (w *ServerInterfaceWrapper) GetDatasets(ctx echo.Context) error {
 	var err error
 
 	// Parameter object where we will unmarshal all parameters from the context
-	var params GetCatalogMetadataParams
-	// ------------- Optional query parameter "limit" -------------
-
-	err = runtime.BindQueryParameter("form", true, false, "limit", ctx.QueryParams(), &params.Limit)
-	if err != nil {
-		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter limit: %s", err))
-	}
-
-	// ------------- Optional query parameter "offset" -------------
-
-	err = runtime.BindQueryParameter("form", true, false, "offset", ctx.QueryParams(), &params.Offset)
-	if err != nil {
-		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter offset: %s", err))
-	}
-
+	var params GetDatasetsParams
 	// ------------- Optional query parameter "sort" -------------
 
 	err = runtime.BindQueryParameter("form", false, false, "sort", ctx.QueryParams(), &params.Sort)
@@ -176,21 +165,40 @@ func (w *ServerInterfaceWrapper) GetCatalogMetadata(ctx echo.Context) error {
 		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
 	}
 
-	// ------------- Optional query parameter "filter" -------------
+	// ------------- Optional query parameter "facets" -------------
 
-	if paramValue := ctx.QueryParam("filter"); paramValue != "" {
-
-		var value CatalogFilter
-		err = json.Unmarshal([]byte(paramValue), &value)
-		if err != nil {
-			return echo.NewHTTPError(http.StatusBadRequest, "Error unmarshaling parameter 'filter' as JSON")
-		}
-		params.Filter = &value
-
+	err = runtime.BindQueryParameter("form", true, false, "facets", ctx.QueryParams(), &params.Facets)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter facets: %s", err))
 	}
 
 	// Invoke the callback with all the unmarshaled arguments
-	err = w.Handler.GetCatalogMetadata(ctx, params)
+	err = w.Handler.GetDatasets(ctx, params)
+	return err
+}
+
+// GetDatasetFacets converts echo context to params.
+func (w *ServerInterfaceWrapper) GetDatasetFacets(ctx echo.Context) error {
+	var err error
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetDatasetFacets(ctx)
+	return err
+}
+
+// GetDataset converts echo context to params.
+func (w *ServerInterfaceWrapper) GetDataset(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "dataset_id" -------------
+	var datasetId DatasetId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "dataset_id", ctx.Param("dataset_id"), &datasetId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter dataset_id: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetDataset(ctx, datasetId)
 	return err
 }
 
@@ -222,6 +230,8 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 		Handler: si,
 	}
 
-	router.GET(baseURL+"/catalog/metadata", wrapper.GetCatalogMetadata)
+	router.GET(baseURL+"/datasets", wrapper.GetDatasets)
+	router.GET(baseURL+"/datasets/facets", wrapper.GetDatasetFacets)
+	router.GET(baseURL+"/datasets/:dataset_id", wrapper.GetDataset)
 
 }

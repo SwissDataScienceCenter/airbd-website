@@ -25,6 +25,8 @@ jobs:
             context: ./backend
           - component: frontend
             context: ./frontend
+          - component: seed
+            context: ./seed
 
     steps:
     - name: Checkout repository

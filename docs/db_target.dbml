@@ -6,6 +6,7 @@ Project "AIR-BD" {
 enum user_role {
   admin
   user
+  deactivated
 }
 
 enum project_role {
@@ -50,7 +51,7 @@ Table users [headercolor: #175e7a] {
 	email text
 	username text
 	display_name text
-    organisation uuid [ not null, ref: > organisations.id ]
+	organisation uuid [ not null, ref: > organisations.id ]
 	role user_role [ default: 'user' ]
 	created_at timestamptz [ not null ]
 	updated_at timestamptz [ not null ]
@@ -96,23 +97,31 @@ Ref: dataset_user_roles.user_id - users.id
 
 Table datasets [headercolor: #27ae60] {
 	id uuid [ pk, default: `gen_random_uuid()` ]
-    slug varchar(255) [ not null, unique, note: 'Unique identifier for the dataset, used in linux paths, ACLs / groups' ]
+	slug varchar(255) [ not null, unique, note: 'Unique identifier for the dataset, used in linux paths, ACLs / groups, should be immutable' ]
 	title varchar(255) [ not null ]
 	description text
   owner_id uuid [ not null, ref: > users.id, note: 'User who owns the dataset and has full control over it' ]
 	created_at timestamptz [ default: `NOW()` ]
 	updated_at timestamptz [ default: `NOW()` ]
 	metadata jsonb [ note: 'Dataset metadata (eg. custodian, authors, keywords, etc.)' ]
+
+  indexes {
+    (slug) [ name: 'idx_datasets_slug' ]
+  }
 }
 
 Table projects [headercolor: #e65a2b] {
   id uuid [ pk, default: `gen_random_uuid()` ]
-  slug varchar(255) [ not null, unique, note: 'Unique identifier for the project, used in linux paths, ACLs / groups' ]
+  slug varchar(255) [ not null, unique, note: 'Unique identifier for the project, used in linux paths, ACLs / groups, should be immutable' ]
   title varchar(255) [ not null ]
   description text
   created_at timestamptz [ default: `NOW()` ]
   updated_at timestamptz [ default: `NOW()` ]
   metadata jsonb [ note: 'Project metadata' ]
+
+  indexes {
+    (slug) [ name: 'idx_projects_slug' ]
+  }
 }
 
 Table project_dataset_shares [headercolor: #e65a2b] {
@@ -130,6 +139,11 @@ Table project_dataset_shares [headercolor: #e65a2b] {
 Ref: project_dataset_shares.project_id - projects.id
 Ref: project_dataset_shares.dataset_id - datasets.id
 
+enum gender {
+  male
+  female
+  undisclosed
+}
 
 Table participants [headercolor: #27ae60] {
   id uuid [ pk, default: `gen_random_uuid()` ]
@@ -137,7 +151,7 @@ Table participants [headercolor: #27ae60] {
   label varchar(255) [ not null ]
   age_min int
   age_max int
-  gender varchar(10)
+  gender gender
   consent consent
   metadata jsonb [ note: 'Participant metadata (eg. diagnostic groups, etc.)' ]
 
@@ -156,34 +170,19 @@ Table modalities [headercolor: #175e7a] {
   metadata jsonb [ note: 'Modality metadata (eg. list of filenames for this modality, tags / categories for filters, etc.)' ]
 }
 
-// NOTE: This is to enforce which modalities are available for a given dataset.
-// Otherwise we could also compute the modalities from the dataset_participant_modalities table
-// We can do without this table at first
-Table dataset_modalities [headercolor: #27ae60] {
+Table dataset_participant_modalities [headercolor: #27ae60] {
   id uuid [ pk, default: `gen_random_uuid()` ]
   dataset_id uuid [ not null, ref: > datasets.id ]
   modality_id uuid [ not null, ref: > modalities.id ]
-  metadata jsonb [ note: 'Modality metadata (eg. number of channels, frequency, etc.)' ]
-
-  indexes {
-    (dataset_id, modality_id) [ unique, name: 'idx_dataset_modalities_unique' ]
-  }
-}
-Ref: dataset_modalities.dataset_id - datasets.id
-Ref: dataset_modalities.modality_id - modalities.id
-
-Table dataset_participant_modalities [headercolor: #27ae60] {
-  id uuid [ pk, default: `gen_random_uuid()` ]
-  dataset_modality_id uuid [ not null, ref: > dataset_modalities.id ]
   participant_id uuid [ not null, ref: > participants.id ]
-  dataset_id uuid [ not null ]
   metadata jsonb [ note: 'Modality metadata (eg. file paths for a given modality and participant, size, clinical annotations, etc.)' ]
 
   indexes {
-    (dataset_modality_id, participant_id) [ unique, name: 'idx_dataset_participant_modalities_unique' ]
+    (dataset_id, modality_id, participant_id) [ unique, name: 'idx_dataset_participant_modalities_unique' ]
   }
 }
-Ref: dataset_participant_modalities.(dataset_modality_id, dataset_id)    > dataset_modalities.(id, dataset_id)
+Ref: dataset_participant_modalities.dataset_id    > datasets.id
+Ref: dataset_participant_modalities.modality_id   > modalities.id
 Ref: dataset_participant_modalities.(participant_id, dataset_id) > participants.(id, dataset_id)
 
 // NOTE: be careful with potential inconsistencies between the consent field in participants and the consent field in project_participant_consent.

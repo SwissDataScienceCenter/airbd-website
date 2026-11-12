@@ -4,6 +4,9 @@ secrets:
   admin.htpass:
     file: ../runtime/secrets/admin.htpass
 
+  metastore.pass:
+    file: ../runtime/secrets/metastore.pass
+
 networks: 
   airbd_net:
     external: false
