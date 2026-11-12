@@ -97,7 +97,6 @@ func (h *DatasetsHandler) GetDataset(
 			"age_range":     map[string]interface{}{"min": 31, "max": 64},
 			"updated_at":    "2026-11-04T23:30:00Z",
 			"description":   "This dataset contains EEG and EMG recordings from stroke patients performing motor imagery tasks.\nThe data was collected over multiple sessions and includes detailed annotations of the experimental conditions.\n",
-			"metadata":      map[string]interface{}{},
 		})
 	case "7b2e91a4-8c63-4d5f-a129-6e4f3b82c701":
 		return ctx.JSON(200, map[string]interface{}{
@@ -112,7 +111,6 @@ func (h *DatasetsHandler) GetDataset(
 			"stimulations":  []string{"Visual", "Auditory"},
 			"age_range":     map[string]interface{}{"min": 55, "max": 80},
 			"description":   "This dataset contains resting-state EEG recordings from patients diagnosed with Alzheimer's disease.\nThe data includes multiple sessions and is accompanied by MRI and fMRI scans for comprehensive analysis.\n",
-			"metadata":      map[string]interface{}{},
 			"updated_at":    "2025-10-28T14:20:00Z",
 		})
 	default:
