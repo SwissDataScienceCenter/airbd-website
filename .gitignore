@@ -28,6 +28,7 @@ desktop.ini
 *.crt
 *.key
 *.csr
+*.srl
 
 # Secrets
 secrets
