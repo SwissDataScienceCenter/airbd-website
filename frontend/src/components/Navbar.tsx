@@ -52,11 +52,11 @@ export default function Navbar() {
     <header className="bg-[url(/ai-hub-header.jpg)] bg-cover bg-center h-100">
       <Container>
         <nav className="pt-20 flex items-center h-fit justify-between gap-3.5 lg:gap-6 bg-transparent border-transparent">
-          <NavLink to="/" className="bg-green-300 p-2 rounded-full">
+          <NavLink to="/" className="bg-(--color-bg-chrome) p-2 rounded-full">
             <img src={logo} alt="Wyss Center" className="w-32" />
           </NavLink>
           <div>
-            <NavigationMenu className="max-sm:hidden bg-green-300 p-0.5 rounded-full">
+            <NavigationMenu className="max-sm:hidden bg-(--color-bg-chrome) p-0.5 rounded-full">
               <NavigationMenuList className="flex gap-0">
                 {navigationData.map((navItem) => (
                   <NavigationMenuItem key={navItem.title}>
@@ -74,7 +74,7 @@ export default function Navbar() {
 
           <div className="sm:hidden">
             <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
-              <DropdownMenuTrigger className="rounded-full bg-green-300 border border-border p-2 outline-none flex items-center justify-center cursor-pointer transition-colors">
+              <DropdownMenuTrigger className="rounded-full bg-(--color-bg-chrome) border border-border p-2 outline-none flex items-center justify-center cursor-pointer transition-colors">
                 <TextAlignJustify size={20} />
                 <span className="sr-only">Menu</span>
               </DropdownMenuTrigger>

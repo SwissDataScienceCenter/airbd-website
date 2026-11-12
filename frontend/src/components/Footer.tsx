@@ -3,7 +3,7 @@ import { Container } from "@/components/Container";
 
 export default function Footer() {
   return (
-    <footer className="bg-green-300">
+    <footer className="bg-(--color-bg-chrome)">
       <Container>
         <p>
           <small>

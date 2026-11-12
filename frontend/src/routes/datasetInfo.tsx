@@ -31,13 +31,15 @@ export default function DatasetInfo({ loaderData }: Route.ComponentProps) {
         to="/datasets"
         className={cn(
           buttonVariants({ variant: "link", size: "sm" }),
-          "text-lg mb-4",
+          "[font:var(--type-label)] uppercase mb-4",
         )}
       >
         All Datasets
       </Link>
-      <h1 className="text-3xl font-bold mb-4">{datasetInfo.title}</h1>
-      <p className="text-lg">
+      <h1 className="mb-4 [font:var(--type-display)] text-(--color-text-heading)">
+        {datasetInfo.title}
+      </h1>
+      <p className="mb-4 [font:var(--type-body)]">
         <b>Description:</b>{" "}
         {datasetInfo.description || "No description available."}
       </p>
