@@ -1,8 +1,7 @@
 "use client";
 
 import { type ReactTable, type RowData } from "@tanstack/react-table";
-import { Settings2 } from "lucide-react";
-
+import { Settings2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -10,7 +9,12 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "@/components/ui/input-group";
 import { type DataTableFeatures } from "./data-table-features";
 
 export function DataTableViewOptions<TData extends RowData>({
@@ -44,5 +48,35 @@ export function DataTableViewOptions<TData extends RowData>({
           })}
       </DropdownMenuContent>
     </DropdownMenu>
+  );
+}
+
+export function DataTableSearchInput<TData extends RowData>({
+  table,
+}: {
+  table: ReactTable<DataTableFeatures, TData>;
+}) {
+  return (
+    <InputGroup>
+      <InputGroupInput
+        placeholder="Search..."
+        value={table.state.globalFilter ?? ""}
+        onChange={(event) => table.setGlobalFilter(event.target.value)}
+      />
+      {table.state.globalFilter && (
+        <InputGroupAddon align="inline-end">
+          <InputGroupButton
+            aria-label="Clear"
+            title="Clear"
+            size="icon-xs"
+            onClick={() => {
+              table.setGlobalFilter("");
+            }}
+          >
+            <X />
+          </InputGroupButton>
+        </InputGroupAddon>
+      )}
+    </InputGroup>
   );
 }

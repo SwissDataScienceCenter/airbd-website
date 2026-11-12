@@ -1,8 +1,7 @@
 "use client";
 
-import { createColumnHelper, type SortingState } from "@tanstack/react-table";
+import { createColumnHelper } from "@tanstack/react-table";
 import { type DatasetRecord, type getDatasetsResponse } from "@/api/api.types";
-import { formatDate } from "@/utils/date.utils";
 import { Link } from "react-router";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -14,10 +13,8 @@ import {
   FieldLegend,
   FieldSet,
 } from "@/components/ui/field";
-
 import { cn } from "cn";
 import { type DataTableFeatures } from "@/components/data-table/data-table-features";
-import DataTableColumnHeader from "@/components/data-table/data-table-column-header";
 import { DataTable } from "@/components/data-table/data-table";
 
 // Use `accessor` for data columns and `display` for columns without one.
@@ -26,37 +23,26 @@ const columnHelper = createColumnHelper<DataTableFeatures, DatasetRecord>();
 const columns = columnHelper.columns([
   columnHelper.accessor("title", {
     id: "dataset",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Dataset" />
-    ),
+    header: "Dataset",
     cell: ({ row }) => (
-      <Link
-        to={`/datasets/${row.original.id}`}
-        className={cn(
-          buttonVariants({ variant: "link", size: "sm" }),
-          "text-base",
-        )}
-      >
-        {row.original.title}
-      </Link>
-    ),
-  }),
-  columnHelper.accessor("organization", {
-    header: "Organization",
-  }),
-  columnHelper.accessor("participants", {
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Participants" />
+      <div className="flex flex-col items-start">
+        <Link
+          to={`/datasets/${row.original.id}`}
+          className={cn(
+            buttonVariants({ variant: "link", size: "sm" }),
+            "text-base",
+          )}
+        >
+          {row.original.title}
+        </Link>
+        <div className="text-sm text-muted-foreground px-3">
+          {row.original.organizations}
+        </div>
+      </div>
     ),
   }),
   columnHelper.accessor("modalities", {
-    header: ({ column }) => (
-      <DataTableColumnHeader
-        column={column}
-        title="Modalities"
-        elements={modalities}
-      />
-    ),
+    header: "Modalities",
     cell: ({ row }) => (
       <>
         {row.original.modalities?.map((modality, index) => (
@@ -71,37 +57,20 @@ const columns = columnHelper.columns([
   columnHelper.accessor("conditions", {
     header: "Conditions",
   }),
-  columnHelper.accessor("label_coverage", {
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Label Coverage" />
-    ),
-    cell: ({ row }) => `${row.original.label_coverage}%`,
+  columnHelper.accessor("participants", {
+    header: "Participants",
   }),
-  columnHelper.accessor("updated_at", {
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Updated At" />
-    ),
+  columnHelper.accessor("age_range", {
+    header: "Ages",
     cell: ({ row }) => {
-      try {
-        const updatedAt = new Date(row.getValue("updated_at"));
-        return formatDate(updatedAt);
-      } catch {
-        return "Invalid date";
+      const ageRange = row.original.age_range;
+      if (!ageRange) {
+        return "N/A";
       }
+      return `${ageRange.min}-${ageRange.max} years`;
     },
   }),
 ]);
-
-const visibility: Record<string, boolean> = {
-  organization: false,
-};
-
-const initialSorting: SortingState = [
-  {
-    id: "updated_at",
-    desc: true,
-  },
-];
 
 // TODO: hardcoded list of modalities and conditions for filtering. Ideally, this should be fetched from the API or a config file.
 const modalities = [
@@ -175,12 +144,7 @@ export default function DatasetTable({
         <DatasetFilter />
       </div>
       <div className="col-span-3">
-        <DataTable
-          columns={columns}
-          data={datasets.results}
-          visibility={visibility}
-          initialSorting={initialSorting}
-        />
+        <DataTable columns={columns} data={datasets.results} />
       </div>
     </div>
   );

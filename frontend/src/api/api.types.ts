@@ -10,11 +10,13 @@ export type DatasetRecord = {
   slug: string;
   title: string;
   description?: string;
-  organization?: string;
+  organizations?: string[];
   participants?: number;
   modalities?: string[];
-  conditions?: string;
-  label_coverage?: number;
+  conditions?: string[];
+  tasks?: string[];
+  stimulations?: string[];
+  age_range?: { min: number; max: number };
   created_at: string;
   updated_at: string;
 };
