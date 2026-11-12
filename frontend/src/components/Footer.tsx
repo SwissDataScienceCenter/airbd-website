@@ -1,13 +1,16 @@
 import { Link } from "react-router";
+import { Container } from "@/components/Container";
 
 export default function Footer() {
   return (
-    <footer className="page-footer">
-      <p>
-        <small>
-          &copy; 2026 <Link to="/privacy">Privacy notice</Link>
-        </small>
-      </p>
+    <footer className="bg-green-300">
+      <Container>
+        <p>
+          <small>
+            &copy; 2026 <Link to="/privacy">Privacy notice</Link>
+          </small>
+        </p>
+      </Container>
     </footer>
   );
 }

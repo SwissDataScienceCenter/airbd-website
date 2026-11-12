@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { cn } from "cn";
 import { buttonVariants } from "@/components/ui/button";
 import { getDataset } from "@/api/client";
+import { Container } from "@/components/Container";
 
 export function meta(_args: Route.MetaArgs) {
   return [
@@ -25,7 +26,7 @@ export async function loader({ params }: Route.LoaderArgs) {
 export default function DatasetInfo({ loaderData }: Route.ComponentProps) {
   const { datasetInfo } = loaderData;
   return (
-    <div>
+    <Container>
       <Link
         to="/datasets"
         className={cn(
@@ -40,6 +41,6 @@ export default function DatasetInfo({ loaderData }: Route.ComponentProps) {
         <b>Description:</b>{" "}
         {datasetInfo.description || "No description available."}
       </p>
-    </div>
+    </Container>
   );
 }

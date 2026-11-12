@@ -47,10 +47,6 @@
   --sidebar-ring: oklch(0.708 0 0);
 }
 
-.page-header .active {
-  font-weight: bold;
-}
-
 @theme inline {
   --font-heading: var(--font-sans);
   --font-sans: "Figtree Variable", sans-serif;
