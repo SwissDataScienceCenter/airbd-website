@@ -66,8 +66,8 @@ export function DataTable<TData extends RowData>({
 
   return (
     <div>
-      <div className="flex items-center py-4">
-        <InputGroup className="max-w-sm">
+      <div className="flex items-center py-4 gap-2">
+        <InputGroup>
           <InputGroupInput
             placeholder="Search..."
             value={table.state.globalFilter ?? ""}

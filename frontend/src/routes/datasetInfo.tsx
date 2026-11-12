@@ -1,6 +1,7 @@
 import type { Route } from "./+types/datasetInfo";
 import { Link } from "react-router";
 import { cn } from "cn";
+import { ArrowLeft } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { getDataset } from "@/api/client";
 import { Container } from "@/components/Container";
@@ -34,6 +35,7 @@ export default function DatasetInfo({ loaderData }: Route.ComponentProps) {
           "[font:var(--type-label)] uppercase mb-4",
         )}
       >
+        <ArrowLeft size={16} />
         All Datasets
       </Link>
       <h1 className="mb-4 [font:var(--type-display)] text-(--color-text-heading)">
