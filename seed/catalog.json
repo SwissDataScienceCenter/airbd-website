@@ -5,28 +5,17 @@
       "Name": "ECoG during overt speech",
       "Description": "High-density electrocorticography (ECoG) from grids placed for clinical epilepsy monitoring, recorded while participants read words and sentences aloud, with the audio of their speech on the same clock. Every recording marks when each utterance is spoken.",
       "Custodians": [
-        {
-          "Description": "Geneva University Hospitals",
-          "TermURL": "https://ror.org/01m1pv723"
-        }
+        "Geneva University Hospitals"
       ],
       "Modalities": [
-        {
-          "Description": "ECoG",
-          "TermURL": "https://bids-specification.readthedocs.io/en/stable/glossary.html#ecog-enums"
-        }
+        "ECoG"
       ],
+      "Stimulation": [],
       "Tasks": [
-        {
-          "Description": "reading (overt)",
-          "TermURL": "https://www.cognitiveatlas.org/task/id/trm_4c8a82eeaa58f"
-        }
+        "Reading aloud"
       ],
       "Conditions": [
-        {
-          "Description": "Epilepsy",
-          "TermURL": "http://snomed.info/id/84757009"
-        }
+        "Epilepsy"
       ],
       "Participants": 9,
       "AgeRange": {
@@ -39,32 +28,18 @@
       "Name": "Motor imagery EEG in stroke rehabilitation",
       "Description": "EEG and forearm EMG from people in rehabilitation after a stroke, recorded while they imagine grasping with the affected hand on a cue, for developing brain-computer interfaces that support motor recovery. Every recording marks each imagery period.",
       "Custodians": [
-        {
-          "Description": "Wyss Center for Bio and Neuroengineering",
-          "TermURL": "https://ror.org/05tg4dc47"
-        }
+        "Wyss Center for Bio and Neuroengineering"
       ],
       "Modalities": [
-        {
-          "Description": "EEG",
-          "TermURL": "https://bids-specification.readthedocs.io/en/stable/glossary.html#eeg-modalities"
-        },
-        {
-          "Description": "EMG",
-          "TermURL": "https://bids-specification.readthedocs.io/en/stable/glossary.html#emg-modalities"
-        }
+        "EEG",
+        "EMG"
       ],
+      "Stimulation": [],
       "Tasks": [
-        {
-          "Description": "imagined movement",
-          "TermURL": "https://www.cognitiveatlas.org/task/id/trm_4c899005b11d5"
-        }
+        "Imagined movement"
       ],
       "Conditions": [
-        {
-          "Description": "Stroke",
-          "TermURL": "http://snomed.info/id/230690007"
-        }
+        "Stroke"
       ],
       "Participants": 48,
       "AgeRange": {
@@ -77,26 +52,15 @@
       "Name": "Paediatric polysomnography",
       "Description": "Clinical overnight polysomnography of children and adolescents referred to the paediatric sleep laboratory, with EEG, the electrocardiogram, electromyography and respiration, and the sleep stages scored by the clinical team for every night.",
       "Custodians": [
-        {
-          "Description": "Geneva University Hospitals",
-          "TermURL": "https://ror.org/01m1pv723"
-        }
+        "Geneva University Hospitals"
       ],
       "Modalities": [
-        {
-          "Description": "EEG",
-          "TermURL": "https://bids-specification.readthedocs.io/en/stable/glossary.html#eeg-modalities"
-        },
-        {
-          "Description": "EMG",
-          "TermURL": "https://bids-specification.readthedocs.io/en/stable/glossary.html#emg-modalities"
-        }
+        "EEG",
+        "EMG"
       ],
+      "Stimulation": [],
       "Tasks": [
-        {
-          "Description": "PSG",
-          "TermURL": "http://snomed.info/id/60554003"
-        }
+        "Sleep"
       ],
       "Conditions": [],
       "Participants": 210,
@@ -110,44 +74,21 @@
       "Name": "Rest EEG and EMG on and off medication in Parkinson's disease",
       "Description": "Resting-state electroencephalography (EEG) with surface electromyography (EMG) of the forearms, from people with Parkinson's disease recorded both on and off their usual dopaminergic medication, and from healthy adults of a similar age. Each session pairs a few minutes of rest with the eyes open and closed with the motor examination of the Unified Parkinson's Disease Rating Scale, so that changes in cortical rhythms and tremor can be related to the motor state.",
       "Custodians": [
-        {
-          "Description": "Geneva University Hospitals",
-          "TermURL": "https://ror.org/01m1pv723"
-        },
-        {
-          "Description": "Inselspital, Bern University Hospital",
-          "TermURL": "https://ror.org/01q9sj412"
-        }
+        "Geneva University Hospitals",
+        "Inselspital, Bern University Hospital"
       ],
       "Modalities": [
-        {
-          "Description": "EEG",
-          "TermURL": "https://bids-specification.readthedocs.io/en/stable/glossary.html#eeg-modalities"
-        },
-        {
-          "Description": "EMG",
-          "TermURL": "https://bids-specification.readthedocs.io/en/stable/glossary.html#emg-modalities"
-        }
+        "EEG",
+        "EMG"
       ],
+      "Stimulation": [],
       "Tasks": [
-        {
-          "Description": "rest eyes open",
-          "TermURL": "https://www.cognitiveatlas.org/task/id/trm_4c8a834779883"
-        },
-        {
-          "Description": "rest eyes closed",
-          "TermURL": "https://www.cognitiveatlas.org/task/id/trm_54e69c642d89b"
-        }
+        "Rest, eyes open",
+        "Rest, eyes closed"
       ],
       "Conditions": [
-        {
-          "Description": "Parkinson's disease",
-          "TermURL": "http://snomed.info/id/49049000"
-        },
-        {
-          "Description": "Healthy adult",
-          "TermURL": "http://snomed.info/id/102512003"
-        }
+        "Parkinson's disease",
+        "Healthy"
       ],
       "Participants": 95,
       "AgeRange": {
@@ -160,36 +101,19 @@
       "Name": "Resting-state MEG across healthy ageing",
       "Description": "Magnetoencephalography (MEG) at rest with the eyes closed, with simultaneous EEG and a T1-weighted structural MRI, from healthy adults between their twenties and their late eighties, recruited to cover each decade of the adult lifespan.",
       "Custodians": [
-        {
-          "Description": "Charité – Universitätsmedizin Berlin",
-          "TermURL": "https://ror.org/001w7jn25"
-        }
+        "Charité – Universitätsmedizin Berlin"
       ],
       "Modalities": [
-        {
-          "Description": "MEG",
-          "TermURL": "https://bids-specification.readthedocs.io/en/stable/glossary.html#meg-modalities"
-        },
-        {
-          "Description": "EEG",
-          "TermURL": "https://bids-specification.readthedocs.io/en/stable/glossary.html#eeg-modalities"
-        },
-        {
-          "Description": "MRI",
-          "TermURL": "https://bids-specification.readthedocs.io/en/stable/glossary.html#mri-modalities"
-        }
+        "MEG",
+        "EEG",
+        "MRI"
       ],
+      "Stimulation": [],
       "Tasks": [
-        {
-          "Description": "rest eyes closed",
-          "TermURL": "https://www.cognitiveatlas.org/task/id/trm_54e69c642d89b"
-        }
+        "Rest, eyes closed"
       ],
       "Conditions": [
-        {
-          "Description": "Healthy adult",
-          "TermURL": "http://snomed.info/id/102512003"
-        }
+        "Healthy"
       ],
       "Participants": 540,
       "AgeRange": {
@@ -202,40 +126,20 @@
       "Name": "Sleep EEG in depression and insomnia",
       "Description": "High-density electroencephalography (EEG) over a full night in the sleep laboratory, with the electrocardiogram, chin and leg electromyography and respiration, from adults with major depressive disorder, adults with insomnia and healthy adults. Sleep stages are scored by trained scorers for the nights scored so far, and each participant completed the PHQ-9 depression questionnaire on the evening of the recording.",
       "Custodians": [
-        {
-          "Description": "University of Geneva",
-          "TermURL": "https://ror.org/01swzsf04"
-        }
+        "University of Geneva"
       ],
       "Modalities": [
-        {
-          "Description": "EEG",
-          "TermURL": "https://bids-specification.readthedocs.io/en/stable/glossary.html#eeg-modalities"
-        },
-        {
-          "Description": "EMG",
-          "TermURL": "https://bids-specification.readthedocs.io/en/stable/glossary.html#emg-modalities"
-        }
+        "EEG",
+        "EMG"
       ],
+      "Stimulation": [],
       "Tasks": [
-        {
-          "Description": "PSG",
-          "TermURL": "http://snomed.info/id/60554003"
-        }
+        "Sleep"
       ],
       "Conditions": [
-        {
-          "Description": "Major depressive disorder",
-          "TermURL": "http://snomed.info/id/370143000"
-        },
-        {
-          "Description": "Insomnia",
-          "TermURL": "http://snomed.info/id/193462001"
-        },
-        {
-          "Description": "Healthy adult",
-          "TermURL": "http://snomed.info/id/102512003"
-        }
+        "Major depressive disorder",
+        "Insomnia",
+        "Healthy"
       ],
       "Participants": 180,
       "AgeRange": {
@@ -248,28 +152,17 @@
       "Name": "Stereo-EEG in presurgical epilepsy monitoring",
       "Description": "Stereo-electroencephalography (stereo-EEG) from depth electrodes implanted to locate the seizure onset zone before epilepsy surgery. Each participant carries between 80 and 180 contacts, recorded continuously for days of monitoring, and the recordings scored so far mark electroencephalographic seizures and focal-onset epileptic seizures.",
       "Custodians": [
-        {
-          "Description": "Inselspital, Bern University Hospital",
-          "TermURL": "https://ror.org/01q9sj412"
-        }
+        "Inselspital, Bern University Hospital"
       ],
       "Modalities": [
-        {
-          "Description": "sEEG",
-          "TermURL": "https://bids-specification.readthedocs.io/en/stable/glossary.html#seeg-enums"
-        }
+        "sEEG"
       ],
+      "Stimulation": [],
       "Tasks": [
-        {
-          "Description": "Video EEG",
-          "TermURL": "http://snomed.info/id/252738008"
-        }
+        "Clinical monitoring"
       ],
       "Conditions": [
-        {
-          "Description": "Epilepsy",
-          "TermURL": "http://snomed.info/id/84757009"
-        }
+        "Epilepsy"
       ],
       "Participants": 22,
       "AgeRange": {
@@ -282,28 +175,19 @@
       "Name": "Surface EMG after spinal cord injury",
       "Description": "Surface electromyography (EMG) from sixteen forearm and hand muscles of people with a cervical spinal cord injury, recorded while they attempt to grasp with the help of functional electrical stimulation, to detect residual movement intent.",
       "Custodians": [
-        {
-          "Description": "University of Bern",
-          "TermURL": "https://ror.org/02k7v4d05"
-        }
+        "University of Bern"
       ],
       "Modalities": [
-        {
-          "Description": "EMG",
-          "TermURL": "https://bids-specification.readthedocs.io/en/stable/glossary.html#emg-modalities"
-        }
+        "EMG"
+      ],
+      "Stimulation": [
+        "FES"
       ],
       "Tasks": [
-        {
-          "Description": "grasping task",
-          "TermURL": "https://www.cognitiveatlas.org/task/id/trm_4c898ff0bea97"
-        }
+        "Grasping"
       ],
       "Conditions": [
-        {
-          "Description": "Spinal cord injury",
-          "TermURL": "http://snomed.info/id/90584004"
-        }
+        "Spinal cord injury"
       ],
       "Participants": 31
     },
@@ -312,28 +196,17 @@
       "Name": "TMS-EEG excitability in major depression",
       "Description": "EEG responses to transcranial magnetic stimulation (TMS) of the left dorsolateral prefrontal cortex in adults with major depressive disorder, before and after a course of treatment, as markers of cortical excitability. Every recording marks each pulse, and the PHQ-9 was filled in at each session.",
       "Custodians": [
-        {
-          "Description": "Geneva University Hospitals",
-          "TermURL": "https://ror.org/01m1pv723"
-        }
+        "Geneva University Hospitals"
       ],
       "Modalities": [
-        {
-          "Description": "EEG",
-          "TermURL": "https://bids-specification.readthedocs.io/en/stable/glossary.html#eeg-modalities"
-        }
+        "EEG"
       ],
-      "Tasks": [
-        {
-          "Description": "TMS",
-          "TermURL": "http://snomed.info/id/264603002"
-        }
+      "Stimulation": [
+        "TMS"
       ],
+      "Tasks": [],
       "Conditions": [
-        {
-          "Description": "Major depressive disorder",
-          "TermURL": "http://snomed.info/id/370143000"
-        }
+        "Major depressive disorder"
       ],
       "Participants": 40,
       "AgeRange": {

@@ -174,6 +174,7 @@ def load_catalog(path: Path) -> list[dict]:
 
         for field in (
             "Modalities",
+            "Stimulation",
             "Conditions",
             "Tasks",
             "Custodians",
@@ -186,24 +187,16 @@ def load_catalog(path: Path) -> list[dict]:
                 )
 
             for item in values:
-                if not isinstance(item, dict):
-                    raise ValueError(
-                        f"{prefix}.{field} entries must "
-                        "be objects."
-                    )
-
-                description = item.get("Description")
-
                 if (
-                    not isinstance(description, str)
-                    or not description.strip()
+                    not isinstance(item, str)
+                    or not item.strip()
                 ):
                     raise ValueError(
                         f"{prefix}.{field} entries require "
                         "a non-empty Description."
                     )
 
-                if len(description) > 255:
+                if len(item) > 255:
                     raise ValueError(
                         f"{prefix}.{field} Description "
                         "exceeds 255 characters."
@@ -253,9 +246,9 @@ def collect_entities(
     field: str,
 ) -> set[str]:
     return {
-        item["Description"]
+        item
         for record in records
-        for item in record.get(field, [])
+        for item in record.get(field)
     }
 
 
@@ -337,6 +330,11 @@ RELATIONSHIPS = {
         "task_id",
         "task",
     ),
+    "Stimulation": (
+        "dataset_stimulations",
+        "stimulation_id",
+        "stimulation",
+    ),
     "Custodians": (
         "dataset_organizations",
         "organization_id",
@@ -405,6 +403,13 @@ def seed(records: list[dict]):
                 collect_entities(records, "Modalities"),
             )
 
+            stimulations = create_lookup_entities(
+                cur,
+                "stimulations",
+                "stimulation",
+                collect_entities(records, "Stimulation"),
+            )
+
             conditions = create_lookup_entities(
                 cur,
                 "conditions",
@@ -430,6 +435,7 @@ def seed(records: list[dict]):
 
             entity_maps = {
                 "Modalities": modalities,
+                "Stimulation": stimulations,
                 "Conditions": conditions,
                 "Tasks": tasks,
                 "Custodians": organizations,
@@ -443,8 +449,7 @@ def seed(records: list[dict]):
                     column,
                     kind,
                 ) in RELATIONSHIPS.items():
-                    for item in record.get(field, []):
-                        name = item["Description"]
+                    for name in record.get(field, []):
                         entity_id = entity_maps[field][name]
 
                         relationship_id = stable_id(
@@ -475,6 +480,7 @@ def seed(records: list[dict]):
     print("Catalog validation and import successful.")
     print(f"Datasets: {len(records)}")
     print(f"Modalities: {len(modalities)}")
+    print(f"Stimulations: {len(stimulations)}")
     print(f"Conditions: {len(conditions)}")
     print(f"Tasks: {len(tasks)}")
     print(f"Organizations: {len(organizations)}")
