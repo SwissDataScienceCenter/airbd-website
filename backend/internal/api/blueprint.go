@@ -4,15 +4,39 @@ import (
 	"catalog/internal/oapi"
 	"context"
 	"fmt"
+	"net/http"
 	"time"
 
 	"catalog/internal/db"
+	"catalog/internal/db/sqlc"
 
 	"github.com/labstack/echo/v4"
 )
 
 type DatasetsHandler struct {
-	Pool *db.Pool
+	Pool    *db.Pool
+	Queries *sqlc.Queries
+}
+
+type Facet struct {
+	ID    string `json:"id"`
+	Name  string `json:"name"`
+	Count int64  `json:"count"`
+}
+
+type FacetsResponse struct {
+	Modalities    []Facet `json:"modalities"`
+	Conditions    []Facet `json:"conditions"`
+	Tasks         []Facet `json:"tasks"`
+	Stimulations  []Facet `json:"stimulations"`
+	Organizations []Facet `json:"organizations"`
+	AgeGroups     []Facet `json:"age_groups"`
+}
+
+var ageGroups = []Facet{
+	{ID: "child", Name: "Child (0-17)", Count: 0},
+	{ID: "adult", Name: "Adult (18-64)", Count: 0},
+	{ID: "senior", Name: "Senior (65+)", Count: 0},
 }
 
 func NewDatasetsHandler(ctx context.Context) (*DatasetsHandler, error) {
@@ -25,6 +49,9 @@ func NewDatasetsHandler(ctx context.Context) (*DatasetsHandler, error) {
 	if err := handler.Pool.Up(ctx); err != nil {
 		return nil, fmt.Errorf("migrating database: %w", err)
 	}
+
+	handler.Queries = sqlc.New(handler.Pool.PgxPool)
+
 	return handler, nil
 }
 
@@ -120,32 +147,92 @@ func (h *DatasetsHandler) GetDataset(
 	}
 }
 
-func (h *DatasetsHandler) GetDatasetFacets(
-	ctx echo.Context,
-) error {
-	return ctx.JSON(200, map[string]interface{}{
-		"modalities": []map[string]interface{}{
-			{"name": "EEG", "count": 2, "id": "abcd1234-5678-90ab-cdef-1234567890ab"},
-			{"name": "EMG", "count": 1, "id": "efab5678-9012-3456-7890-1234567890cd"},
-			{"name": "MRI", "count": 1, "id": "adef9012-3456-7890-1234-5678901234ef"},
-			{"name": "fMRI", "count": 1, "id": "abcd1234-5678-91ab-cdef-1234567890ab"},
-		},
-		"conditions": []map[string]interface{}{
-			{"name": "Stroke", "count": 1, "id": "abcd1234-5678-92ab-cdef-1234567890ab"},
-			{"name": "Alzheimer's disease", "count": 1, "id": "abcd1234-5678-93ab-cdef-1234567890ab"},
-		},
-		"tasks": []map[string]interface{}{
-			{"name": "Motor imagery", "count": 1, "id": "abcd1234-5678-94ab-cdef-1234567890ab"},
-			{"name": "Resting-state", "count": 1, "id": "abcd1234-5678-95ab-cdef-1234567890ab"},
-		},
-		"stimulations": []map[string]interface{}{
-			{"name": "Visual", "count": 1, "id": "abcd1234-5678-96ab-cdef-1234567890ab"},
-			{"name": "Auditory", "count": 1, "id": "abcd1234-5678-97ab-cdef-1234567890ab"},
-		},
-		"age_groups": []map[string]interface{}{
-			{"name": "Child 0-17", "count": 10, "id": "abcd1234-5678-98ab-cdef-1234567890ab"},
-			{"name": "Adult 31-64", "count": 89, "id": "abcd1234-5678-99ab-cdef-1234567890ab"},
-			{"name": "Senior 65+", "count": 5, "id": "abcd1234-5678-10ab-cdef-1234567890ab"},
-		},
-	})
+func (h *DatasetsHandler) GetDatasetFacets(ctx echo.Context) error {
+	dbCtx := ctx.Request().Context()
+
+	modalities, err := h.Queries.CountModalityDatasets(dbCtx)
+	if err != nil {
+		return ctx.JSON(http.StatusInternalServerError, map[string]string{
+			"error": "Failed to retrieve modalities",
+		})
+	}
+
+	conditions, err := h.Queries.CountConditionDatasets(dbCtx)
+	if err != nil {
+		return ctx.JSON(http.StatusInternalServerError, map[string]string{
+			"error": "Failed to retrieve conditions",
+		})
+	}
+
+	tasks, err := h.Queries.CountTaskDatasets(dbCtx)
+	if err != nil {
+		return ctx.JSON(http.StatusInternalServerError, map[string]string{
+			"error": "Failed to retrieve tasks",
+		})
+	}
+
+	stimulations, err := h.Queries.CountStimulationDatasets(dbCtx)
+	if err != nil {
+		return ctx.JSON(http.StatusInternalServerError, map[string]string{
+			"error": "Failed to retrieve stimulations",
+		})
+	}
+
+	organizations, err := h.Queries.CountOrganizationDatasets(dbCtx)
+	if err != nil {
+		return ctx.JSON(http.StatusInternalServerError, map[string]string{
+			"error": "Failed to retrieve organizations",
+		})
+	}
+
+	response := FacetsResponse{
+		Modalities:    make([]Facet, 0, len(modalities)),
+		Conditions:    make([]Facet, 0, len(conditions)),
+		Tasks:         make([]Facet, 0, len(tasks)),
+		Stimulations:  make([]Facet, 0, len(stimulations)),
+		Organizations: make([]Facet, 0, len(organizations)),
+		AgeGroups:     ageGroups,
+	}
+
+	for _, m := range modalities {
+		response.Modalities = append(response.Modalities, Facet{
+			ID:    m.ID.String(),
+			Name:  m.Name,
+			Count: m.DatasetCount,
+		})
+	}
+
+	for _, c := range conditions {
+		response.Conditions = append(response.Conditions, Facet{
+			ID:    c.ID.String(),
+			Name:  c.Name,
+			Count: c.DatasetCount,
+		})
+	}
+
+	for _, t := range tasks {
+		response.Tasks = append(response.Tasks, Facet{
+			ID:    t.ID.String(),
+			Name:  t.Name,
+			Count: t.DatasetCount,
+		})
+	}
+
+	for _, s := range stimulations {
+		response.Stimulations = append(response.Stimulations, Facet{
+			ID:    s.ID.String(),
+			Name:  s.Name,
+			Count: s.DatasetCount,
+		})
+	}
+
+	for _, o := range organizations {
+		response.Organizations = append(response.Organizations, Facet{
+			ID:    o.ID.String(),
+			Name:  o.Name,
+			Count: o.DatasetCount,
+		})
+	}
+
+	return ctx.JSON(http.StatusOK, response)
 }
