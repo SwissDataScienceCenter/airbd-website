@@ -4,6 +4,7 @@
 package oapi
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"time"
@@ -11,12 +12,6 @@ import (
 	"github.com/labstack/echo/v4"
 	"github.com/oapi-codegen/runtime"
 	openapi_types "github.com/oapi-codegen/runtime/types"
-)
-
-// Defines values for GetDatasetsParamsSort.
-const (
-	UpdatedAtAsc  GetDatasetsParamsSort = "updated_at:asc"
-	UpdatedAtDesc GetDatasetsParamsSort = "updated_at:desc"
 )
 
 // DatasetFacets defines model for DatasetFacets.
@@ -118,21 +113,10 @@ type UUID = openapi_types.UUID
 
 // GetDatasetsParams defines parameters for GetDatasets.
 type GetDatasetsParams struct {
-	// Sort Ordered list of sorting criteria.
-	// Each criterion consists of a field and an optional direction,
-	// separated by a colon.
-	// Multiple criteria are comma-separated.
-	// The default direction is ascending.
-	// The order of criteria defines sorting priority.
-	Sort *[]GetDatasetsParamsSort `form:"sort,omitempty" json:"sort,omitempty"`
-
 	// Facets JSON-encoded object specifying filtering criteria.
 	// The structure of the filter object is defined by the DatasetFilter schema.
 	Facets *DatasetFilter `form:"facets,omitempty" json:"facets,omitempty"`
 }
-
-// GetDatasetsParamsSort defines parameters for GetDatasets.
-type GetDatasetsParamsSort string
 
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
@@ -158,18 +142,17 @@ func (w *ServerInterfaceWrapper) GetDatasets(ctx echo.Context) error {
 
 	// Parameter object where we will unmarshal all parameters from the context
 	var params GetDatasetsParams
-	// ------------- Optional query parameter "sort" -------------
-
-	err = runtime.BindQueryParameter("form", false, false, "sort", ctx.QueryParams(), &params.Sort)
-	if err != nil {
-		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
-	}
-
 	// ------------- Optional query parameter "facets" -------------
 
-	err = runtime.BindQueryParameter("form", true, false, "facets", ctx.QueryParams(), &params.Facets)
-	if err != nil {
-		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter facets: %s", err))
+	if paramValue := ctx.QueryParam("facets"); paramValue != "" {
+
+		var value DatasetFilter
+		err = json.Unmarshal([]byte(paramValue), &value)
+		if err != nil {
+			return echo.NewHTTPError(http.StatusBadRequest, "Error unmarshaling parameter 'facets' as JSON")
+		}
+		params.Facets = &value
+
 	}
 
 	// Invoke the callback with all the unmarshaled arguments

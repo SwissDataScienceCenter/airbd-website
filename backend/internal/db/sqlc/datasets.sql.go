@@ -11,39 +11,145 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
-const getDataset = `-- name: GetDataset :one
+const filterDatasets = `-- name: FilterDatasets :many
 SELECT
     id,
     slug,
     title,
-    description,
     participants,
     age_range,
     updated_at
 FROM datasets
-WHERE id = $1
+WHERE
+    -- All requested modalities must be present.
+    -- (There must not exist a requested modality that the dataset does not have.)
+    NOT EXISTS (
+        SELECT 1
+        FROM unnest($1::uuid[]) AS requested(id)
+        WHERE NOT EXISTS (
+            SELECT 1
+            FROM dataset_modalities AS dm
+            WHERE dm.dataset_id = datasets.id
+              AND dm.modality_id = requested.id
+        )
+    )
+    -- All requested conditions must be present.
+    AND NOT EXISTS (
+        SELECT 1
+        FROM unnest($2::uuid[]) AS requested(id)
+        WHERE NOT EXISTS (
+            SELECT 1
+            FROM dataset_conditions AS dc
+            WHERE dc.dataset_id = datasets.id
+              AND dc.condition_id = requested.id
+        )
+    )
+    -- All requested tasks must be present.
+    AND NOT EXISTS (
+        SELECT 1
+        FROM unnest($3::uuid[]) AS requested(id)
+        WHERE NOT EXISTS (
+            SELECT 1
+            FROM dataset_tasks AS dt
+            WHERE dt.dataset_id = datasets.id
+              AND dt.task_id = requested.id
+        )
+    )
+    -- All requested stimulations must be present.
+    AND NOT EXISTS (
+        SELECT 1
+        FROM unnest($4::uuid[]) AS requested(id)
+        WHERE NOT EXISTS (
+            SELECT 1
+            FROM dataset_stimulations AS ds
+            WHERE ds.dataset_id = datasets.id
+              AND ds.stimulation_id = requested.id
+        )
+    )
+    -- All requested organizations must be present.
+    AND NOT EXISTS (
+        SELECT 1
+        FROM unnest($5::uuid[]) AS requested(id)
+        WHERE NOT EXISTS (
+            SELECT 1
+            FROM dataset_organizations AS dorg
+            WHERE dorg.dataset_id = datasets.id
+              AND dorg.organization_id = requested.id
+        )
+    )
+ORDER BY datasets.title
 `
 
-type GetDatasetRow struct {
+type FilterDatasetsParams struct {
+	Modalities    []pgtype.UUID `json:"modalities"`
+	Conditions    []pgtype.UUID `json:"conditions"`
+	Tasks         []pgtype.UUID `json:"tasks"`
+	Stimulations  []pgtype.UUID `json:"stimulations"`
+	Organizations []pgtype.UUID `json:"organizations"`
+}
+
+type FilterDatasetsRow struct {
 	ID           pgtype.UUID               `json:"id"`
 	Slug         string                    `json:"slug"`
 	Title        string                    `json:"title"`
-	Description  pgtype.Text               `json:"description"`
 	Participants pgtype.Int4               `json:"participants"`
 	AgeRange     pgtype.Range[pgtype.Int4] `json:"age_range"`
 	UpdatedAt    pgtype.Timestamptz        `json:"updated_at"`
 }
 
-func (q *Queries) GetDataset(ctx context.Context, id pgtype.UUID) (GetDatasetRow, error) {
+func (q *Queries) FilterDatasets(ctx context.Context, arg FilterDatasetsParams) ([]FilterDatasetsRow, error) {
+	rows, err := q.db.Query(ctx, filterDatasets,
+		arg.Modalities,
+		arg.Conditions,
+		arg.Tasks,
+		arg.Stimulations,
+		arg.Organizations,
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []FilterDatasetsRow
+	for rows.Next() {
+		var i FilterDatasetsRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.Slug,
+			&i.Title,
+			&i.Participants,
+			&i.AgeRange,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const getDataset = `-- name: GetDataset :one
+SELECT
+    datasets.id, datasets.bids_version, datasets.type, datasets.slug, datasets.title, datasets.description, datasets.age_range, datasets.participants, datasets.created_at, datasets.updated_at
+FROM datasets
+WHERE id = $1
+`
+
+func (q *Queries) GetDataset(ctx context.Context, id pgtype.UUID) (Dataset, error) {
 	row := q.db.QueryRow(ctx, getDataset, id)
-	var i GetDatasetRow
+	var i Dataset
 	err := row.Scan(
 		&i.ID,
+		&i.BidsVersion,
+		&i.Type,
 		&i.Slug,
 		&i.Title,
 		&i.Description,
-		&i.Participants,
 		&i.AgeRange,
+		&i.Participants,
+		&i.CreatedAt,
 		&i.UpdatedAt,
 	)
 	return i, err
@@ -179,6 +285,191 @@ func (q *Queries) GetDatasetTasks(ctx context.Context, datasetID pgtype.UUID) ([
 	for rows.Next() {
 		var i Task
 		if err := rows.Scan(&i.ID, &i.Name); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const getDatasetsConditions = `-- name: GetDatasetsConditions :many
+SELECT
+    dc.dataset_id,
+    c.id,
+    c.name
+FROM dataset_conditions dc
+JOIN conditions c ON c.id = dc.condition_id
+WHERE dc.dataset_id = ANY($1::uuid[])
+ORDER BY c.name
+`
+
+type GetDatasetsConditionsRow struct {
+	DatasetID pgtype.UUID `json:"dataset_id"`
+	ID        pgtype.UUID `json:"id"`
+	Name      string      `json:"name"`
+}
+
+func (q *Queries) GetDatasetsConditions(ctx context.Context, datasetIds []pgtype.UUID) ([]GetDatasetsConditionsRow, error) {
+	rows, err := q.db.Query(ctx, getDatasetsConditions, datasetIds)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []GetDatasetsConditionsRow
+	for rows.Next() {
+		var i GetDatasetsConditionsRow
+		if err := rows.Scan(&i.DatasetID, &i.ID, &i.Name); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const getDatasetsModalities = `-- name: GetDatasetsModalities :many
+SELECT
+    dm.dataset_id,
+    m.id,
+    m.name
+FROM dataset_modalities dm
+JOIN modalities m ON m.id = dm.modality_id
+WHERE dm.dataset_id = ANY($1::uuid[])
+ORDER BY m.name
+`
+
+type GetDatasetsModalitiesRow struct {
+	DatasetID pgtype.UUID `json:"dataset_id"`
+	ID        pgtype.UUID `json:"id"`
+	Name      string      `json:"name"`
+}
+
+func (q *Queries) GetDatasetsModalities(ctx context.Context, datasetIds []pgtype.UUID) ([]GetDatasetsModalitiesRow, error) {
+	rows, err := q.db.Query(ctx, getDatasetsModalities, datasetIds)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []GetDatasetsModalitiesRow
+	for rows.Next() {
+		var i GetDatasetsModalitiesRow
+		if err := rows.Scan(&i.DatasetID, &i.ID, &i.Name); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const getDatasetsOrganizations = `-- name: GetDatasetsOrganizations :many
+SELECT
+    dg.dataset_id,
+    g.id,
+    g.name
+FROM dataset_organizations dg
+JOIN organizations g ON g.id = dg.organization_id
+WHERE dg.dataset_id = ANY($1::uuid[])
+ORDER BY g.name
+`
+
+type GetDatasetsOrganizationsRow struct {
+	DatasetID pgtype.UUID `json:"dataset_id"`
+	ID        pgtype.UUID `json:"id"`
+	Name      string      `json:"name"`
+}
+
+func (q *Queries) GetDatasetsOrganizations(ctx context.Context, datasetIds []pgtype.UUID) ([]GetDatasetsOrganizationsRow, error) {
+	rows, err := q.db.Query(ctx, getDatasetsOrganizations, datasetIds)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []GetDatasetsOrganizationsRow
+	for rows.Next() {
+		var i GetDatasetsOrganizationsRow
+		if err := rows.Scan(&i.DatasetID, &i.ID, &i.Name); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const getDatasetsStimulations = `-- name: GetDatasetsStimulations :many
+SELECT
+    ds.dataset_id,
+    s.id,
+    s.name
+FROM dataset_stimulations ds
+JOIN stimulations s ON s.id = ds.stimulation_id
+WHERE ds.dataset_id = ANY($1::uuid[])
+ORDER BY s.name
+`
+
+type GetDatasetsStimulationsRow struct {
+	DatasetID pgtype.UUID `json:"dataset_id"`
+	ID        pgtype.UUID `json:"id"`
+	Name      string      `json:"name"`
+}
+
+func (q *Queries) GetDatasetsStimulations(ctx context.Context, datasetIds []pgtype.UUID) ([]GetDatasetsStimulationsRow, error) {
+	rows, err := q.db.Query(ctx, getDatasetsStimulations, datasetIds)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []GetDatasetsStimulationsRow
+	for rows.Next() {
+		var i GetDatasetsStimulationsRow
+		if err := rows.Scan(&i.DatasetID, &i.ID, &i.Name); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const getDatasetsTasks = `-- name: GetDatasetsTasks :many
+SELECT
+    dt.dataset_id,
+    t.id,
+    t.name
+FROM dataset_tasks dt
+JOIN tasks t ON t.id = dt.task_id
+WHERE dt.dataset_id = ANY($1::uuid[])
+ORDER BY t.name
+`
+
+type GetDatasetsTasksRow struct {
+	DatasetID pgtype.UUID `json:"dataset_id"`
+	ID        pgtype.UUID `json:"id"`
+	Name      string      `json:"name"`
+}
+
+func (q *Queries) GetDatasetsTasks(ctx context.Context, datasetIds []pgtype.UUID) ([]GetDatasetsTasksRow, error) {
+	rows, err := q.db.Query(ctx, getDatasetsTasks, datasetIds)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []GetDatasetsTasksRow
+	for rows.Next() {
+		var i GetDatasetsTasksRow
+		if err := rows.Scan(&i.DatasetID, &i.ID, &i.Name); err != nil {
 			return nil, err
 		}
 		items = append(items, i)

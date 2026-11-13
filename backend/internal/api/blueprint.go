@@ -57,6 +57,20 @@ type DatasetDetail struct {
 	UpdatedAt     time.Time `json:"updated_at"`
 }
 
+type DatasetSummary struct {
+	ID            string    `json:"id"`
+	Slug          string    `json:"slug"`
+	Title         string    `json:"title"`
+	Participants  *int32    `json:"participants"`
+	AgeRange      AgeRange  `json:"age_range"`
+	Modalities    []string  `json:"modalities"`
+	Conditions    []string  `json:"conditions"`
+	Tasks         []string  `json:"tasks"`
+	Stimulations  []string  `json:"stimulations"`
+	Organizations []string  `json:"organizations"`
+	UpdatedAt     time.Time `json:"updated_at"`
+}
+
 var ageGroups = []Facet{
 	{ID: "child", Name: "Child (0-17)", Count: 0},
 	{ID: "adult", Name: "Adult (18-64)", Count: 0},
@@ -75,6 +89,35 @@ func nullableInt32(v pgtype.Int4) *int32 {
 		return nil
 	}
 	return &v.Int32
+}
+
+func _toPGUUIDs(ids *[]oapi.UUID, strict bool) ([]pgtype.UUID, error) {
+	result := make([]pgtype.UUID, 0)
+
+	if ids == nil {
+		return result, nil
+	}
+
+	for _, id := range *ids {
+		var pgID pgtype.UUID
+
+		if err := pgID.Scan(id.String()); err != nil {
+			if strict {
+				return nil, fmt.Errorf("invalid UUID %q: %w", id, err)
+			} else {
+				continue
+			}
+		}
+
+		result = append(result, pgID)
+	}
+
+	return result, nil
+}
+
+func toValidPGUUIDs(ids *[]oapi.UUID) []pgtype.UUID {
+	result, _ := _toPGUUIDs(ids, false)
+	return result
 }
 
 func NewDatasetsHandler(ctx context.Context) (*DatasetsHandler, error) {
@@ -104,37 +147,144 @@ func (h *DatasetsHandler) GetDatasets(
 	params oapi.GetDatasetsParams,
 ) error {
 
-	// Implementation.
+	filter := sqlc.FilterDatasetsParams{}
 
-	return ctx.JSON(200, map[string]interface{}{
-		"results": []map[string]interface{}{
-			{
-				"id":            "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-				"slug":          "motor-imagery-eeg-stroke",
-				"title":         "Motor imagery EEG in stroke rehabilitation",
-				"organizations": []string{"Wyss Center for Bio and Neuroengineering"},
-				"participants":  48,
-				"modalities":    []string{"EEG", "EMG"},
-				"conditions":    []string{"Stroke"},
-				"tasks":         []string{"Motor imagery"},
-				"stimulations":  []string{"Visual", "Auditory"},
-				"age_range":     map[string]interface{}{"min": 31, "max": 64},
-				"updated_at":    "2026-11-04T23:30:00Z",
+	if params.Facets != nil {
+		filter.Conditions = toValidPGUUIDs(params.Facets.Conditions)
+		filter.Modalities = toValidPGUUIDs(params.Facets.Modalities)
+		filter.Stimulations = toValidPGUUIDs(params.Facets.Stimulations)
+		filter.Tasks = toValidPGUUIDs(params.Facets.Tasks)
+	}
+
+	dbCtx := ctx.Request().Context()
+
+	datasets, err := h.Queries.FilterDatasets(dbCtx, filter)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return ctx.JSON(http.StatusNotFound, map[string]string{
+				"error": "Dataset not found",
+			})
+		}
+
+		return ctx.JSON(http.StatusInternalServerError, map[string]string{
+			"error": "Failed to retrieve dataset",
+		})
+	}
+
+	dataset_ids := make([]pgtype.UUID, 0)
+	for _, d := range datasets {
+		dataset_ids = append(dataset_ids, d.ID)
+	}
+
+	modalities, err := h.Queries.GetDatasetsModalities(dbCtx, dataset_ids)
+	if err != nil {
+		return ctx.JSON(http.StatusInternalServerError, map[string]string{
+			"error": "Failed to retrieve modalities",
+		})
+	}
+
+	stimulations, err := h.Queries.GetDatasetsStimulations(dbCtx, dataset_ids)
+	if err != nil {
+		return ctx.JSON(http.StatusInternalServerError, map[string]string{
+			"error": "Failed to retrieve stimulations",
+		})
+	}
+
+	conditions, err := h.Queries.GetDatasetsConditions(dbCtx, dataset_ids)
+	if err != nil {
+		return ctx.JSON(http.StatusInternalServerError, map[string]string{
+			"error": "Failed to retrieve conditions",
+		})
+	}
+
+	tasks, err := h.Queries.GetDatasetsTasks(dbCtx, dataset_ids)
+	if err != nil {
+		return ctx.JSON(http.StatusInternalServerError, map[string]string{
+			"error": "Failed to retrieve tasks",
+		})
+	}
+
+	organizations, err := h.Queries.GetDatasetsOrganizations(dbCtx, dataset_ids)
+	if err != nil {
+		return ctx.JSON(http.StatusInternalServerError, map[string]string{
+			"error": "Failed to retrieve organizations",
+		})
+	}
+
+	results := make([]DatasetSummary, 0, len(datasets))
+	datasetIndex := make(map[pgtype.UUID]int, len(datasets))
+
+	for _, dataset := range datasets {
+		// map dataset pgtype.UUID to positional index
+		datasetIndex[dataset.ID] = len(results)
+
+		id := dataset.ID.String()
+
+		results = append(results, DatasetSummary{
+			ID:            id,
+			Slug:          dataset.Slug,
+			Title:         dataset.Title,
+			Participants:  nullableInt32(dataset.Participants),
+			Organizations: []string{},
+			Modalities:    []string{},
+			Stimulations:  []string{},
+			Conditions:    []string{},
+			Tasks:         []string{},
+			AgeRange: AgeRange{
+				Min: nullableInt32(dataset.AgeRange.Lower),
+				Max: nullableInt32(dataset.AgeRange.Upper),
 			},
-			{
-				"id":            "7b2e91a4-8c63-4d5f-a129-6e4f3b82c701",
-				"slug":          "resting-state-eeg-alzheimers",
-				"title":         "Resting-state EEG analysis in Alzheimer's disease",
-				"organizations": []string{"Human Brain Project"},
-				"participants":  72,
-				"modalities":    []string{"EEG", "MRI", "fMRI"},
-				"conditions":    []string{"Alzheimer's disease"},
-				"tasks":         []string{"Resting-state"},
-				"stimulations":  []string{"Visual", "Auditory"},
-				"age_range":     map[string]interface{}{"min": 55, "max": 80},
-				"updated_at":    "2025-10-28T14:20:00Z",
-			},
-		},
+			UpdatedAt: dataset.UpdatedAt.Time,
+		})
+	}
+
+	for _, c := range conditions {
+		if i, ok := datasetIndex[c.DatasetID]; ok {
+			results[i].Conditions = append(
+				results[i].Conditions,
+				c.Name,
+			)
+		}
+	}
+
+	for _, m := range modalities {
+		if i, ok := datasetIndex[m.DatasetID]; ok {
+			results[i].Modalities = append(
+				results[i].Modalities,
+				m.Name,
+			)
+		}
+	}
+
+	for _, o := range organizations {
+		if i, ok := datasetIndex[o.DatasetID]; ok {
+			results[i].Organizations = append(
+				results[i].Organizations,
+				o.Name,
+			)
+		}
+	}
+
+	for _, s := range stimulations {
+		if i, ok := datasetIndex[s.DatasetID]; ok {
+			results[i].Stimulations = append(
+				results[i].Stimulations,
+				s.Name,
+			)
+		}
+	}
+
+	for _, t := range tasks {
+		if i, ok := datasetIndex[t.DatasetID]; ok {
+			results[i].Tasks = append(
+				results[i].Tasks,
+				t.Name,
+			)
+		}
+	}
+
+	return ctx.JSON(http.StatusOK, map[string]interface{}{
+		"results": results,
 	})
 }
 

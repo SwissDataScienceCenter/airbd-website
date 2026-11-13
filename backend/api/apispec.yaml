@@ -41,35 +41,17 @@ paths:
         - Data Catalog
 
       parameters:
-        - name: sort
-          in: query
-          description: |
-            Ordered list of sorting criteria.
-            Each criterion consists of a field and an optional direction,
-            separated by a colon.
-            Multiple criteria are comma-separated.
-            The default direction is ascending.
-            The order of criteria defines sorting priority.
-          required: false
-          style: form
-          explode: false
-          schema:
-            type: array
-            items:
-              type: string
-              enum:
-                - updated_at:asc
-                - updated_at:desc
-          example:
-            - updated_at:asc
         - name: facets
           in: query
           description: |
             JSON-encoded object specifying filtering criteria.
             The structure of the filter object is defined by the DatasetFilter schema.
           required: false
-          schema:
-            $ref: '#/components/schemas/DatasetFilter'
+          explode: false
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatasetFilter'
 
       responses:
         '200':
