@@ -11,11 +11,21 @@ import (
 )
 
 type Querier interface {
+	// Returns conditions associated with at least one dataset.
+	// Counts only datasets matching the selected filters.
 	CountConditionDatasets(ctx context.Context, arg CountConditionDatasetsParams) ([]CountConditionDatasetsRow, error)
+	// Returns modalities associated with at least one dataset.
+	// Counts only datasets matching the selected filters.
 	CountModalityDatasets(ctx context.Context, arg CountModalityDatasetsParams) ([]CountModalityDatasetsRow, error)
+	// Returns stimulations associated with at least one dataset.
+	// Counts only datasets matching the selected filters.
 	CountStimulationDatasets(ctx context.Context, arg CountStimulationDatasetsParams) ([]CountStimulationDatasetsRow, error)
+	// Returns tasks associated with at least one dataset.
+	// Counts only datasets matching the selected filters.
 	CountTaskDatasets(ctx context.Context, arg CountTaskDatasetsParams) ([]CountTaskDatasetsRow, error)
 	FilterDatasets(ctx context.Context, arg FilterDatasetsParams) ([]FilterDatasetsRow, error)
+	// Returns all age groups, including those with zero matching datasets.
+	// Counts only datasets matching the selected filters.
 	GetAgeRangeDatasets(ctx context.Context, arg GetAgeRangeDatasetsParams) ([]GetAgeRangeDatasetsRow, error)
 	GetDataset(ctx context.Context, id pgtype.UUID) (Dataset, error)
 	GetDatasetConditions(ctx context.Context, datasetID pgtype.UUID) ([]Condition, error)

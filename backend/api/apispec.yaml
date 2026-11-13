@@ -251,7 +251,7 @@ components:
 
     FacetsAgeGroup:
       allOf:
-        - $ref: '#/components/schemas/DatasetSummary'
+        - $ref: '#/components/schemas/FacetsItem'
         - type: object
           required:
             - age_range

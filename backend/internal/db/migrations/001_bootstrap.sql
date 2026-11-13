@@ -109,7 +109,7 @@ INSERT INTO age_groups (name, age_range) VALUES
     ('Adult (18-64)', '[18,65)'),
     ('Senior (65+)', '[65,)');
 
--- Dataset filter
+-- Filter datasets by facets uuids, age groups by ranges
 -- +goose StatementBegin
 CREATE OR REPLACE FUNCTION filtered_dataset_ids(
     p_modalities uuid[],
@@ -172,8 +172,37 @@ AS $$
 $$;
 -- +goose StatementEnd
 
+-- Filter datasets by facets uuids
+-- +goose StatementBegin
+CREATE OR REPLACE FUNCTION filtered_dataset_ids_by_age_group(
+    p_modalities uuid[],
+    p_conditions uuid[],
+    p_tasks uuid[],
+    p_stimulations uuid[],
+    p_age_group_ids uuid[]
+)
+RETURNS SETOF uuid
+LANGUAGE sql
+STABLE
+AS $$
+    SELECT *
+    FROM filtered_dataset_ids(
+        p_modalities,
+        p_conditions,
+        p_tasks,
+        p_stimulations,
+        ARRAY(
+            SELECT ag.age_range
+            FROM age_groups ag
+            WHERE ag.id = ANY(p_age_group_ids)
+        )
+    );
+$$;
+-- +goose StatementEnd
+
 -- +goose Down
 
+DROP FUNCTION IF EXISTS filtered_dataset_ids_by_age_group(uuid[], uuid[], uuid[], uuid[], uuid[], uuid[]);
 DROP FUNCTION IF EXISTS filtered_dataset_ids(uuid[], uuid[], uuid[], uuid[], uuid[], int4range[]);
 
 DROP TABLE IF EXISTS dataset_organizations;

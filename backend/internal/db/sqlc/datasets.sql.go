@@ -14,12 +14,12 @@ import (
 const filterDatasets = `-- name: FilterDatasets :many
 WITH filtered_datasets AS (
     SELECT f.dataset_id
-    FROM filtered_dataset_ids(
+    FROM filtered_dataset_ids_by_age_group(
         $1::uuid[],
         $2::uuid[],
         $3::uuid[],
         $4::uuid[],
-        $5::int4range[]
+        $5::uuid[]
     ) AS f(dataset_id)
 )
 SELECT
@@ -36,11 +36,11 @@ ORDER BY d.title
 `
 
 type FilterDatasetsParams struct {
-	Modalities   []pgtype.UUID               `json:"modalities"`
-	Conditions   []pgtype.UUID               `json:"conditions"`
-	Tasks        []pgtype.UUID               `json:"tasks"`
-	Stimulations []pgtype.UUID               `json:"stimulations"`
-	AgeRanges    []pgtype.Range[pgtype.Int4] `json:"age_ranges"`
+	Modalities   []pgtype.UUID `json:"modalities"`
+	Conditions   []pgtype.UUID `json:"conditions"`
+	Tasks        []pgtype.UUID `json:"tasks"`
+	Stimulations []pgtype.UUID `json:"stimulations"`
+	AgeRanges    []pgtype.UUID `json:"age_ranges"`
 }
 
 type FilterDatasetsRow struct {

@@ -1,12 +1,14 @@
 -- name: CountConditionDatasets :many
+-- Returns conditions associated with at least one dataset.
+-- Counts only datasets matching the selected filters.
 WITH filtered_datasets AS (
     SELECT f.dataset_id
-    FROM filtered_dataset_ids(
+    FROM filtered_dataset_ids_by_age_group(
         sqlc.arg(modalities)::uuid[],
         sqlc.arg(conditions)::uuid[],
         sqlc.arg(tasks)::uuid[],
         sqlc.arg(stimulations)::uuid[],
-        sqlc.arg(age_ranges)::int4range[]
+        sqlc.arg(age_ranges)::uuid[]
     ) AS f(dataset_id)
 )
 SELECT
@@ -22,14 +24,16 @@ GROUP BY c.id
 ORDER BY c.name ASC;
 
 -- name: CountModalityDatasets :many
+-- Returns modalities associated with at least one dataset.
+-- Counts only datasets matching the selected filters.
 WITH filtered_datasets AS (
     SELECT f.dataset_id
-    FROM filtered_dataset_ids(
+    FROM filtered_dataset_ids_by_age_group(
         sqlc.arg(modalities)::uuid[],
         sqlc.arg(conditions)::uuid[],
         sqlc.arg(tasks)::uuid[],
         sqlc.arg(stimulations)::uuid[],
-        sqlc.arg(age_ranges)::int4range[]
+        sqlc.arg(age_ranges)::uuid[]
     ) AS f(dataset_id)
 )
 SELECT
@@ -45,14 +49,16 @@ GROUP BY m.id
 ORDER BY m.name ASC;
 
 -- name: CountStimulationDatasets :many
+-- Returns stimulations associated with at least one dataset.
+-- Counts only datasets matching the selected filters.
 WITH filtered_datasets AS (
     SELECT f.dataset_id
-    FROM filtered_dataset_ids(
+    FROM filtered_dataset_ids_by_age_group(
         sqlc.arg(modalities)::uuid[],
         sqlc.arg(conditions)::uuid[],
         sqlc.arg(tasks)::uuid[],
         sqlc.arg(stimulations)::uuid[],
-        sqlc.arg(age_ranges)::int4range[]
+        sqlc.arg(age_ranges)::uuid[]
     ) AS f(dataset_id)
 )
 SELECT
@@ -68,14 +74,16 @@ GROUP BY s.id
 ORDER BY s.name ASC;
 
 -- name: CountTaskDatasets :many
+-- Returns tasks associated with at least one dataset.
+-- Counts only datasets matching the selected filters.
 WITH filtered_datasets AS (
     SELECT f.dataset_id
-    FROM filtered_dataset_ids(
+    FROM filtered_dataset_ids_by_age_group(
         sqlc.arg(modalities)::uuid[],
         sqlc.arg(conditions)::uuid[],
         sqlc.arg(tasks)::uuid[],
         sqlc.arg(stimulations)::uuid[],
-        sqlc.arg(age_ranges)::int4range[]
+        sqlc.arg(age_ranges)::uuid[]
     ) AS f(dataset_id)
 )
 SELECT
@@ -91,28 +99,28 @@ GROUP BY t.id
 ORDER BY t.name ASC;
 
 -- name: GetAgeRangeDatasets :many
+-- Returns all age groups, including those with zero matching datasets.
+-- Counts only datasets matching the selected filters.
 WITH filtered_datasets AS (
     SELECT f.dataset_id
-    FROM filtered_dataset_ids(
+    FROM filtered_dataset_ids_by_age_group(
         sqlc.arg(modalities)::uuid[],
         sqlc.arg(conditions)::uuid[],
         sqlc.arg(tasks)::uuid[],
         sqlc.arg(stimulations)::uuid[],
-        sqlc.arg(age_ranges)::int4range[]
+        sqlc.arg(age_ranges)::uuid[]
     ) AS f(dataset_id)
-),
-requested_age_ranges AS (
-    SELECT requested.age_range
-    FROM unnest(sqlc.arg(age_ranges)::int4range[]) AS requested(age_range)
 )
 SELECT
-    lower(r.age_range)::int4 AS age_group_min,
+    g.id,
+    g.name,
+    g.age_range,
     COUNT(DISTINCT fd.dataset_id) AS dataset_count
-FROM requested_age_ranges r
+FROM age_groups g
 LEFT JOIN datasets d
-    ON d.age_range && r.age_range
+    ON d.age_range && g.age_range
 LEFT JOIN filtered_datasets fd
     ON fd.dataset_id = d.id
-GROUP BY r.age_range
-ORDER BY lower(r.age_range);
+GROUP BY g.id, g.name, g.age_range
+ORDER BY lower(g.age_range);
 

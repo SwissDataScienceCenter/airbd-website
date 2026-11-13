@@ -93,12 +93,12 @@ ORDER BY g.name;
 -- name: FilterDatasets :many
 WITH filtered_datasets AS (
     SELECT f.dataset_id
-    FROM filtered_dataset_ids(
+    FROM filtered_dataset_ids_by_age_group(
         sqlc.arg(modalities)::uuid[],
         sqlc.arg(conditions)::uuid[],
         sqlc.arg(tasks)::uuid[],
         sqlc.arg(stimulations)::uuid[],
-        sqlc.arg(age_ranges)::int4range[]
+        sqlc.arg(age_ranges)::uuid[]
     ) AS f(dataset_id)
 )
 SELECT

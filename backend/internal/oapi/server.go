@@ -99,21 +99,16 @@ type DatasetSummary struct {
 
 // FacetsAgeGroup defines model for FacetsAgeGroup.
 type FacetsAgeGroup struct {
-	AgeRange   AgeRange  `json:"age_range"`
-	Conditions *[]string `json:"conditions,omitempty"`
+	AgeRange AgeRange `json:"age_range"`
 
-	// Id Unique identifier of a dataset.
-	Id            *DatasetId `json:"id,omitempty"`
-	Modalities    *[]string  `json:"modalities,omitempty"`
-	Organizations *[]string  `json:"organizations,omitempty"`
-	Participants  *int       `json:"participants,omitempty"`
+	// Count Number of datasets associated with this facet.
+	Count int `json:"count"`
 
-	// Slug Identifier used in URLs and file systems for a dataset.
-	Slug         *Slug      `json:"slug,omitempty"`
-	Stimulations *[]string  `json:"stimulations,omitempty"`
-	Tasks        *[]string  `json:"tasks,omitempty"`
-	Title        *string    `json:"title,omitempty"`
-	UpdatedAt    *time.Time `json:"updated_at,omitempty"`
+	// Id Unique identifier of the facet.
+	Id UUID `json:"id"`
+
+	// Name Name of the facet.
+	Name string `json:"name"`
 }
 
 // FacetsItem defines model for FacetsItem.
