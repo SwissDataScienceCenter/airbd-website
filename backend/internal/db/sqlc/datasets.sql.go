@@ -12,6 +12,16 @@ import (
 )
 
 const filterDatasets = `-- name: FilterDatasets :many
+WITH filtered_datasets AS (
+    SELECT f.dataset_id
+    FROM filtered_dataset_ids(
+        $1::uuid[],
+        $2::uuid[],
+        $3::uuid[],
+        $4::uuid[],
+        $5::int4range[]
+    ) AS f(dataset_id)
+)
 SELECT
     id,
     slug,
@@ -19,73 +29,18 @@ SELECT
     participants,
     age_range,
     updated_at
-FROM datasets
-WHERE
-    -- All requested modalities must be present.
-    -- (There must not exist a requested modality that the dataset does not have.)
-    NOT EXISTS (
-        SELECT 1
-        FROM unnest($1::uuid[]) AS requested(id)
-        WHERE NOT EXISTS (
-            SELECT 1
-            FROM dataset_modalities AS dm
-            WHERE dm.dataset_id = datasets.id
-              AND dm.modality_id = requested.id
-        )
-    )
-    -- All requested conditions must be present.
-    AND NOT EXISTS (
-        SELECT 1
-        FROM unnest($2::uuid[]) AS requested(id)
-        WHERE NOT EXISTS (
-            SELECT 1
-            FROM dataset_conditions AS dc
-            WHERE dc.dataset_id = datasets.id
-              AND dc.condition_id = requested.id
-        )
-    )
-    -- All requested tasks must be present.
-    AND NOT EXISTS (
-        SELECT 1
-        FROM unnest($3::uuid[]) AS requested(id)
-        WHERE NOT EXISTS (
-            SELECT 1
-            FROM dataset_tasks AS dt
-            WHERE dt.dataset_id = datasets.id
-              AND dt.task_id = requested.id
-        )
-    )
-    -- All requested stimulations must be present.
-    AND NOT EXISTS (
-        SELECT 1
-        FROM unnest($4::uuid[]) AS requested(id)
-        WHERE NOT EXISTS (
-            SELECT 1
-            FROM dataset_stimulations AS ds
-            WHERE ds.dataset_id = datasets.id
-              AND ds.stimulation_id = requested.id
-        )
-    )
-    -- All requested organizations must be present.
-    AND NOT EXISTS (
-        SELECT 1
-        FROM unnest($5::uuid[]) AS requested(id)
-        WHERE NOT EXISTS (
-            SELECT 1
-            FROM dataset_organizations AS dorg
-            WHERE dorg.dataset_id = datasets.id
-              AND dorg.organization_id = requested.id
-        )
-    )
-ORDER BY datasets.title
+FROM datasets d
+JOIN filtered_datasets fd
+    ON fd.dataset_id = d.id
+ORDER BY d.title
 `
 
 type FilterDatasetsParams struct {
-	Modalities    []pgtype.UUID `json:"modalities"`
-	Conditions    []pgtype.UUID `json:"conditions"`
-	Tasks         []pgtype.UUID `json:"tasks"`
-	Stimulations  []pgtype.UUID `json:"stimulations"`
-	Organizations []pgtype.UUID `json:"organizations"`
+	Modalities   []pgtype.UUID               `json:"modalities"`
+	Conditions   []pgtype.UUID               `json:"conditions"`
+	Tasks        []pgtype.UUID               `json:"tasks"`
+	Stimulations []pgtype.UUID               `json:"stimulations"`
+	AgeRanges    []pgtype.Range[pgtype.Int4] `json:"age_ranges"`
 }
 
 type FilterDatasetsRow struct {
@@ -103,7 +58,7 @@ func (q *Queries) FilterDatasets(ctx context.Context, arg FilterDatasetsParams) 
 		arg.Conditions,
 		arg.Tasks,
 		arg.Stimulations,
-		arg.Organizations,
+		arg.AgeRanges,
 	)
 	if err != nil {
 		return nil, err
@@ -135,6 +90,7 @@ SELECT
     datasets.id, datasets.bids_version, datasets.type, datasets.slug, datasets.title, datasets.description, datasets.age_range, datasets.participants, datasets.created_at, datasets.updated_at
 FROM datasets
 WHERE id = $1
+ORDER BY datasets.title ASC
 `
 
 func (q *Queries) GetDataset(ctx context.Context, id pgtype.UUID) (Dataset, error) {

@@ -2,7 +2,8 @@
 SELECT
     datasets.*
 FROM datasets
-WHERE id = $1;
+WHERE id = $1
+ORDER BY datasets.title ASC;
 
 -- name: GetDatasetModalities :many
 SELECT modality.id, modality.name
@@ -90,6 +91,16 @@ WHERE dg.dataset_id = ANY(sqlc.arg(dataset_ids)::uuid[])
 ORDER BY g.name;
 
 -- name: FilterDatasets :many
+WITH filtered_datasets AS (
+    SELECT f.dataset_id
+    FROM filtered_dataset_ids(
+        sqlc.arg(modalities)::uuid[],
+        sqlc.arg(conditions)::uuid[],
+        sqlc.arg(tasks)::uuid[],
+        sqlc.arg(stimulations)::uuid[],
+        sqlc.arg(age_ranges)::int4range[]
+    ) AS f(dataset_id)
+)
 SELECT
     id,
     slug,
@@ -97,62 +108,7 @@ SELECT
     participants,
     age_range,
     updated_at
-FROM datasets
-WHERE
-    -- All requested modalities must be present.
-    -- (There must not exist a requested modality that the dataset does not have.)
-    NOT EXISTS (
-        SELECT 1
-        FROM unnest(sqlc.arg(modalities)::uuid[]) AS requested(id)
-        WHERE NOT EXISTS (
-            SELECT 1
-            FROM dataset_modalities AS dm
-            WHERE dm.dataset_id = datasets.id
-              AND dm.modality_id = requested.id
-        )
-    )
-    -- All requested conditions must be present.
-    AND NOT EXISTS (
-        SELECT 1
-        FROM unnest(sqlc.arg(conditions)::uuid[]) AS requested(id)
-        WHERE NOT EXISTS (
-            SELECT 1
-            FROM dataset_conditions AS dc
-            WHERE dc.dataset_id = datasets.id
-              AND dc.condition_id = requested.id
-        )
-    )
-    -- All requested tasks must be present.
-    AND NOT EXISTS (
-        SELECT 1
-        FROM unnest(sqlc.arg(tasks)::uuid[]) AS requested(id)
-        WHERE NOT EXISTS (
-            SELECT 1
-            FROM dataset_tasks AS dt
-            WHERE dt.dataset_id = datasets.id
-              AND dt.task_id = requested.id
-        )
-    )
-    -- All requested stimulations must be present.
-    AND NOT EXISTS (
-        SELECT 1
-        FROM unnest(sqlc.arg(stimulations)::uuid[]) AS requested(id)
-        WHERE NOT EXISTS (
-            SELECT 1
-            FROM dataset_stimulations AS ds
-            WHERE ds.dataset_id = datasets.id
-              AND ds.stimulation_id = requested.id
-        )
-    )
-    -- All requested organizations must be present.
-    AND NOT EXISTS (
-        SELECT 1
-        FROM unnest(sqlc.arg(organizations)::uuid[]) AS requested(id)
-        WHERE NOT EXISTS (
-            SELECT 1
-            FROM dataset_organizations AS dorg
-            WHERE dorg.dataset_id = datasets.id
-              AND dorg.organization_id = requested.id
-        )
-    )
-ORDER BY datasets.title;
+FROM datasets d
+JOIN filtered_datasets fd
+    ON fd.dataset_id = d.id
+ORDER BY d.title;

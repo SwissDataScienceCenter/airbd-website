@@ -11,12 +11,12 @@ import (
 )
 
 type Querier interface {
-	CountConditionDatasets(ctx context.Context) ([]CountConditionDatasetsRow, error)
-	CountModalityDatasets(ctx context.Context) ([]CountModalityDatasetsRow, error)
-	CountOrganizationDatasets(ctx context.Context) ([]CountOrganizationDatasetsRow, error)
-	CountStimulationDatasets(ctx context.Context) ([]CountStimulationDatasetsRow, error)
-	CountTaskDatasets(ctx context.Context) ([]CountTaskDatasetsRow, error)
+	CountConditionDatasets(ctx context.Context, arg CountConditionDatasetsParams) ([]CountConditionDatasetsRow, error)
+	CountModalityDatasets(ctx context.Context, arg CountModalityDatasetsParams) ([]CountModalityDatasetsRow, error)
+	CountStimulationDatasets(ctx context.Context, arg CountStimulationDatasetsParams) ([]CountStimulationDatasetsRow, error)
+	CountTaskDatasets(ctx context.Context, arg CountTaskDatasetsParams) ([]CountTaskDatasetsRow, error)
 	FilterDatasets(ctx context.Context, arg FilterDatasetsParams) ([]FilterDatasetsRow, error)
+	GetAgeRangeDatasets(ctx context.Context, arg GetAgeRangeDatasetsParams) ([]GetAgeRangeDatasetsRow, error)
 	GetDataset(ctx context.Context, id pgtype.UUID) (Dataset, error)
 	GetDatasetConditions(ctx context.Context, datasetID pgtype.UUID) ([]Condition, error)
 	GetDatasetModalities(ctx context.Context, datasetID pgtype.UUID) ([]Modality, error)

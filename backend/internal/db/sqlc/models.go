@@ -8,6 +8,12 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+type AgeGroup struct {
+	ID       pgtype.UUID               `json:"id"`
+	Name     string                    `json:"name"`
+	AgeRange pgtype.Range[pgtype.Int4] `json:"age_range"`
+}
+
 type Condition struct {
 	ID   pgtype.UUID `json:"id"`
 	Name string      `json:"name"`
