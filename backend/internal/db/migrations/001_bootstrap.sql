@@ -1,7 +1,6 @@
 
 -- +goose Up
 
-
 -- Enable UUID generation
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 

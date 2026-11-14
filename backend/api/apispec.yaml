@@ -128,7 +128,6 @@ components:
     DatasetId:
       allOf:
         - $ref: '#/components/schemas/UUID'
-      example: 9050c37a-4e50-4670-802e-a4401d66f7e6
       description: Unique identifier of a dataset.
 
     Slug:
