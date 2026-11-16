@@ -1,117 +1,168 @@
-# AIR.BD Stack Deployment
+# AIR.BD Deployment Guide
+
+This directory contains the deployment configuration and scripts for running the AIR.BD stack in either development or production mode.
+
+⚠️ The production environment is currently a placeholder. The final production setup will depend on the target deployment context, which is not fully defined yet.
 
 ## Prerequisites
 
-The following tools are required to deploy the AIR.BD stack:
+Before deploying, make sure the following are available on the target machine:
 
-- A running Docker daemon.
-- Bash 3.3 or later.
-- Apache htpasswd.
+- Docker daemon running
+- Bash 3.3 or newer
+- `htpasswd` from the Apache tools package
+- A GitHub PAT with `read:packages` permission to access the private container registry
 
-
-Since the repository is private, you must authenticate with _ghcr.io_ before pulling images.
-You need a [GitHub PAT](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens) with `read:packages` permission.
+Authenticate Docker with GitHub Container Registry before pulling any images:
 
 ```bash
 cat "YOUR_GITHUB_TOKEN_FILE.PAT" | docker login ghcr.io -u "YOUR_GITHUB_USERNAME" --password-stdin
 ```
 
+## Deployment modes
+
+The stack supports two modes:
+
+- Development mode (`dev`): intended for local development and testing
+- Production mode (`prod`): intended for public-facing deployments
+
+### Development mode
+
+- Uses self-signed certificates
+- Allows `localhost` as a valid domain name
+- Exposes a Swagger UI at `/swagger`
+- Best suited for local testing and API exploration
+
+### Production mode
+
+- Uses Let's Encrypt for automatic TLS certificate management
+- Requires a publicly reachable domain name
+- Best suited for internet-facing deployments
 
 ## Configuration
 
-The stack can be deployed in one of two modes:
+Deployment uses two main configuration layers:
 
-- Development mode (_dev_): Intended for local development and testing.
-- Production mode (_prod_): Intended for deployment on a machine or cluster accessible over the public internet.
+1. Docker Swarm cluster configuration
+2. Application stack environment configuration
 
-The main differences between the two modes are certificate management and the availability of development tools:
+### 1) Docker Swarm cluster configuration
 
-- Development mode uses self-signed certificates and allows localhost as a valid domain name. It also exposes a Swagger UI at the /swagger path, which can be used to explore and test the backend APIs.
-- Production mode uses Let's Encrypt to automatically manage TLS certificates and requires a publicly accessible domain name.
+If you are deploying with Docker Swarm, define the cluster members and their roles in the swarm node file.
 
-The deployment relies on two separate configuration files: one for the Docker Swarm cluster and another for the application stack.
+The runtime configuration is loaded from `./runtime/cluster/nodes.ini`. If that file does not exist, the deployment falls back to the default configuration in [./configs/cluster/nodes.ini](./configs/cluster/nodes.ini).
 
-### Docker Swarm Cluster Configuration
-
-The stack can be deployed using either Docker Swarm or Docker Compose. If you are deploying with Docker Swarm, proceed with this section; otherwise, you can skip it.
-
-The cluster configuration defines the nodes participating in the Docker Swarm cluster, including their respective roles and placement labels.
-
-The configuration is loaded at runtime from _./runtime/cluster/nodes.in._ If this file does not exist, the deployment falls back to the default configuration provided in [_./configs/cluster/nodes.ini_](./configs/cluster/nodes.ini), which contains a minimal working setup.
-
-Each non-empty line defines a cluster node using the following format:
+Each non-empty line follows this format:
 
 ```text
 hostname [manager] [sudo:user] [labels:label1,...]
 ```
 
-The following rules apply:
+Rules:
 
-- Empty lines and lines starting with # are ignored.
-- The first node in the configuration is always assigned the manager role.
-- Subsequent nodes are assigned the worker role by default. Add the manager flag to assign a manager role explicitly.
-- The optional sudo:user field specifies the user account to use when executing commands requiring elevated privileges.
-- The optional labels field defines a comma-separated list of node labels used to enforce Docker Swarm placement constraints.
+- Empty lines and lines starting with `#` are ignored
+- The first node is always the manager
+- Additional nodes are workers unless marked with `manager`
+- `sudo:user` is optional and used for privileged commands
+- `labels` is optional and can constrain placement of services
 
-The following labels are required by the stack:
+The stack requires these labels:
 
-- ws
-- store
+- `ws`
+- `store`
 
-### Application Stack Configuration
+If you are not using Docker Swarm, you can skip this step and let the stack fall back to Docker Compose.
 
-The application stack is configured through environment variables defined in the _.env_ file. An example configuration is provided in [_env.example_](./env.example).
+### 2) Application environment configuration
 
-The following table describes the available configuration variables:
+The application stack reads its settings from a `.env` file. A template is provided in [./env.example](./env.example).
 
-| Variable | Description | Example | Default |
-| - | - | - | - |
-| ENVIRON | Deployment mode. Use _dev_ for local development and testing, or _prod_ for production deployments. | _dev_ | Required |
-| ACME_EMAIL | Email address used by Let's Encrypt for certificate registration and expiration notifications. | changeme@acme.com | Required in production mode |
-| DOMAIN | Domain name used to access the server and generate its TLS certificate. Use localhost in development mode. | localhost | Required
-| IPv4 | Optional IPv4 address to include in the server certificate's Subject Alternative Names (SAN). | 127.0.0.1 | No default
-| IPv6 | Optional IPv6 address to include in the server certificate's Subject Alternative Names (SAN). | ::1 | No default
-| WS_PORT | Published port number used to expose the web service. | 443 | 443
+Create your own environment file from the example:
 
-To get started, copy the example file to .env and adjust the values to match your environment.
+```bash
+cp env.example .env
+```
 
-**Notes:**
-- _ENVIRON_, _DOMAIN_, and _ACME_EMAIL_ must be configured according to the deployment environment. _ACME_EMAIL_ is only required in production mode.
-- _IPv4_ and _IPv6_ are optional and can be omitted if no additional IP addresses need to be included in the certificate.
-- _WS_PORT_ defaults to 443 if not explicitly configured.
+Then adjust the values to match your deployment environment.
 
-## Deployment
+| Variable | Description | Example | Required |
+| --- | --- | --- | --- |
+| `ENVIRON` | Deployment mode: `dev` or `prod` | `dev` | Yes |
+| `ACME_EMAIL` | Email used by Let's Encrypt for certificate registration | `changeme@acme.com` | Yes in production |
+| `DOMAIN` | Primary domain name for the stack | `localhost` | Yes |
+| `IPv4` | Optional IPv4 SAN to include in the certificate | `127.0.0.1` | No |
+| `IPv6` | Optional IPv6 SAN to include in the certificate | `::1` | No |
+| `WS_PORT` | Published port for the web service | `443` | No, defaults to `443` |
+| `IMAGE_TAG` | Tag used for deployed container images | `latest` | No, defaults to `latest` |
 
-Deployment involves the following steps:
+Notes:
 
-1. Configure the environment as described above.
-2. Generate the required passwords and authentication files:
+- `ENVIRON`, `DOMAIN`, and `ACME_EMAIL` must match the target environment.
+- `ACME_EMAIL` is only required when `ENVIRON=prod`.
+- `IPv4` and `IPv6` are optional if no extra IP addresses need to be included in the certificate.
+
+## Deployment workflow
+
+Follow these steps in order.
+
+### 1. Prepare secrets and credentials
+
+Generate the password and auth files required by the stack:
+
 ```bash
 ./scripts/gen-secrets.sh
 ```
-3. Development only (_dev_): generate the self-signed CA and server certificates:
+
+This creates the credentials and access files used by the stack at runtime.
+
+### 2. Generate certificates for development mode
+
+If you are deploying in `dev` mode, generate the local CA and self-signed certificates:
+
 ```bash
 ./scripts/gen-certs.sh
 ```
-4. Optional - Docker Swarm: To deploy the application using Docker Swarm instead of Docker Compose,
-initialize and configure the Swarm cluster:
+
+This step is not required in `prod` mode because Let's Encrypt handles TLS automatically.
+
+### 3. Initialize Docker Swarm (optional)
+
+If you want to deploy with Docker Swarm rather than Docker Compose, initialize and configure the swarm:
+
 ```bash
 ./scripts/swarm-up.sh
 ```
-If this step is skipped, Docker Compose is used by default.
 
-5. Deploy the application stack. The application automatically applies all pending database schema migrations during startup:
+If this step is skipped, the stack deploys with Docker Compose by default.
+
+### 4. Deploy the stack
+
+Start the application stack:
+
 ```bash
 ./scripts/stack-up.sh
 ```
 
-To remove the application stack and tear down the Docker Swarm cluster, run the following scripts, respectively:
+This script also applies the database schema migrations automatically at startup if needed.
+
+## Removing the deployment
+
+To tear down the application stack:
 
 ```bash
 ./scripts/stack-down.sh
 ```
+
+To remove the Docker Swarm cluster configuration:
+
 ```bash
 ./scripts/swarm-down.sh
 ```
+
+## Useful notes
+
+- The deployment script automatically renders any `.template` files using environment variables before starting the stack.
+- `stack-up.sh` checks whether Docker Swarm is active. If it is, it uses `docker stack deploy`; otherwise it falls back to `docker compose up`.
+- For production deployments, make sure the target domain resolves correctly and is reachable from the internet before starting the stack.
 
 
