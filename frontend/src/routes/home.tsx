@@ -1,7 +1,9 @@
 import { Link } from "react-router";
 import type { Route } from "./+types/home";
-import { SquareArrowUpRightEnter } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Brain, Grip, Handshake } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import { Container, Section } from "@/components/Container";
 
 export function meta(_args: Route.MetaArgs) {
@@ -18,57 +20,53 @@ export function meta(_args: Route.MetaArgs) {
 export default function Home() {
   return (
     <>
-      <Section className="text-lg">
-        <Container>
-          <p>
-            AIR.BD is the AI Hub&apos;s platform for collaborative research and
-            development on shared brain and body data. Where data, compute and
-            governance usually sit in separate silos, AIR.BD unites them in one
-            secure research environment: data owners decide who works with their
-            data, and partner projects develop clinical algorithms where the
-            data lives.
-          </p>
-        </Container>
-      </Section>
-      <Section>
-        <Container className="grid grid-cols-2 gap-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>What is AIR.BD?</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p>
-                AIR.BD, the AI-Ready Brain Data Platform, is a secure data
-                commons for brain research. It brings clinical brain data, the
-                computing to analyse it and the governance to share it together
-                on one platform, so that analyses, AI models and clinical tools
-                are built where the data is kept.
-              </p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader>
-              <CardTitle>
-                <div className="flex items-center gap-2">
-                  <span>What is the AI Hub?</span>
-                  <Link
-                    to="https://wysscenter.ch/ai-hub/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <SquareArrowUpRightEnter className="size-5" />
-                  </Link>
-                </div>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p>
-                Geneva&apos;s hub for AI in care, health and neurotechnology,
-                founded by the Geneva University Hospitals, the Canton of Geneva
-                and the Wyss Center.
-              </p>
-            </CardContent>
-          </Card>
+      <Section className="bg-(--color-bg-highlight)">
+        <Container className="flex flex-col items-center gap-4">
+          <h1 className="mb-2.5 text-center">
+            Need to share clinical brain data with partners, analyze it together
+            or develop AI on it, in a secure and governance-compliany way?
+          </h1>
+          <div className="grid grid-cols-3 gap-6">
+            <Card className="rounded-none border-x-0 border-t-2 border-b-0 border-t-(--color-border-default) bg-transparent ring-0">
+              <CardContent className="flex gap-2 [font:var(--type-lede)]">
+                <Brain size={50} className="text-(--color-accent)" />
+                <span>Data shared with partners, for agreed purposes</span>
+              </CardContent>
+            </Card>
+            <Card className="rounded-none border-x-0 border-t-2 border-b-0 border-t-(--color-border-default) bg-transparent ring-0">
+              <CardContent className="flex gap-2 [font:var(--type-lede)]">
+                <Handshake size={60} className="text-(--color-accent)" />
+                <span>
+                  Collaborative analysis and AI development with
+                  high-performance computing
+                </span>
+              </CardContent>
+            </Card>
+            <Card className="rounded-none border-x-0 border-t-2 border-b-0 border-t-(--color-border-default) bg-transparent ring-0">
+              <CardContent className="flex gap-2 [font:var(--type-lede)]">
+                <Grip size={50} className="text-(--color-accent)" />
+                <span>Governance-compliant access in a secure environment</span>
+              </CardContent>
+            </Card>
+          </div>
+          <div className="text-center [font:var(--type-h3)]">
+            Multi-centre science stalls when every partner keeps its data, its
+            compute and its governance to itself. AIR.BD brings them into one
+            virtual research environment, so partners can collect data, analyse
+            it and train AI models on it together.
+          </div>
+          <div className="mt-3 flex gap-3">
+            <Button className="h-10 px-4">Get in contact</Button>
+            <Link
+              to="/datasets"
+              className={cn(
+                buttonVariants({ variant: "outline" }),
+                "h-10 px-4 uppercase",
+              )}
+            >
+              Browse the datasets
+            </Link>
+          </div>
         </Container>
       </Section>
     </>

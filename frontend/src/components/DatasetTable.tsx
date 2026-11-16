@@ -13,7 +13,7 @@ import {
   FieldLegend,
   FieldSet,
 } from "@/components/ui/field";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 import { type DataTableFeatures } from "@/components/data-table/data-table-features";
 import { DataTable } from "@/components/data-table/data-table";
 
@@ -35,7 +35,7 @@ const columns = columnHelper.columns([
         >
           {row.original.title}
         </Link>
-        <div className="text-sm text-muted-foreground px-3">
+        <div className="text-muted-foreground px-3 text-sm">
           {row.original.organizations}
         </div>
       </div>
@@ -139,7 +139,7 @@ export default function DatasetTable({
   datasets: getDatasetsResponse;
 }) {
   return (
-    <div className="grid grid-cols-4 gap-4 mb-4">
+    <div className="mb-4 grid grid-cols-4 gap-4">
       <div className="col-span-1">
         <DatasetFilter />
       </div>
