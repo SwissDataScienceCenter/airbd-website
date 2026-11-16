@@ -18,8 +18,6 @@ EXPOSE 8080/tcp
 WORKDIR /app
 
 COPY --from=build /app/catalog /app/catalog
-COPY --from=build /go/bin/goose /usr/local/bin/goose
-COPY --chmod=755 ./goose.sh /app/goose.sh
 
 ENTRYPOINT ["/sbin/tini", "-g", "--"]
 CMD ["./catalog"]
