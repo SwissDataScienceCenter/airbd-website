@@ -1,8 +1,5 @@
 export type getDatasetsParams = {
-  limit?: number;
-  offset?: number;
-  sort?: string[];
-  filter?: Record<string, unknown>;
+  filter?: Record<string, string[]>;
 };
 
 export type DatasetRecord = {
@@ -26,4 +23,28 @@ export type getDatasetsResponse = {
   offset: number;
   total: number;
   results: DatasetRecord[];
+};
+
+export type facetsKeys =
+  "modalities" | "stimulations" | "conditions" | "tasks" | "age_groups";
+
+type facets = {
+  id: string;
+  name: string;
+  count: number;
+};
+
+type ageFacets = {
+  id: string;
+  name: string;
+  count: number;
+  age_range: { min?: number; max?: number };
+};
+
+export type getDatasetsFacetsResponse = {
+  modalities?: facets[];
+  conditions?: facets[];
+  tasks?: facets[];
+  stimulations?: facets[];
+  age_groups?: ageFacets[];
 };
