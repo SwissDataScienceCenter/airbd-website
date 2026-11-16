@@ -56,9 +56,6 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - name: Install dependencies
         run: npm ci
-      - name: Run tests
-        run: npm run test
-        timeout-minutes: 5
       - name: Run type checking
         run: npm run typecheck
       - name: Run formatting check
@@ -67,6 +64,9 @@ jobs:
         run: npm run lint
       - name: Run build
         run: npm run build
+      - name: Run tests
+        run: npm run test
+        timeout-minutes: 5
 
   # Required status check: passes when tests pass or are skipped (no frontend changes)
   frontend-ci-result:

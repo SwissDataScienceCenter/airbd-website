@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDate } from "./date.utils";
+import { formatDate } from "./date";
 
 describe("date utils", () => {
   it("should format a date correctly", () => {
