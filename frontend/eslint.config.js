@@ -18,6 +18,8 @@ const jsRules = {
   "no-unsafe-finally": "off",
   "react-hooks/rules-of-hooks": "error",
   "react-hooks/exhaustive-deps": "warn",
+  "react/react-in-jsx-scope": "off",
+  "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_" }],
 };
 
 export default defineConfig(
@@ -41,14 +43,9 @@ export default defineConfig(
       react: { version: "detect" },
     },
     rules: {
-      ...jsRules,
       ...reactPlugin.configs.recommended.rules,
       ...reactHooksPlugin.configs.recommended.rules,
-      "react/react-in-jsx-scope": "off",
-      "@typescript-eslint/no-unused-vars": [
-        "error",
-        { argsIgnorePattern: "^_" },
-      ],
+      ...jsRules,
     },
   },
   eslintConfigPrettier,
