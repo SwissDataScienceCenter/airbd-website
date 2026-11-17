@@ -4,12 +4,10 @@ import (
 	"catalog/internal/oapi"
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"time"
 	"uuid"
 
-	"catalog/internal/db"
 	"catalog/internal/db/sqlc"
 
 	"github.com/jackc/pgx/v5"
@@ -18,7 +16,6 @@ import (
 )
 
 type DatasetsHandler struct {
-	Pool    *db.Pool
 	Queries *sqlc.Queries
 }
 
@@ -109,27 +106,12 @@ func toValidPgUUIDs(ids *[]oapi.UUID) []pgtype.UUID {
 	return result
 }
 
-func NewDatasetsHandler(ctx context.Context) (*DatasetsHandler, error) {
+func NewDatasetsHandler(ctx context.Context, queries *sqlc.Queries) (*DatasetsHandler, error) {
 	handler := &DatasetsHandler{}
-	handler.Pool = &db.Pool{}
 
-	if err := handler.Pool.Open(ctx, 30*time.Second); err != nil {
-		return nil, fmt.Errorf("initializing datasets handler: %w", err)
-	}
-
-	if err := handler.Pool.Up(ctx); err != nil {
-		return nil, fmt.Errorf("migrating database: %w", err)
-	}
-
-	handler.Queries = sqlc.New(handler.Pool.PgxPool)
+	handler.Queries = queries
 
 	return handler, nil
-}
-
-func (h *DatasetsHandler) Close() {
-	if h.Pool != nil {
-		h.Pool.Close()
-	}
 }
 
 func (h *DatasetsHandler) GetDatasets(

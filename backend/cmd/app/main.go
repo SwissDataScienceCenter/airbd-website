@@ -2,6 +2,7 @@ package main
 
 import (
 	"catalog/internal/api"
+	"catalog/internal/db"
 	"catalog/internal/oapi"
 	"context"
 	"errors"
@@ -30,35 +31,67 @@ func run() error {
 	)
 	defer stop()
 
-	// Public-facing HTTP server.
+	serverErrors := make(chan error, 2)
+
+	// Create HTTP servers.
 	e := echo.New()
 	e.Server.ReadHeaderTimeout = 5 * time.Second
 	e.Server.IdleTimeout = 60 * time.Second
 
-	datasetsHandler, err := api.NewDatasetsHandler(ctx)
-	if err != nil {
-		return fmt.Errorf("initializing datasets handler: %w", err)
-	}
-	defer datasetsHandler.Close()
-
-	oapi.RegisterHandlers(e, datasetsHandler)
-
-	// Internal HTTP server (localhost only).
 	i := echo.New()
 	i.Server.ReadHeaderTimeout = 5 * time.Second
 	i.Server.IdleTimeout = 60 * time.Second
 
+	// Register internal health endpoint before starting.
 	i.GET("/health", func(c echo.Context) error {
 		return c.NoContent(http.StatusOK)
 	})
 
-	if ctx.Err() != nil {
-		return nil
+	// Start internal server immediately.
+	go func() {
+		if err := i.Start(":8081"); err != nil &&
+			!errors.Is(err, http.ErrServerClosed) {
+			serverErrors <- fmt.Errorf("internal HTTP server: %w", err)
+		}
+	}()
+
+	// Initialize database.
+	database, err := db.NewDatabase(ctx, 30*time.Second)
+	if err != nil {
+		return fmt.Errorf("initializing database: %w", err)
+	}
+	defer database.Close()
+
+	// Apply migrations.
+	if err := database.Migrate(ctx); err != nil {
+		return fmt.Errorf("migrating database: %w", err)
 	}
 
-	// Start both servers.
-	serverErrors := make(chan error, 2)
+	// Register readiness endpoint.
+	i.GET("/ready", func(c echo.Context) error {
+		ctx := c.Request().Context()
 
+		if err := database.PgxPool.Ping(ctx); err != nil {
+			return c.NoContent(http.StatusServiceUnavailable)
+		}
+
+		return c.JSON(http.StatusOK, map[string]int64{
+			"databaseVersion": database.DbVersion,
+		})
+	})
+
+	// Initialize public handler.
+	datasetsHandler, err := api.NewDatasetsHandler(
+		ctx,
+		database.Queries,
+	)
+	if err != nil {
+		return fmt.Errorf("initializing datasets handler: %w", err)
+	}
+
+	oapi.RegisterHandlers(e, datasetsHandler)
+
+	// Start public server.
 	go func() {
 		if err := e.Start(":8080"); err != nil &&
 			!errors.Is(err, http.ErrServerClosed) {
@@ -66,14 +99,7 @@ func run() error {
 		}
 	}()
 
-	go func() {
-		if err := i.Start("127.0.0.1:8081"); err != nil &&
-			!errors.Is(err, http.ErrServerClosed) {
-			serverErrors <- fmt.Errorf("internal HTTP server: %w", err)
-		}
-	}()
-
-	// Wait for termination signal or server failure.
+	// Wait for termination or server failure.
 	select {
 	case <-ctx.Done():
 		e.Logger.Info("shutdown signal received")
@@ -83,7 +109,7 @@ func run() error {
 		stop()
 	}
 
-	// Graceful shutdown (10-second deadline).
+	// Shutdown both HTTP servers.
 	shutdownCtx, cancel := context.WithTimeout(
 		context.Background(),
 		10*time.Second,
@@ -91,11 +117,11 @@ func run() error {
 	defer cancel()
 
 	if err := e.Shutdown(shutdownCtx); err != nil {
-		e.Logger.Error("failed to stop public HTTP server", "error", err)
+		e.Logger.Error("public server shutdown failed", "error", err)
 	}
 
 	if err := i.Shutdown(shutdownCtx); err != nil {
-		i.Logger.Error("failed to stop internal HTTP server", "error", err)
+		i.Logger.Error("internal server shutdown failed", "error", err)
 	}
 
 	return nil
