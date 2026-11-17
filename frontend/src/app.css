@@ -1,14 +1,14 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@/styles/tokens.css";
+@import "./styles/tokens.css";
 @import "@fontsource-variable/ibm-plex-sans";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
 
 @theme inline {
   --font-heading: var(--font-sans);
-  --font-sans: var(--default-font-family), sans-serif;
+  --font-sans: "IBM Plex Sans Variable", sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -40,42 +40,89 @@
   --color-card: var(--card);
   --color-foreground: var(--foreground);
   --color-background: var(--background);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --color-chrome: var(--color-bg-chrome);
+  --color-highlight: var(--color-bg-highlight);
+  --color-brand: var(--airbd-brand);
+  --color-heading: var(--color-text-heading);
+  --color-link-hover: var(--airbd-link-hover);
+  --color-rule: var(--color-border-default);
+  --color-emphasis: var(--airbd-accent);
 }
 
-:root {
-  --default-font-family: var(--font);
-  --type-hero-bold: 700 56px/62px var(--font);
-  --type-hero: 300 56px/62px var(--font);
-}
-
-h1 {
+@utility type-display {
   font: var(--type-display);
-  color: var(--color-text-heading);
 }
-
-h2 {
+@utility type-h2 {
   font: var(--type-h2);
-  color: var(--color-text-heading);
 }
-
-h3 {
+@utility type-h3 {
   font: var(--type-h3);
-  color: var(--color-text-heading);
 }
-
-p {
+@utility type-lede {
+  font: var(--type-lede);
+}
+@utility type-body {
   font: var(--type-body);
-  color: var(--color-text-primary);
+}
+@utility type-label {
+  font: var(--type-label);
+}
+@utility type-body-lg {
+  font: var(--type-body-lg);
+}
+@utility type-body-sm {
+  font: var(--type-body-sm);
+}
+@utility type-caption {
+  font: var(--type-caption);
+}
+@utility type-button {
+  font: var(--type-button);
+}
+@utility type-chip {
+  font: var(--type-chip);
+}
+@utility type-mono {
+  font: var(--type-mono);
 }
 
-button {
-  font: var(--type-button);
-  text-transform: uppercase;
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground;
+  }
+
+  h1 {
+    font: var(--type-display);
+    color: var(--color-text-heading);
+  }
+
+  h2 {
+    font: var(--type-h2);
+    color: var(--color-text-heading);
+  }
+
+  h3 {
+    font: var(--type-h3);
+    color: var(--color-text-heading);
+  }
+
+  p {
+    font: var(--type-body);
+    color: var(--color-text-primary);
+  }
+
+  button {
+    font: var(--type-button);
+    text-transform: uppercase;
+  }
+
+  /* Apply the ring to keyboard focus only. The transparent outline keeps a ring in forced-colors mode. */
+  :focus-visible {
+    outline: 2px solid transparent;
+    box-shadow: var(--focus-ring);
+  }
 }

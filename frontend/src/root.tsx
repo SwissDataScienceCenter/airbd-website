@@ -7,12 +7,13 @@ import {
   ScrollRestoration,
 } from "react-router";
 import type { Route } from "./+types/root";
+import { Container } from "@/components/Container";
 
 import "./app.css";
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="light">
+    <html lang="en">
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -49,14 +50,16 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   }
 
   return (
-    <main className="error-page">
-      <h1>{message}</h1>
-      <p>{details}</p>
-      {stack && (
-        <pre>
-          <code>{stack}</code>
-        </pre>
-      )}
+    <main>
+      <Container>
+        <h1>{message}</h1>
+        <p>{details}</p>
+        {stack && (
+          <pre className="overflow-x-auto">
+            <code>{stack}</code>
+          </pre>
+        )}
+      </Container>
     </main>
   );
 }

@@ -21,9 +21,9 @@ export async function loader() {
 export default function Datasets({ loaderData }: Route.ComponentProps) {
   const { datasets } = loaderData;
   return (
-    <Container>
+    <Container className="flex flex-col items-start gap-4">
       <h1>Datasets</h1>
-      <p className="my-4 [font:var(--type-body)]">
+      <p>
         Every dataset partner projects work with on AIR.BD. Each one&apos;s page
         says what is in it, who is in it, whether it is ready for your work and
         how to get access.

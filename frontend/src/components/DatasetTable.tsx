@@ -35,7 +35,7 @@ const columns = columnHelper.columns([
         >
           {row.original.title}
         </Link>
-        <div className="text-muted-foreground px-3 text-sm">
+        <div className="px-3 text-sm text-muted-foreground">
           {row.original.organizations}
         </div>
       </div>

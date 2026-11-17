@@ -100,7 +100,7 @@
   --neutral-900: #171717; /* near-black: body text */
   --neutral-950: #0a0a0a;
 
-  --font: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font: "IBM Plex Sans Variable", ui-sans-serif, system-ui, sans-serif;
   --mono: ui-monospace, Consolas, monospace;
 
   /* Radius · shadcn/ui: one base --radius, the rest derived from it (same formulas as shadcn's @theme inline).
@@ -160,12 +160,12 @@
   --color-text-on-accent: var(
     --white
   ); /* text on --color-accent and --color-primary-hover fills: 8.36:1 */
-  --color-brand: var(
+  --airbd-brand: var(
     --brand-primary
   ); /* decorative marks, large shapes: 3.27:1 on white, never body text.
                                             Brand-colored marks (brand, attention border, new dot) go on white or grey,
                                             never on fuchsia-200 (2.38:1) */
-  --color-accent: var(
+  --airbd-accent: var(
     --fuchsia-800
   ); /* accent fills and marks; white text 8.36:1 */
   --color-primary-hover: var(
@@ -174,7 +174,7 @@
 
   /* Links */
   --color-link: var(--neutral-900); /* always underlined */
-  --color-link-hover: var(
+  --airbd-link-hover: var(
     --fuchsia-700
   ); /* matches headings; 4.57:1 or more, incl. footer links on fuchsia-200 */
   --link-underline-thickness: 1px;
@@ -369,8 +369,8 @@
   --color-text-label: var(
     --fuchsia-200
   ); /* 7.35:1 or more, including the dark chrome */
-  --color-brand: var(--brand-primary);
-  --color-accent: var(--fuchsia-800);
+  --airbd-brand: var(--brand-primary);
+  --airbd-accent: var(--fuchsia-800);
   --color-primary-hover: var(
     --fuchsia-300
   ); /* lighter in dark: fuchsia-800 was 1.21:1 against the dark chrome */
@@ -378,7 +378,7 @@
 
   /* Links */
   --color-link: var(--neutral-100);
-  --color-link-hover: var(
+  --airbd-link-hover: var(
     --fuchsia-300
   ); /* 5.72:1 or more, incl. the dark chrome */
 
@@ -493,9 +493,7 @@
   --secondary-foreground: var(--color-text-primary);
   --muted: var(--neutral-100);
   --muted-foreground: var(--color-text-secondary);
-  --accent: var(
-    --color-bg-hover
-  ); /* shadcn's accent = hover background; not AIR.BD's --color-accent */
+  --accent: var(--color-bg-hover); /* shadcn's accent = hover background */
   --accent-foreground: var(--color-text-primary);
   --destructive: var(
     --red-600
@@ -558,10 +556,4 @@
   :root {
     --motion-fast: 0ms;
   }
-}
-
-/* Apply the ring to keyboard focus only. The transparent outline keeps a ring in forced-colors mode. */
-:focus-visible {
-  outline: 2px solid transparent;
-  box-shadow: var(--focus-ring);
 }

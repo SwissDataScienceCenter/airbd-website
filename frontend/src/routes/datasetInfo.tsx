@@ -27,21 +27,19 @@ export async function loader({ params }: Route.LoaderArgs) {
 export default function DatasetInfo({ loaderData }: Route.ComponentProps) {
   const { datasetInfo } = loaderData;
   return (
-    <Container>
+    <Container className="flex flex-col items-start gap-4">
       <Link
         to="/datasets"
         className={cn(
-          buttonVariants({ variant: "link", size: "sm" }),
-          "mb-4 uppercase [font:var(--type-label)]",
+          buttonVariants({ variant: "link" }),
+          "h-10 px-4 uppercase",
         )}
       >
         <ArrowLeft size={16} />
         All Datasets
       </Link>
-      <h1 className="mb-4 text-(--color-text-heading) [font:var(--type-display)]">
-        {datasetInfo.title}
-      </h1>
-      <p className="mb-4 [font:var(--type-body)]">
+      <h1>{datasetInfo.title}</h1>
+      <p>
         <b>Description:</b>{" "}
         {datasetInfo.description || "No description available."}
       </p>

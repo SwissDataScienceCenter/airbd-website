@@ -20,41 +20,41 @@ export function meta(_args: Route.MetaArgs) {
 export default function Home() {
   return (
     <>
-      <Section className="bg-(--color-bg-highlight)">
+      <Section className="bg-highlight">
         <Container className="flex flex-col items-center gap-4">
           <h1 className="mb-2.5 text-center">
             Need to share clinical brain data with partners, analyze it together
             or develop AI on it, in a secure and governance-compliany way?
           </h1>
           <div className="grid grid-cols-3 gap-6">
-            <Card className="rounded-none border-x-0 border-t-2 border-b-0 border-t-(--color-border-default) bg-transparent ring-0">
-              <CardContent className="flex gap-2 [font:var(--type-lede)]">
-                <Brain size={50} className="text-(--color-accent)" />
+            <Card className="rounded-none border-x-0 border-t-2 border-b-0 border-t-rule bg-transparent ring-0">
+              <CardContent className="flex gap-2 type-lede">
+                <Brain size={50} className="text-emphasis" />
                 <span>Data shared with partners, for agreed purposes</span>
               </CardContent>
             </Card>
-            <Card className="rounded-none border-x-0 border-t-2 border-b-0 border-t-(--color-border-default) bg-transparent ring-0">
-              <CardContent className="flex gap-2 [font:var(--type-lede)]">
-                <Handshake size={60} className="text-(--color-accent)" />
+            <Card className="rounded-none border-x-0 border-t-2 border-b-0 border-t-rule bg-transparent ring-0">
+              <CardContent className="flex gap-2 type-lede">
+                <Handshake size={60} className="text-emphasis" />
                 <span>
                   Collaborative analysis and AI development with
                   high-performance computing
                 </span>
               </CardContent>
             </Card>
-            <Card className="rounded-none border-x-0 border-t-2 border-b-0 border-t-(--color-border-default) bg-transparent ring-0">
-              <CardContent className="flex gap-2 [font:var(--type-lede)]">
-                <Grip size={50} className="text-(--color-accent)" />
+            <Card className="rounded-none border-x-0 border-t-2 border-b-0 border-t-rule bg-transparent ring-0">
+              <CardContent className="flex gap-2 type-lede">
+                <Grip size={50} className="text-emphasis" />
                 <span>Governance-compliant access in a secure environment</span>
               </CardContent>
             </Card>
           </div>
-          <div className="text-center [font:var(--type-h3)]">
+          <p className="text-center type-h3">
             Multi-centre science stalls when every partner keeps its data, its
             compute and its governance to itself. AIR.BD brings them into one
             virtual research environment, so partners can collect data, analyse
             it and train AI models on it together.
-          </div>
+          </p>
           <div className="mt-3 flex gap-3">
             <Button className="h-10 px-4">Get in contact</Button>
             <Link
