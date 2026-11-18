@@ -1,0 +1,330 @@
+openapi: 3.0.2
+info:
+  title: AIR.BD Data Services API
+  description: |
+    This service is the main backend for AIR.BD.
+    It provides methods to explore and interact with the datasets.
+  version: v1
+
+servers:
+  - url: /api/v1
+
+paths:
+  /datasets/facets:
+    get:
+      operationId: getDatasetFacets
+      summary: Retrieve dataset facets
+      description: |
+        Returns the available facets for datasets in the AIR.BD data catalog.
+        Facets can be used to filter and categorize datasets.
+      tags:
+        - Data Catalog
+
+      parameters:
+        - name: filter
+          in: query
+          description: |
+            JSON-encoded object specifying filtering criteria for facet count aggregations.
+            The available facets remain unchanged, but counts are computed only for
+            datasets matching the specified filter.
+          required: false
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatasetFilter'
+
+      responses:
+        '200':
+          description: Successfully retrieved dataset facets.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatasetFacets'
+        '500':
+          description: Internal server error.
+  /datasets:
+    get:
+      operationId: getDatasets
+      summary: Retrieve datasets
+      description: |
+        Returns dataset entries from the AIR.BD data catalog.
+        Results can be filtered using a JSON-encoded filter object
+        passed as a query parameter.
+      tags:
+        - Data Catalog
+
+      parameters:
+        - name: filter
+          in: query
+          description: |
+            JSON-encoded object specifying filtering criteria.
+          required: false
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatasetFilter'
+
+      responses:
+        '200':
+          description: Successfully retrieved datasets.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatasetResponse'
+
+        '400':
+          description: Invalid query parameters or filter format.
+
+        '401':
+          description: Unauthorized. Authentication is required or the provided credentials are invalid.
+
+        '403':
+          description: Forbidden. The authenticated user does not have sufficient permissions to access this resource.
+
+        '500':
+          description: Internal server error.
+
+  /datasets/{dataset_id}:
+    get:
+      operationId: getDataset
+      summary: Retrieve a specific dataset
+      description: |
+        Returns the details of a single dataset identified by its ID.
+      tags:
+        - Data Catalog
+      parameters:
+        - name: dataset_id
+          in: path
+          description: Unique identifier of the dataset to retrieve.
+          required: true
+          schema:
+            $ref: '#/components/schemas/DatasetId'
+      responses:
+        '200':
+          description: Successfully retrieved the dataset.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatasetRecord'
+        '404':
+          description: Dataset not found.
+
+        '401':
+          description: Unauthorized. Authentication is required or the provided credentials are invalid.
+
+        '403':
+          description: Forbidden. The authenticated user does not have sufficient permissions to access this resource.
+
+        '500':
+          description: Internal server error.
+
+components:
+  schemas:
+
+    UUID:
+      type: string
+      format: uuid
+
+    DatasetId:
+      allOf:
+        - $ref: '#/components/schemas/UUID'
+      description: Unique identifier of a dataset.
+
+    Slug:
+      type: string
+      description: Identifier used in URLs and file systems for a dataset.
+      minLength: 3
+      maxLength: 128
+      pattern: '^[a-z0-9_-]+$'
+      example: motor-imagery-eeg-stroke
+
+    DatasetResponse:
+      type: object
+      required:
+        - results
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/DatasetSummary'
+
+    DatasetSummary:
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/DatasetId'
+        slug:
+          $ref: '#/components/schemas/Slug'
+        title:
+          type: string
+          example: Motor imagery EEG in stroke rehabilitation
+        organizations:
+          type: array
+          items:
+            type: string
+            example: Wyss Center for Bio and Neuroengineering
+          uniqueItems: true
+        participants:
+          type: integer
+          minimum: 0
+          example: 48
+        modalities:
+          type: array
+          items:
+            type: string
+            example: EEG
+          uniqueItems: true
+        conditions:
+          type: array
+          items:
+            type: string
+            example: Stroke
+          uniqueItems: true
+        tasks:
+          type: array
+          items:
+            type: string
+            example: Motor imagery
+          uniqueItems: true
+        stimulations:
+          type: array
+          items:
+            type: string
+            example: Visual cues
+          uniqueItems: true
+        age_range:
+          $ref: '#/components/schemas/AgeRange'
+        updated_at:
+          type: string
+          format: date-time
+          example: '2026-11-04T23:30:00Z'
+      additionalProperties: false
+
+    DatasetRecord:
+      allOf:
+        - $ref: '#/components/schemas/DatasetSummary'
+        - type: object
+          properties:
+            description:
+              type: string
+              example: |
+                This dataset contains EEG and EMG recordings from stroke patients performing
+                motor imagery tasks. The data was collected over multiple sessions and includes
+                detailed annotations of the experimental conditions.
+            metadata:
+              type: object
+              description: Additional metadata specific to the dataset.
+          additionalProperties: false
+
+    AgeRange:
+      type: object
+      properties:
+        min:
+          type: integer
+          minimum: 0
+          example: 18
+        max:
+          type: integer
+          minimum: 0
+          example: 65
+      
+
+    FacetsItem:
+      type: object
+      required:
+        - id
+        - name
+        - count
+      properties:
+        id:
+          allOf:
+          - $ref: '#/components/schemas/UUID'
+          description: Unique identifier of the facet.
+        name:
+          type: string
+          description: Name of the facet.
+        count:
+          type: integer
+          description: Number of datasets associated with this facet.
+      additionalProperties: false
+
+    FacetsAgeGroup:
+      allOf:
+        - $ref: '#/components/schemas/FacetsItem'
+        - type: object
+          required:
+            - age_range
+          properties:
+            age_range:
+              $ref: '#/components/schemas/AgeRange'
+
+    DatasetFacets:
+      type: object
+      properties:
+        modalities:
+          type: array
+          items:
+            $ref: '#/components/schemas/FacetsItem'
+          uniqueItems: true
+          description: List of available modalities across datasets.
+        conditions:
+          type: array
+          items:
+            $ref: '#/components/schemas/FacetsItem'
+          uniqueItems: true
+          description: List of conditions represented in the datasets.
+        tasks:
+          type: array
+          items:
+            $ref: '#/components/schemas/FacetsItem'
+          uniqueItems: true
+          description: List of tasks associated with the datasets.
+        stimulations:
+          type: array
+          items:
+            $ref: '#/components/schemas/FacetsItem'
+          uniqueItems: true
+          description: List of stimuli used in the datasets.
+        age_groups:
+          type: array
+          items:
+            $ref: '#/components/schemas/FacetsAgeGroup'
+          uniqueItems: true
+          description: List of age groups represented in the datasets.
+
+      additionalProperties: false
+
+    DatasetFilter:
+      type: object
+      properties:
+        modalities:
+          type: array
+          items:
+            $ref: '#/components/schemas/UUID'
+          uniqueItems: true
+
+        conditions:
+          type: array
+          items:
+            $ref: '#/components/schemas/UUID'
+          uniqueItems: true
+
+        tasks:
+          type: array
+          items:
+            $ref: '#/components/schemas/UUID'
+          uniqueItems: true
+
+        stimulations:
+          type: array
+          items:
+            $ref: '#/components/schemas/UUID'
+          uniqueItems: true
+
+        age_groups:
+          type: array
+          items:
+            $ref: '#/components/schemas/UUID'
+          uniqueItems: true
+
+      additionalProperties: false

@@ -2,7 +2,7 @@
 
 services:
   frontend:
-    image: ghcr.io/swissdatasciencecenter/airbd-website-frontend:latest
+    image: ghcr.io/swissdatasciencecenter/airbd-website-frontend:${IMAGE_TAG:-latest}
     healthcheck:
       test: ["CMD", "wget", "-T", "1", "-q", "--spider", "http://127.0.0.1:3000/"]
       interval: 30s

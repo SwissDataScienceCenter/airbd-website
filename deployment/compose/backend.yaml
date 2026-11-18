@@ -2,7 +2,24 @@
 
 services:
   backend:
-    image: ghcr.io/swissdatasciencecenter/airbd-website-backend:latest
+    image: ghcr.io/swissdatasciencecenter/airbd-website-backend:${IMAGE_TAG:-latest}
+    environment:
+      POSTGRES_USER: metastore
+      POSTGRES_PASSWORD_FILE: /run/secrets/db.pass
+      POSTGRES_HOST: metastore
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: airbd
+    healthcheck:
+      test: ["CMD", "wget", "-T", "1", "-q", "--spider", "http://127.0.0.1:8081/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    secrets:
+      - source: metastore.pass
+        target: /run/secrets/db.pass
+        mode: 0o400
+
     deploy:
       restart_policy:
         condition: on-failure

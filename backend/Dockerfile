@@ -1,4 +1,3 @@
-# FROM golang:1.26 AS build
 FROM golang:1.27-alpine AS build
 WORKDIR /app
 
@@ -6,7 +5,8 @@ COPY go.mod go.sum ./
 RUN go mod download
 
 COPY . .
-RUN go build -o catalog ./cmd/app
+
+RUN CGO_ENABLED=0 go build -o catalog ./cmd/app
 
 FROM alpine:3.19
 
