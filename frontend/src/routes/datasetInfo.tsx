@@ -32,7 +32,7 @@ export default function DatasetInfo({ loaderData }: Route.ComponentProps) {
         to="/datasets"
         className={cn(
           buttonVariants({ variant: "link" }),
-          "h-10 px-4 uppercase",
+          "h-10 px-4 type-button",
         )}
       >
         <ArrowLeft size={16} />

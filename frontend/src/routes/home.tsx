@@ -2,7 +2,7 @@ import { Link } from "react-router";
 import type { Route } from "./+types/home";
 import { Brain, Grip, Handshake } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Container, Section } from "@/components/Container";
 
@@ -56,12 +56,17 @@ export default function Home() {
             it and train AI models on it together.
           </p>
           <div className="mt-3 flex gap-3">
-            <Button className="h-10 px-4">Get in contact</Button>
+            <Link
+              to="/#contact"
+              className={cn(buttonVariants(), "h-10 px-4 type-button")}
+            >
+              Get in contact
+            </Link>
             <Link
               to="/datasets"
               className={cn(
                 buttonVariants({ variant: "outline" }),
-                "h-10 px-4 uppercase",
+                "h-10 px-4 type-button",
               )}
             >
               Browse the datasets

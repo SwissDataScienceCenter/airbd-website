@@ -52,11 +52,11 @@ export default function Navbar() {
   }, [handleResize]);
 
   return (
-    <header className="h-125 bg-[url(/ai-hub-header.jpg)] bg-cover bg-center">
+    <header className="h-fit bg-[url(/ai-hub-header.jpg)] bg-cover bg-center">
       <Container>
-        <nav className="mt-6 flex h-fit items-center justify-between gap-3.5 rounded-lg border-transparent bg-chrome px-2 py-2 lg:gap-6">
+        <nav className="mt-6 flex h-fit items-center justify-between gap-4 rounded-lg border-transparent bg-chrome px-2 py-2">
           <NavLink to="/" className="p-2">
-            <img src={wyssLogo} alt="Wyss Center" className="w-32" />
+            <img src={wyssLogo} alt="Wyss Center logo" className="w-32" />
           </NavLink>
           <div>
             <NavigationMenu className="max-sm:hidden">
@@ -68,7 +68,7 @@ export default function Navbar() {
                   >
                     <NavigationMenuLink
                       render={<NavLink to={navItem.href} />}
-                      className="underline type-body hover:bg-transparent hover:text-link-hover focus:bg-transparent aria-[current=page]:text-link-hover"
+                      className="px-5 py-0 underline type-body hover:bg-transparent hover:text-link-hover focus:bg-transparent aria-[current=page]:text-link-hover"
                     >
                       {navItem.title}
                     </NavigationMenuLink>
@@ -77,7 +77,7 @@ export default function Navbar() {
                 <NavigationMenuItem>
                   <NavigationMenuLink
                     render={<NavLink to="/#contact" />}
-                    className="px-2 underline type-body hover:bg-transparent hover:text-link-hover focus:bg-transparent"
+                    className="px-5 py-0 underline type-body hover:bg-transparent hover:text-link-hover focus:bg-transparent"
                   >
                     Get in contact
                   </NavigationMenuLink>
@@ -115,10 +115,10 @@ export default function Navbar() {
         </div>
         <div className="flex items-center gap-10 border-x-0 border-t-2 border-b-0 border-t-brand pt-2 ring-0">
           <span className="text-white type-h2">AI Hub</span>
-          <img src={hugLogo} alt="HUG" className="w-32" />
-          <img src={wyssLogoWhite} alt="Wyss Center" className="w-32" />
-          <img src={cantonLogo} alt="Canton of Geneva" className="w-32" />
-          <img src={sdscLogo} alt="SDSC" className="w-32" />
+          <img src={hugLogo} alt="HUG logo" className="w-32" />
+          <img src={wyssLogoWhite} alt="Wyss Center logo" className="w-32" />
+          <img src={cantonLogo} alt="Canton of Geneva logo" className="w-32" />
+          <img src={sdscLogo} alt="SDSC logo" className="w-32" />
         </div>
       </Container>
     </header>

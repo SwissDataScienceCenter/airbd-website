@@ -41,6 +41,7 @@
   --color-foreground: var(--foreground);
   --color-background: var(--background);
   --color-chrome: var(--color-bg-chrome);
+  --color-chrome-inner: var(--color-bg-chrome-inner);
   --color-highlight: var(--color-bg-highlight);
   --color-brand: var(--airbd-brand);
   --color-heading: var(--color-text-heading);
@@ -66,6 +67,7 @@
 }
 @utility type-label {
   font: var(--type-label);
+  text-transform: uppercase;
 }
 @utility type-body-lg {
   font: var(--type-body-lg);
@@ -78,6 +80,7 @@
 }
 @utility type-button {
   font: var(--type-button);
+  text-transform: uppercase;
 }
 @utility type-chip {
   font: var(--type-chip);
@@ -112,12 +115,6 @@
 
   p {
     font: var(--type-body);
-    color: var(--color-text-primary);
-  }
-
-  button {
-    font: var(--type-button);
-    text-transform: uppercase;
   }
 
   /* Apply the ring to keyboard focus only. The transparent outline keeps a ring in forced-colors mode. */
