@@ -9,14 +9,14 @@ import type {
   getDatasetsFacetsResponse,
 } from "./api.types";
 
-const baseUrl = process.env.API_URL || "http://backend:8080";
+const baseUrl = import.meta.env.VITE_API_URL || "https://localhost/api/v1";
 
 export async function getDatasets(
   params: getDatasetsParams = {},
 ): Promise<getDatasetsResponse> {
   const { filter = {} } = params;
   if (process.env.NODE_ENV === "development") {
-    return await getFakeDatasets();
+    return await getFakeDatasets(params);
   }
 
   const url = new URL(`${baseUrl}/datasets`);
@@ -32,7 +32,7 @@ export async function getDatasets(
     }
     return await response.json();
   } catch {
-    return { limit: 0, offset: 0, total: 0, results: [] };
+    return { results: [] };
   }
 }
 

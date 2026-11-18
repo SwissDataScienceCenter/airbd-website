@@ -34,7 +34,10 @@ export function DataTableColumnFilter<TData extends RowData, TValue>({
           <DropdownMenuCheckboxItem
             key={el}
             className="capitalize"
-            checked={column.getFilterValue()?.includes(el) ?? false}
+            checked={
+              (column.getFilterValue() as string[] | undefined)?.includes(el) ??
+              false
+            }
             onCheckedChange={(value) =>
               column.setFilterValue((prev: string[] | undefined) => {
                 if (value) {

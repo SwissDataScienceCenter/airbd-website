@@ -1,5 +1,7 @@
+import { useState, useEffect } from "react";
 import type { Route } from "./+types/datasets";
-import { getDatasets, getDatasetsFacets } from "@/api/client";
+import { getDatasetsFacets } from "@/api/client";
+import type { getDatasetsFacetsResponse, filterParams } from "@/api/api.types";
 import { Container } from "@/components/Container";
 import DatasetTable from "@/components/DatasetTable";
 import DatasetFilter from "@/components/DatasetFilter";
@@ -14,15 +16,25 @@ export function meta(_args: Route.MetaArgs) {
   ];
 }
 
-export async function loader() {
-  // TODO: display loading indicator while fetching datasets
-  return { datasets: await getDatasets(), facets: await getDatasetsFacets() };
-}
+export default function Datasets() {
+  const [facets, setFacets] = useState<getDatasetsFacetsResponse>({});
+  const [filter, setFilter] = useState<filterParams>({});
 
-export default function Datasets({ loaderData }: Route.ComponentProps) {
-  const { datasets, facets } = loaderData;
+  const onFilterChange = (newFilter: filterParams) => {
+    setFilter(newFilter);
+  };
+
+  useEffect(() => {
+    const fetchFacets = async () => {
+      const response = await getDatasetsFacets({ filter });
+      setFacets(response);
+    };
+
+    fetchFacets();
+  }, [filter]);
+
   return (
-    <Container className="flex flex-col items-start gap-4">
+    <Container className="flex flex-col justify-items-start gap-4">
       <h1>Datasets</h1>
       <p>
         Every dataset partner projects work with on AIR.BD. Each one&apos;s page
@@ -30,16 +42,20 @@ export default function Datasets({ loaderData }: Route.ComponentProps) {
         how to get access.
       </p>
       {Object.keys(facets).length > 0 ? (
-        <div className="mb-4 grid grid-cols-4 gap-4">
-          <div className="col-span-1">
-            <DatasetFilter facets={facets} />
+        <div className="mb-4 flex flex-row gap-4">
+          <div className="w-1/3">
+            <DatasetFilter
+              facets={facets}
+              filter={filter}
+              onFilterChange={onFilterChange}
+            />
           </div>
-          <div className="col-span-3">
-            <DatasetTable datasets={datasets} />
+          <div className="w-2/3">
+            <DatasetTable filter={filter} />
           </div>
         </div>
       ) : (
-        <DatasetTable datasets={datasets} />
+        <DatasetTable filter={filter} />
       )}
     </Container>
   );

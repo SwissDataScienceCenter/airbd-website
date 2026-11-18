@@ -1,13 +1,32 @@
 "use client";
-
+import { useState, useEffect } from "react";
 import { createColumnHelper } from "@tanstack/react-table";
-import { type DatasetRecord, type getDatasetsResponse } from "@/api/api.types";
+import {
+  type DatasetRecord,
+  type getDatasetsResponse,
+  type ageRangeType,
+  type filterParams,
+} from "@/api/api.types";
+import { getDatasets } from "@/api/client";
 import { Link } from "react-router";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { type DataTableFeatures } from "@/components/data-table/data-table-features";
 import { DataTable } from "@/components/data-table/data-table";
+
+function ageRangeLabel(ageRange?: ageRangeType) {
+  if (!ageRange || (!ageRange.min && !ageRange.max)) {
+    return "N/A";
+  }
+  if (!ageRange.min) {
+    return `Up to ${ageRange.max} years`;
+  }
+  if (!ageRange.max) {
+    return `From ${ageRange.min} years`;
+  }
+  return `${ageRange.min}-${ageRange.max} years`;
+}
 
 // Use `accessor` for data columns and `display` for columns without one.
 const columnHelper = createColumnHelper<DataTableFeatures, DatasetRecord>();
@@ -48,6 +67,7 @@ const columns = columnHelper.columns([
   }),
   columnHelper.accessor("conditions", {
     header: "Conditions",
+    cell: ({ row }) => row.original.conditions?.join(", ") || "N/A",
   }),
   columnHelper.accessor("participants", {
     header: "Participants",
@@ -55,19 +75,35 @@ const columns = columnHelper.columns([
   columnHelper.accessor("age_range", {
     header: "Ages",
     cell: ({ row }) => {
-      const ageRange = row.original.age_range;
-      if (!ageRange) {
-        return "N/A";
-      }
-      return `${ageRange.min}-${ageRange.max} years`;
+      return ageRangeLabel(row.original.age_range);
     },
   }),
 ]);
 
 export default function DatasetTable({
-  datasets,
+  filter = {},
 }: {
-  datasets: getDatasetsResponse;
+  filter: filterParams;
 }) {
-  return <DataTable columns={columns} data={datasets.results} />;
+  const [datasets, setDatasets] = useState<getDatasetsResponse>({
+    results: [],
+  });
+  const [loading, setLoading] = useState<boolean>(false);
+
+  useEffect(() => {
+    const fetchDatasets = async () => {
+      setLoading(true);
+      const response = await getDatasets({ filter });
+      setDatasets(response);
+      setLoading(false);
+    };
+
+    fetchDatasets();
+  }, [filter]);
+
+  return loading ? (
+    <p>Loading...</p>
+  ) : (
+    <DataTable columns={columns} data={datasets.results} />
+  );
 }

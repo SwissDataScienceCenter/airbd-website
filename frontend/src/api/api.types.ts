@@ -1,5 +1,18 @@
+export type filterParams = {
+  modalities?: string[];
+  conditions?: string[];
+  tasks?: string[];
+  stimulations?: string[];
+  age_groups?: string[];
+};
+
 export type getDatasetsParams = {
-  filter?: Record<string, string[]>;
+  filter?: filterParams;
+};
+
+export type ageRangeType = {
+  min?: number | null;
+  max?: number | null;
 };
 
 export type DatasetRecord = {
@@ -13,20 +26,25 @@ export type DatasetRecord = {
   conditions?: string[];
   tasks?: string[];
   stimulations?: string[];
-  age_range?: { min: number; max: number };
+  age_range?: ageRangeType;
   created_at: string;
   updated_at: string;
 };
 
 export type getDatasetsResponse = {
-  limit: number;
-  offset: number;
-  total: number;
   results: DatasetRecord[];
 };
 
-export type facetsKeys =
+export type fullFacetsKeysType =
   "modalities" | "stimulations" | "conditions" | "tasks" | "age_groups";
+export type facetsKeysType =
+  "modalities" | "stimulations" | "conditions" | "tasks";
+export const facetsKeys: facetsKeysType[] = [
+  "modalities",
+  "stimulations",
+  "conditions",
+  "tasks",
+];
 
 type facets = {
   id: string;
