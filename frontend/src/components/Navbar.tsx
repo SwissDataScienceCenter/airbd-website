@@ -18,7 +18,7 @@ import wyssLogo from "/00_wyss-center-official-logo-black.svg";
 import wyssLogoWhite from "/01_wyss-center-official-logo-white.svg";
 import cantonLogo from "/canton-of-geneva-white.svg";
 import hugLogo from "/hug-white.svg";
-import sdscLogo from "/sdsc-logo.svg";
+import sdscLogo from "/sdsc-logo-white.svg";
 
 export type NavigationSection = {
   title: string;
@@ -79,7 +79,7 @@ export default function Navbar() {
                     render={<NavLink to="/#contact" />}
                     className="px-5 py-0 underline type-body hover:bg-transparent hover:text-link-hover focus:bg-transparent"
                   >
-                    Get in contact
+                    Get in touch
                   </NavigationMenuLink>
                 </NavigationMenuItem>
               </NavigationMenuList>
@@ -115,10 +115,10 @@ export default function Navbar() {
         </div>
         <div className="flex items-center gap-10 border-x-0 border-t-2 border-b-0 border-t-brand pt-2 ring-0">
           <span className="text-white type-h2">AI Hub</span>
-          <img src={hugLogo} alt="HUG logo" className="w-32" />
           <img src={wyssLogoWhite} alt="Wyss Center logo" className="w-32" />
-          <img src={cantonLogo} alt="Canton of Geneva logo" className="w-32" />
           <img src={sdscLogo} alt="SDSC logo" className="w-32" />
+          <img src={hugLogo} alt="HUG logo" className="w-32" />
+          <img src={cantonLogo} alt="Canton of Geneva logo" className="w-32" />
         </div>
       </Container>
     </header>
