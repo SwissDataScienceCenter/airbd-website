@@ -48,10 +48,15 @@ export default function Footer() {
         </div>
         <div className="mt-6 flex h-fit gap-4 rounded-lg border-transparent bg-chrome-inner px-2 py-4 lg:gap-6">
           <img src={wyssLogo} alt="Wyss Center" width="162px" />
-          <p className="underline">
+          <Link
+            to="https://wysscenter.ch/contact-us/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline"
+          >
             Published by the Wyss Center for Bio and Neuroengineering, a
             not-for-profit foundation, Geneva
-          </p>
+          </Link>
         </div>
       </Container>
     </footer>
