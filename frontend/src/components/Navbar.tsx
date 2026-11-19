@@ -52,7 +52,7 @@ export default function Navbar() {
   }, [handleResize]);
 
   return (
-    <header className="h-fit bg-[url(/ai-hub-header.jpg)] bg-cover bg-center">
+    <header className="h-fit bg-emphasis bg-[linear-gradient(90deg,#4B004F_0%,rgba(75,0,79,0.97)_34%,rgba(75,0,79,0.45)_62%,rgba(75,0,79,0.25)_100%),url(/ai-hub-header.jpg)] bg-cover">
       <Container>
         <nav className="mt-6 flex h-fit items-center justify-between gap-4 rounded-lg border-transparent bg-chrome px-2 py-2">
           <NavLink to="/" className="p-2">
@@ -113,12 +113,12 @@ export default function Navbar() {
           <span className="font-bold">B</span>rain <br />{" "}
           <span className="font-bold">D</span>ata Platform
         </div>
-        <div className="flex items-center gap-10 border-x-0 border-t-2 border-b-0 border-t-brand pt-2 ring-0">
+        <div className="mb-5 flex items-center gap-10 border-x-0 border-t border-b-0 border-t-brand pt-2 ring-0">
           <span className="text-white type-h2">AI Hub</span>
-          <img src={wyssLogoWhite} alt="Wyss Center logo" className="w-32" />
-          <img src={sdscLogo} alt="SDSC logo" className="w-32" />
-          <img src={hugLogo} alt="HUG logo" className="w-32" />
-          <img src={cantonLogo} alt="Canton of Geneva logo" className="w-32" />
+          <img src={wyssLogoWhite} alt="Wyss Center logo" width="208px" />
+          <img src={sdscLogo} alt="SDSC logo" width="169px" />
+          <img src={hugLogo} alt="HUG logo" width="137px" />
+          <img src={cantonLogo} alt="Canton of Geneva logo" width="121px" />
         </div>
       </Container>
     </header>

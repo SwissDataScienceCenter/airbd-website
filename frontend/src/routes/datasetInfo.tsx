@@ -16,7 +16,7 @@ export function meta(_args: Route.MetaArgs) {
   ];
 }
 
-export async function loader({ params }: Route.LoaderArgs) {
+export async function clientLoader({ params }: Route.LoaderArgs) {
   const datasetInfo = await getDataset(params.datasetSlug);
   if (!datasetInfo) {
     throw new Response("Not Found", { status: 404 });

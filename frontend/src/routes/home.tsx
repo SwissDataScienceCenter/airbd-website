@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Container, Section } from "@/components/Container";
+import ButtonMailto from "@/components/ButtonMailto";
 import wyssLogo from "/00_wyss-center-official-logo-black.svg";
 import cantonLogo from "/canton-of-geneva.svg";
 import hugLogo from "/hug.svg";
@@ -89,9 +90,10 @@ export default function Home() {
         <Container className="flex flex-col gap-4">
           <h4 className="text-heading type-label">Who is behind AIR.BD</h4>
           <p className="text-center type-body-lg">
-            AIR.BD is the platform of the AI-Ready Brain Data Alliance, one of
-            the programmes of the AI Hub, Geneva&apos;s hub for AI in care,
-            health and neurotechnology.
+            AIR.BD is the platform of the <b>AI-R</b>eady <b>B</b>rain <b>D</b>
+            ata Alliance, one of the programmes of the{" "}
+            <span className="underline">AI Hub</span>, Geneva&apos;s hub for AI
+            in care, health and neurotechnology.
           </p>
           <p className="text-center type-body">
             The alliance brings clinical brain research and AI development
@@ -100,10 +102,34 @@ export default function Home() {
             AIR.BD.
           </p>
           <div className="grid grid-cols-4 items-center gap-4">
-            <img src={wyssLogo} alt="Wyss Center logo" className="w-32" />
-            <img src={sdscLogo} alt="Wyss Center logo" className="w-32" />
-            <img src={hugLogo} alt="Wyss Center logo" className="w-32" />
-            <img src={cantonLogo} alt="Wyss Center logo" className="w-32" />
+            <Link
+              to="https://wysscenter.ch/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <img src={wyssLogo} alt="Wyss Center logo" width="208px" />
+            </Link>
+            <Link
+              to="https://www.datascience.ch/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <img src={sdscLogo} alt="SDSC logo" width="219px" />
+            </Link>
+            <Link
+              to="https://www.hug.ch/en"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <img src={hugLogo} alt="HUG logo" width="194px" />
+            </Link>
+            <Link
+              to="https://www.ge.ch/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <img src={cantonLogo} alt="Canton of Geneva logo" width="132px" />
+            </Link>
           </div>
           <div className="grid grid-cols-4 gap-4">
             <p>
@@ -124,20 +150,67 @@ export default function Home() {
           </div>
         </Container>
       </Section>
-      <Section className="bg-(--color-bg-surface)">
+      <Section id="contact" className="bg-(--color-bg-surface)">
         <Container className="flex flex-col gap-4">
           <h4 className="text-heading type-label">
             How working with AIR.BD starts
           </h4>
-          <p>
-            No fee to use the data. Larger projects pay for the computing they
-            use.
-          </p>
-          <p>
-            Planning a new study? Name AIR.BD in its protocol and consent from
-            the start.
-          </p>
-          <p>We can support your ethics application:</p>
+          <div className="flex flex-row gap-8">
+            <div className="flex w-1/3 flex-col gap-4">
+              <p>
+                No fee to use the data. Larger projects pay for the computing
+                they use.
+              </p>
+              <p>
+                <b>Planning a new study?</b> Name AIR.BD in its protocol and
+                consent from the start.
+              </p>
+              <p>We can support your ethics application:</p>
+              <ButtonMailto
+                label="Get in touch"
+                email="airbd@wysscenter.ch"
+                className={cn(buttonVariants(), "h-10 w-fit px-4 type-button")}
+              />
+            </div>
+            <div className="grid w-2/3 grid-cols-2 gap-x-8">
+              <Card className="rounded-none border-x-0 border-t border-b-0 border-t-brand bg-transparent ring-0">
+                <CardContent className="flex gap-2 type-body">
+                  <span className="text-emphasis type-h3">1</span>
+                  <span className="wrap-anywhere">
+                    <b>Write to us</b> at{" "}
+                    <ButtonMailto email="airbd@wysscenter.ch" />, with the
+                    project you have in mind.
+                  </span>
+                </CardContent>
+              </Card>
+              <Card className="rounded-none border-x-0 border-t border-b-0 border-t-brand bg-transparent ring-0">
+                <CardContent className="flex gap-2 type-body">
+                  <span className="text-emphasis type-h3">2</span>
+                  <span className="wrap-anywhere">
+                    <b>Agree the project.</b> The AIR.BD manager agrees it with
+                    you: its partners, and the data each brings.
+                  </span>
+                </CardContent>
+              </Card>
+              <Card className="rounded-none border-x-0 border-y border-y-brand bg-transparent ring-0">
+                <CardContent className="flex gap-2 type-body">
+                  <span className="text-emphasis type-h3">3</span>
+                  <span className="wrap-anywhere">
+                    <b>Set up access,</b> in two meetings with the AIR.BD
+                    operator.
+                  </span>
+                </CardContent>
+              </Card>
+              <Card className="rounded-none border-x-0 border-y border-y-brand bg-transparent ring-0">
+                <CardContent className="flex gap-2 type-body">
+                  <span className="text-emphasis type-h3">4</span>
+                  <span className="wrap-anywhere">
+                    <b>Start working.</b>
+                  </span>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
         </Container>
       </Section>
     </>
