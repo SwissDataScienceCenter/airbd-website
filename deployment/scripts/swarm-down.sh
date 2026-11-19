@@ -1,9 +1,26 @@
 #!/bin/bash
 
-swarm_cluster_down() {
-    local -r cluster_nodes_file=$(realpath "./configs/cluster/nodes.ini")
+usage() {
+	cat <<-EOF
+	Usage: swarm-down.sh
 
-    awk '
+    Stop and remove the Docker Swarm services and leave the cluster, using the node definitions from ./runtime/cluster/nodes.ini, or falling back to ./configs/cluster/nodes.ini if the runtime configuration is unavailable.
+	EOF
+}
+
+swarm_cluster_down() {
+  local -r cluster_nodes_file=$(realpath "./configs/cluster/nodes.ini")
+  local docker_prefix
+
+  if (( ${#DOCKER_PREFIX[@]} > 0 )); then
+    printf -v docker_prefix '%q ' "${DOCKER_PREFIX[@]}"
+  fi
+
+  DOCKER_PREFIX_Q="${docker_prefix}" awk '
+    BEGIN {
+        docker_prefix = ENVIRON["DOCKER_PREFIX_Q"]
+    }
+
     /^[[:space:]]*(#|$)/ { next }
 
     {
@@ -15,12 +32,6 @@ swarm_cluster_down() {
             $0 = lines[i]
 
             host = $1
-            user = ""
-
-            for (j = 2; j <= NF; j++) {
-                if ($j ~ /^sudo:/)
-                    user = substr($j, 6)
-            }
 
             # Build command.
             cmd = ""
@@ -28,8 +39,7 @@ swarm_cluster_down() {
             if (host != "localhost")
                 cmd = "ssh " host " "
 
-            if (user != "")
-                cmd = cmd "sudo -u " user " "
+            cmd = cmd docker_prefix
 
             # First processed node is the manager.
             if (i == count)
@@ -45,15 +55,27 @@ swarm_cluster_down() {
             }
         }
     }
-    ' "${cluster_nodes_file}"
+  ' "${cluster_nodes_file}"
 }
 
 main() {
-    set -euC
-    local -r root_dir=$(realpath "$(dirname "${BASH_SOURCE[0]}")/..")
-    cd -- "${root_dir}"
+  set -aeuC
+  set -o pipefail
 
-    swarm_cluster_down
+  if [[ "${1:-null}" == "--help" ]]; then
+    usage;
+    return
+  fi
+
+  local -r root_dir=$(realpath "$(dirname "${BASH_SOURCE[0]}")/..")
+  cd -- "${root_dir}"
+
+  DOCKER_PREFIX=()
+
+  # shellcheck disable=SC1091
+  source .env
+
+  swarm_cluster_down
 }
 
 main "$@"

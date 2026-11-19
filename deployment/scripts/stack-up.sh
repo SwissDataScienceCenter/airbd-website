@@ -15,6 +15,10 @@ usage() {
 	EOF
 }
 
+docker() {
+  "${DOCKER_PREFIX[@]+"${DOCKER_PREFIX[@]}"}" command docker "$@"
+}
+
 compose() {
   shopt -s nullglob
   local -a compose_files=(compose/*.yaml)
@@ -23,7 +27,7 @@ compose() {
     compose_files+=(compose/"${ENVIRON}"/*.yaml)
   fi
 
-  docker stack config "${compose_files[@]/#/-c}"
+  command docker stack config "${compose_files[@]/#/-c}"
 }
 
 generate_templates() {
@@ -55,6 +59,8 @@ main() {
 
   local -r root_dir="$(realpath "$(dirname "${BASH_SOURCE[0]}")/..")"
   cd -- "${root_dir}"
+
+  DOCKER_PREFIX=()
 
   # shellcheck disable=SC1091
   source .env
