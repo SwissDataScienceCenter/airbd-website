@@ -9,7 +9,7 @@ usage() {
 }
 
 docker() {
-  "${DOCKER_PREFIX[@]+"${DOCKER_PREFIX[@]}"}" command docker "$@"
+  "${DOCKER_PREFIX[@]+"${DOCKER_PREFIX[@]}"}" $(command -v docker) "$@"
 }
 
 prune_generated() {

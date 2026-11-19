@@ -2,11 +2,13 @@
 
 usage() {
 	cat <<-EOF
-	Usage: stack-up.sh [--config]
+	Usage: stack-up.sh [--config|--pull]
 
     Deploy the Air.bd swarm stack. 
 
-    Option: --config generate and print the generated compose file without deploying.
+    Option:
+    --config generate and print the generated compose file without deploying.
+    --pull fetch images used in the generated compose file
 
     Prerequisites:
     - Required environment variables must be configured in .env.
@@ -16,7 +18,7 @@ usage() {
 }
 
 docker() {
-  "${DOCKER_PREFIX[@]+"${DOCKER_PREFIX[@]}"}" command docker "$@"
+  "${DOCKER_PREFIX[@]+"${DOCKER_PREFIX[@]}"}" $(command -v docker) "$@"
 }
 
 compose() {
@@ -67,6 +69,11 @@ main() {
 
   if [[ "${1:-}" == "--config" ]]; then
     compose
+    return
+  fi
+
+  if [[ "${1:-}" == "--pull" ]]; then
+    compose | docker compose --file - pull --policy always
     return
   fi
 
