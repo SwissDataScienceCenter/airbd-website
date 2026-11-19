@@ -17,7 +17,7 @@ usage() {
 	EOF
 }
 
-docker() {
+_docker() {
   "${DOCKER_PREFIX[@]+"${DOCKER_PREFIX[@]}"}" $(command -v docker) "$@"
 }
 
@@ -29,7 +29,7 @@ compose() {
     compose_files+=(compose/"${ENVIRON}"/*.yaml)
   fi
 
-  command docker stack config "${compose_files[@]/#/-c}"
+  docker stack config "${compose_files[@]/#/-c}"
 }
 
 generate_templates() {
@@ -47,7 +47,7 @@ generate_templates() {
 }
 
 check_swarm() {
-    [[ "$(docker info --format '{{.Swarm.ControlAvailable}}')" == 'true' ]]
+	[[ "$(_docker info --format '{{.Swarm.ControlAvailable}}')" == 'true' ]]
 }
 
 main() {
@@ -73,16 +73,16 @@ main() {
   fi
 
   if [[ "${1:-}" == "--pull" ]]; then
-    compose | docker compose --file - pull --policy always
+    compose | _docker compose --file - pull --policy always
     return
   fi
 
   generate_templates
 
   if check_swarm; then
-    compose | docker stack deploy --detach --prune --compose-file - airbd
+    compose | _docker stack deploy --detach --prune --compose-file - airbd
   else
-    compose | docker compose --project-name airbd --file - up --detach
+    compose | _docker compose --project-name airbd --file - up --detach
   fi
 
 }

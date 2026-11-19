@@ -13,6 +13,11 @@ services:
       - ${CATALOG:-./catalog.json}:/app/catalog.json
     networks:
       - airbd_net
+    deploy:
+      mode: replicated-job
+      replicas: 1
+      restart_policy:
+        condition: on-failure
 
 secrets:
   metastore.pass:

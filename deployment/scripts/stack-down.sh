@@ -8,7 +8,7 @@ usage() {
 	EOF
 }
 
-docker() {
+_docker() {
   "${DOCKER_PREFIX[@]+"${DOCKER_PREFIX[@]}"}" $(command -v docker) "$@"
 }
 
@@ -20,7 +20,7 @@ prune_generated() {
 }
 
 check_swarm() {
-  [[ "$(docker info --format '{{.Swarm.ControlAvailable}}')" == 'true' ]]
+  [[ "$(_docker info --format '{{.Swarm.ControlAvailable}}')" == 'true' ]]
 }
 
 main() {
@@ -43,9 +43,9 @@ main() {
   prune_generated
 
   if check_swarm; then
-    docker stack rm airbd
+    _docker stack rm airbd
   else
-    docker compose --project-name airbd down
+    _docker compose --project-name airbd down
   fi
 }
 
