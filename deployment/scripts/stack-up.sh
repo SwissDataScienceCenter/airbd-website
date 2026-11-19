@@ -18,7 +18,7 @@ usage() {
 }
 
 _docker() {
-  "${DOCKER_PREFIX[@]+"${DOCKER_PREFIX[@]}"}" $(command -v docker) "$@"
+  "${DOCKER_PREFIX[@]+"${DOCKER_PREFIX[@]}"}" "$(command -v docker)" "$@"
 }
 
 compose() {

@@ -1,6 +1,5 @@
 IMAGE_TAG?=latest
 CATALOG?=$(abspath ./catalog.json)
-#DOCKER_PREFIX?=
 ENV_FILE=$(abspath ../deployment/.env)
 SHELL=bash
 
