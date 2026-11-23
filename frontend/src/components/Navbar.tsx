@@ -19,6 +19,7 @@ import wyssLogoWhite from "/01_wyss-center-official-logo-white.svg";
 import cantonLogo from "/canton-of-geneva-white.svg";
 import hugLogo from "/hug-white.svg";
 import sdscLogo from "/sdsc-logo-white.svg";
+import sdscLogoInline from "/sdsc-logo-inline-white.svg";
 
 export type NavigationSection = {
   title: string;
@@ -108,17 +109,29 @@ export default function Navbar() {
             </DropdownMenu>
           </div>
         </nav>
-        <div className="mt-20 mb-10 text-white type-display">
+        <div className="mt-20 mb-10 text-white type-display-sm sm:type-display">
           <span className="font-bold">AI-R</span>eady{" "}
           <span className="font-bold">B</span>rain <br />{" "}
           <span className="font-bold">D</span>ata Platform
         </div>
-        <div className="mb-5 flex items-center gap-10 border-x-0 border-t border-b-0 border-t-brand pt-2 ring-0">
+        <div className="mb-5 flex flex-wrap items-center gap-10 border-x-0 border-t border-b-0 border-t-brand pt-2 ring-0 max-sm:hidden">
           <span className="text-white type-h2">AI Hub</span>
           <img src={wyssLogoWhite} alt="Wyss Center logo" width="208px" />
           <img src={sdscLogo} alt="SDSC logo" width="169px" />
           <img src={hugLogo} alt="HUG logo" width="137px" />
           <img src={cantonLogo} alt="Canton of Geneva logo" width="121px" />
+        </div>
+
+        <div className="mb-1 flex flex-col items-center gap-10 border-x-0 border-t border-b-0 border-t-brand pt-2 ring-0 sm:hidden">
+          <div className="flex flex-row gap-10">
+            <span className="text-white type-h2">AI Hub</span>
+            <img src={wyssLogoWhite} alt="Wyss Center logo" width="136px" />
+          </div>
+          <img src={sdscLogoInline} alt="SDSC logo" width="254px" />
+          <div className="flex flex-row items-center gap-10">
+            <img src={hugLogo} alt="HUG logo" width="115px" />
+            <img src={cantonLogo} alt="Canton of Geneva logo" width="94px" />
+          </div>
         </div>
       </Container>
     </header>

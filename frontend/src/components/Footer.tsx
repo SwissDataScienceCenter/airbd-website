@@ -7,7 +7,7 @@ export default function Footer() {
   return (
     <footer className="h-fit bg-emphasis bg-[linear-gradient(90deg,#4B004F_0%,rgba(75,0,79,0.97)_34%,rgba(75,0,79,0.45)_62%,rgba(75,0,79,0.25)_100%)]">
       <Container className="py-10">
-        <div className="grid grid-cols-3 gap-4 text-white">
+        <div className="grid gap-4 text-white sm:grid-cols-3">
           <div className="flex flex-col gap-5">
             <p className="type-label">About</p>
             <p>
@@ -46,7 +46,7 @@ export default function Footer() {
             </p>
           </div>
         </div>
-        <div className="mt-6 flex h-fit gap-4 rounded-lg border-transparent bg-chrome-inner px-2 py-4 lg:gap-6">
+        <div className="mt-6 flex h-fit flex-col gap-4 rounded-lg border-transparent bg-chrome-inner px-2 py-4 sm:flex-row lg:gap-6">
           <img src={wyssLogo} alt="Wyss Center" width="162px" />
           <Link
             to="https://wysscenter.ch/contact-us/"

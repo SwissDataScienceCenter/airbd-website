@@ -1,6 +1,6 @@
 import { type LucideProps } from "lucide-react";
 
-export function BrainNetworkIcon({ size, ...props }: LucideProps) {
+export default function BrainNetworkIcon({ size, ...props }: LucideProps) {
   return (
     <svg
       width={props.width ?? size ?? 24}

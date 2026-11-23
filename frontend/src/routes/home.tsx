@@ -3,13 +3,13 @@ import type { Route } from "./+types/home";
 import {
   Brain,
   CalendarHeart,
-  Handshake,
   PersonStanding,
   Scan,
   SquareActivity,
 } from "lucide-react";
-import { BrainNetworkIcon } from "@/assets/icons/BrainNetworkIcon";
-import { SparseGridIcon } from "@/assets/icons/SparseGridIcon";
+import BrainNetworkIcon from "@/assets/icons/BrainNetworkIcon";
+import SparseGridIcon from "@/assets/icons/SparseGridIcon";
+import HandshakeIcon from "@/assets/icons/HandshakeIcon";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardTitle } from "@/components/ui/card";
@@ -19,7 +19,9 @@ import wyssLogo from "/00_wyss-center-official-logo-black.svg";
 import cantonLogo from "/canton-of-geneva.svg";
 import hugLogo from "/hug.svg";
 import sdscLogo from "/sdsc-logo.svg";
-import { Schema1 } from "@/assets/schemas/Schema1";
+import Schema1 from "@/components/home/how-it-works/Schema1";
+import Schema1Md from "@/components/home/how-it-works/Schema1Md";
+import Schema1Sm from "@/components/home/how-it-works/Schema1Sm";
 import { Badge } from "@/components/ui/badge";
 
 export function meta(_args: Route.MetaArgs) {
@@ -42,31 +44,30 @@ export default function Home() {
             Need to share clinical brain data with partners, analyze it together
             or develop AI on it, in a secure and governance-compliany way?
           </h1>
-          <div className="grid grid-cols-3 gap-6">
+          <div className="grid gap-6 sm:grid-cols-3">
             <Card className="rounded-none border-x-0 border-t-2 border-b-0 border-t-rule bg-transparent ring-0 hover:border-t-brand">
-              <CardContent className="flex gap-2 type-body">
+              <CardContent className="flex flex-col items-center gap-2 sm:flex-row">
                 <BrainNetworkIcon size={50} className="text-emphasis" />
-                <span>Data shared with partners, for agreed purposes</span>
+                <span className="text-center type-body sm:text-start">
+                  Data shared with partners, for agreed purposes
+                </span>
               </CardContent>
             </Card>
             <Card className="rounded-none border-x-0 border-t-2 border-b-0 border-t-rule bg-transparent ring-0 hover:border-t-brand">
-              <CardContent className="flex gap-2 type-body">
-                <Handshake
-                  size={50}
-                  viewBox="1 9 22 18"
-                  strokeWidth={1.5}
-                  className="text-emphasis"
-                />
-                <span>
+              <CardContent className="flex flex-col items-center gap-2 sm:flex-row">
+                <HandshakeIcon size={50} className="text-emphasis" />
+                <span className="text-center type-body sm:text-start">
                   Collaborative analysis and AI development with
                   high-performance computing
                 </span>
               </CardContent>
             </Card>
             <Card className="rounded-none border-x-0 border-t-2 border-b-0 border-t-rule bg-transparent ring-0 hover:border-t-brand">
-              <CardContent className="flex flex-row items-start gap-2 type-body">
+              <CardContent className="flex flex-col items-center gap-2 sm:flex-row">
                 <SparseGridIcon size={50} />
-                <span>Governance-compliant access in a secure environment</span>
+                <span className="text-center type-body sm:text-start">
+                  Governance-compliant access in a secure environment
+                </span>
               </CardContent>
             </Card>
           </div>
@@ -76,7 +77,7 @@ export default function Home() {
             virtual research environment, so partners can collect data, analyse
             it and train AI models on it together.
           </p>
-          <div className="mt-3 flex gap-3">
+          <div className="mt-3 flex flex-col items-center gap-3 sm:flex-row">
             <Link
               to="/#contact"
               className={cn(buttonVariants(), "h-10 px-4 type-button")}
@@ -98,13 +99,19 @@ export default function Home() {
       <Section>
         <Container className="flex flex-col gap-6">
           <h4>How it works</h4>
-          <Schema1 />
+          <Schema1 className="max-lg:hidden" width="100%" height="100%" />
+          <Schema1Md
+            className="max-sm:hidden lg:hidden"
+            width="100%"
+            height="100%"
+          />
+          <Schema1Sm className="self-center sm:hidden" />
         </Container>
       </Section>
       <Section className="bg-highlight">
         <Container className="flex flex-col gap-6">
           <h4>AIR.BD at a glance</h4>
-          <div className="flex flex-row gap-8">
+          <div className="flex flex-col gap-8 overflow-auto sm:flex-row sm:flex-wrap">
             <div className="rounded-2xl bg-chrome-inner px-8 py-4 text-center">
               <div className="text-emphasis type-display">
                 <span className="font-bold">~17,800</span>
@@ -136,7 +143,7 @@ export default function Home() {
               <p className="text-emphasis">terabytes (TB) of data</p>
             </div>
           </div>
-          <div className="grid grid-cols-5 gap-x-4">
+          <div className="grid gap-4 sm:grid-cols-5">
             <Card className="rounded-none border-x-0 border-t border-t-brand bg-transparent pb-0 ring-0">
               <CardTitle className="flex flex-row gap-2 font-bold">
                 <Brain className="text-emphasis" />
@@ -204,72 +211,135 @@ export default function Home() {
       <Section>
         <Container className="flex flex-col gap-4">
           <h4>Who is behind AIR.BD</h4>
-          <p className="text-center type-body-lg">
+          <p className="type-body-lg sm:text-center">
             AIR.BD is the platform of the <b>AI-R</b>eady <b>B</b>rain <b>D</b>
             ata Alliance, one of the programmes of the{" "}
             <span className="underline">AI Hub</span>, Geneva&apos;s hub for AI
             in care, health and neurotechnology.
           </p>
-          <p className="text-center type-body">
+          <p className="sm:text-center">
             The alliance brings clinical brain research and AI development
             together on shared data, so that the analyses and AI models built on
             clinical brain data reach the clinic. Four organizations are behind
             AIR.BD.
           </p>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Link
-              to="https://wysscenter.ch/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <img src={wyssLogo} alt="Wyss Center logo" width="208px" />
-            </Link>
-            <Link
-              to="https://www.datascience.ch/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <img src={sdscLogo} alt="SDSC logo" width="219px" />
-            </Link>
-            <Link
-              to="https://www.hug.ch/en"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <img src={hugLogo} alt="HUG logo" width="194px" />
-            </Link>
-            <Link
-              to="https://www.ge.ch/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <img src={cantonLogo} alt="Canton of Geneva logo" width="132px" />
-            </Link>
+          <div className="max-sm:hidden">
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Link
+                to="https://wysscenter.ch/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <img src={wyssLogo} alt="Wyss Center logo" width="208px" />
+              </Link>
+              <Link
+                to="https://www.datascience.ch/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <img src={sdscLogo} alt="SDSC logo" width="219px" />
+              </Link>
+              <Link
+                to="https://www.hug.ch/en"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <img src={hugLogo} alt="HUG logo" width="194px" />
+              </Link>
+              <Link
+                to="https://www.ge.ch/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <img
+                  src={cantonLogo}
+                  alt="Canton of Geneva logo"
+                  width="132px"
+                />
+              </Link>
+            </div>
+            <div className="grid grid-cols-4 gap-4">
+              <p>
+                The <b>Wyss Center</b> develops and runs AIR.BD.
+              </p>
+              <p>
+                The <b>Swiss Data Science Center (SDSC)</b> develops AIR.BD with
+                the Wyss Center.
+              </p>
+              <p>
+                The <b>Geneva University Hospitals (HUG)</b> founded the AI Hub
+                with the Wyss Center and the Canton of Geneva.
+              </p>
+              <p>
+                The <b>Canton of Geneva</b> founded the AI Hub with the Wyss
+                Center and HUG.
+              </p>
+            </div>
           </div>
-          <div className="grid grid-cols-4 gap-4">
-            <p>
-              The <b>Wyss Center</b> develops and runs AIR.BD.
-            </p>
-            <p>
-              The <b>Swiss Data Science Center (SDSC)</b> develops AIR.BD with
-              the Wyss Center.
-            </p>
-            <p>
-              The <b>Geneva University Hospitals (HUG)</b> founded the AI Hub
-              with the Wyss Center and the Canton of Geneva.
-            </p>
-            <p>
-              The <b>Canton of Geneva</b> founded the AI Hub with the Wyss
-              Center and HUG.
-            </p>
+          <div className="flex flex-col gap-6 sm:hidden">
+            <div className="flex flex-col items-center gap-4">
+              <Link
+                to="https://wysscenter.ch/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <img src={wyssLogo} alt="Wyss Center logo" width="208px" />
+              </Link>
+              <p>
+                The <b>Wyss Center</b> develops and runs AIR.BD.
+              </p>
+            </div>
+            <div className="flex flex-col items-center gap-4">
+              <Link
+                to="https://www.datascience.ch/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <img src={sdscLogo} alt="SDSC logo" width="219px" />
+              </Link>
+              <p>
+                The <b>Swiss Data Science Center (SDSC)</b> develops AIR.BD with
+                the Wyss Center.
+              </p>
+            </div>
+            <div className="flex flex-col items-center gap-4">
+              <Link
+                to="https://www.hug.ch/en"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <img src={hugLogo} alt="HUG logo" width="194px" />
+              </Link>
+              <p>
+                The <b>Geneva University Hospitals (HUG)</b> founded the AI Hub
+                with the Wyss Center and the Canton of Geneva.
+              </p>
+            </div>
+            <div className="flex flex-col items-center gap-4">
+              <Link
+                to="https://www.ge.ch/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <img
+                  src={cantonLogo}
+                  alt="Canton of Geneva logo"
+                  width="132px"
+                />
+              </Link>
+              <p>
+                The <b>Canton of Geneva</b> founded the AI Hub with the Wyss
+                Center and HUG.
+              </p>
+            </div>
           </div>
         </Container>
       </Section>
       <Section id="contact" className="bg-(--color-bg-surface)">
         <Container className="flex flex-col gap-4">
           <h4>How working with AIR.BD starts</h4>
-          <div className="flex flex-row gap-8">
-            <div className="flex w-1/3 flex-col gap-4">
+          <div className="flex flex-col gap-8 sm:flex-row">
+            <div className="flex flex-col gap-4 sm:w-1/3">
               <p>
                 No fee to use the data. Larger projects pay for the computing
                 they use.
@@ -285,7 +355,7 @@ export default function Home() {
                 className={cn(buttonVariants(), "h-10 w-fit px-4 type-button")}
               />
             </div>
-            <div className="grid w-2/3 grid-cols-2 gap-x-8">
+            <div className="grid gap-x-8 sm:w-2/3 sm:grid-cols-2">
               <Card className="rounded-none border-x-0 border-t border-b-0 border-t-brand bg-transparent ring-0">
                 <CardContent className="flex gap-2 type-body">
                   <span className="text-emphasis type-h3">1</span>
@@ -305,7 +375,7 @@ export default function Home() {
                   </span>
                 </CardContent>
               </Card>
-              <Card className="rounded-none border-x-0 border-y border-y-brand bg-transparent ring-0">
+              <Card className="rounded-none border-x-0 border-t border-b-0 border-t-brand bg-transparent ring-0">
                 <CardContent className="flex gap-2 type-body">
                   <span className="text-emphasis type-h3">3</span>
                   <span className="wrap-anywhere">
@@ -314,7 +384,7 @@ export default function Home() {
                   </span>
                 </CardContent>
               </Card>
-              <Card className="rounded-none border-x-0 border-y border-y-brand bg-transparent ring-0">
+              <Card className="rounded-none border-x-0 border-t border-b-0 border-t-brand bg-transparent ring-0">
                 <CardContent className="flex gap-2 type-body">
                   <span className="text-emphasis type-h3">4</span>
                   <span className="wrap-anywhere">
@@ -322,6 +392,8 @@ export default function Home() {
                   </span>
                 </CardContent>
               </Card>
+              <Card className="rounded-none border-x-0 border-t border-b-0 border-t-brand bg-transparent ring-0" />
+              <Card className="rounded-none border-x-0 border-t border-b-0 border-t-brand bg-transparent ring-0 max-sm:hidden" />
             </div>
           </div>
         </Container>

@@ -305,6 +305,7 @@
   --weight-medium: 500;
   --weight-semibold: 600;
   --type-display: 300 56px/62px var(--font); /* page title (56px provided) */
+  --type-display-sm: 300 39px/51px var(--font);
   --type-h2: 400 28px/36px var(--font); /* section (28px provided) */
   --type-h3: 400 24px/32px var(--font); /* card title: 24px so it counts as large text (3:1) on every background */
   --type-lede: 300 22px/32px var(--font); /* [est] */

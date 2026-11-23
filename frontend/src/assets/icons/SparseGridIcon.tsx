@@ -1,6 +1,6 @@
 import { type LucideProps } from "lucide-react";
 
-export function SparseGridIcon({ size, ...props }: LucideProps) {
+export default function SparseGridIcon({ size, ...props }: LucideProps) {
   return (
     <svg
       width={props.width ?? size ?? "100%"}

@@ -1,10 +1,13 @@
-export function Schema1() {
+import { type LucideProps } from "lucide-react";
+
+export default function Schema1(props: LucideProps) {
   return (
     <svg
-      width="1322"
-      height="626"
+      width={props.width ?? "1322"}
+      height={props.height ?? "626"}
       viewBox="0 0 1322 626"
       fill="none"
+      className={props.className}
       xmlns="http://www.w3.org/2000/svg"
     >
       <path

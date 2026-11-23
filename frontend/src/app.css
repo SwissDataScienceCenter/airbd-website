@@ -53,6 +53,9 @@
 @utility type-display {
   font: var(--type-display);
 }
+@utility type-display-sm {
+  font: var(--type-display-sm);
+}
 @utility type-h2 {
   font: var(--type-h2);
 }
@@ -130,5 +133,11 @@
   :focus-visible {
     outline: 2px solid transparent;
     box-shadow: var(--focus-ring);
+  }
+}
+
+@media screen and (width < 40rem) {
+  h1 {
+    font: var(--type-h2);
   }
 }
