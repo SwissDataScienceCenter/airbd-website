@@ -9,7 +9,11 @@ import type {
   getDatasetsFacetsResponse,
 } from "./api.types";
 
-const baseUrl = import.meta.env.VITE_API_URL || "https://localhost/api/v1";
+const baseUrl = (import.meta.env.VITE_API_URL || "/api/v1").replace(/\/+$/, "");
+
+function apiUrl(path: string) {
+  return new URL(`${baseUrl}${path}`, window.location.origin);
+}
 
 export async function getDatasets(
   params: getDatasetsParams = {},
@@ -19,7 +23,7 @@ export async function getDatasets(
     return await getFakeDatasets(params);
   }
 
-  const url = new URL(`${baseUrl}/datasets`);
+  const url = apiUrl("/datasets");
 
   if (Object.keys(filter).length > 0) {
     url.searchParams.set("filter", JSON.stringify(filter));
@@ -41,7 +45,7 @@ export async function getDataset(id: string) {
     return fakeDatasets.get(id);
   }
 
-  const url = new URL(`${baseUrl}/datasets/${id}`);
+  const url = apiUrl(`/datasets/${id}`);
   try {
     const response = await fetch(url);
     if (!response.ok) {
@@ -61,7 +65,7 @@ export async function getDatasetsFacets(
     return await getFakeDatasetsFacets();
   }
 
-  const url = new URL(`${baseUrl}/datasets/facets`);
+  const url = apiUrl("/datasets/facets");
 
   if (Object.keys(filter).length > 0) {
     url.searchParams.set("filter", JSON.stringify(filter));
