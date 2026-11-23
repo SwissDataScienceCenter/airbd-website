@@ -19,6 +19,7 @@ import wyssLogo from "/00_wyss-center-official-logo-black.svg";
 import cantonLogo from "/canton-of-geneva.svg";
 import hugLogo from "/hug.svg";
 import sdscLogo from "/sdsc-logo.svg";
+import { Schema1 } from "@/assets/schemas/Schema1";
 import { Badge } from "@/components/ui/badge";
 
 export function meta(_args: Route.MetaArgs) {
@@ -94,9 +95,15 @@ export default function Home() {
           </div>
         </Container>
       </Section>
+      <Section>
+        <Container className="flex flex-col gap-6">
+          <h4>How it works</h4>
+          <Schema1 />
+        </Container>
+      </Section>
       <Section className="bg-highlight">
         <Container className="flex flex-col gap-6">
-          <h4 className="text-heading type-label">AIR.BD at a glance</h4>
+          <h4>AIR.BD at a glance</h4>
           <div className="flex flex-row gap-8">
             <div className="rounded-2xl bg-chrome-inner px-8 py-4 text-center">
               <div className="text-emphasis type-display">
@@ -196,7 +203,7 @@ export default function Home() {
       </Section>
       <Section>
         <Container className="flex flex-col gap-4">
-          <h4 className="text-heading type-label">Who is behind AIR.BD</h4>
+          <h4>Who is behind AIR.BD</h4>
           <p className="text-center type-body-lg">
             AIR.BD is the platform of the <b>AI-R</b>eady <b>B</b>rain <b>D</b>
             ata Alliance, one of the programmes of the{" "}
@@ -260,9 +267,7 @@ export default function Home() {
       </Section>
       <Section id="contact" className="bg-(--color-bg-surface)">
         <Container className="flex flex-col gap-4">
-          <h4 className="text-heading type-label">
-            How working with AIR.BD starts
-          </h4>
+          <h4>How working with AIR.BD starts</h4>
           <div className="flex flex-row gap-8">
             <div className="flex w-1/3 flex-col gap-4">
               <p>
