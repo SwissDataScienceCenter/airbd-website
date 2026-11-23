@@ -88,7 +88,7 @@ export default function DatasetTable({
   const [datasets, setDatasets] = useState<getDatasetsResponse>({
     results: [],
   });
-  const [loading, setLoading] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(true);
 
   useEffect(() => {
     const fetchDatasets = async () => {
@@ -101,9 +101,7 @@ export default function DatasetTable({
     fetchDatasets();
   }, [filter]);
 
-  return loading ? (
-    <p>Loading...</p>
-  ) : (
-    <DataTable columns={columns} data={datasets.results} />
+  return (
+    <DataTable columns={columns} data={datasets.results} loading={loading} />
   );
 }

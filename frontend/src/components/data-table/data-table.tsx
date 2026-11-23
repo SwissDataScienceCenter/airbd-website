@@ -24,6 +24,7 @@ interface DataTableProps<TData extends RowData> {
   data: TData[];
   initialSorting?: SortingState;
   visibility?: ColumnVisibilityState;
+  loading?: boolean;
 }
 
 export function DataTable<TData extends RowData>({
@@ -31,6 +32,7 @@ export function DataTable<TData extends RowData>({
   data,
   initialSorting,
   visibility,
+  loading,
 }: DataTableProps<TData>) {
   const [sorting, setSorting] = useState<SortingState>(initialSorting ?? []);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
@@ -74,7 +76,13 @@ export function DataTable<TData extends RowData>({
           ))}
         </TableHeader>
         <TableBody>
-          {table.getRowModel().rows?.length ? (
+          {loading || table.getRowModel().rows?.length == 0 ? (
+            <TableRow>
+              <TableCell colSpan={columns.length} className="h-24 text-center">
+                {loading ? "Loading datasets ..." : "No results."}
+              </TableCell>
+            </TableRow>
+          ) : (
             table.getRowModel().rows.map((row) => (
               <TableRow
                 key={row.id}
@@ -87,12 +95,6 @@ export function DataTable<TData extends RowData>({
                 ))}
               </TableRow>
             ))
-          ) : (
-            <TableRow>
-              <TableCell colSpan={columns.length} className="h-24 text-center">
-                No results.
-              </TableCell>
-            </TableRow>
           )}
         </TableBody>
       </Table>

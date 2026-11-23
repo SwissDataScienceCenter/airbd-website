@@ -41,22 +41,18 @@ export default function Datasets() {
         says what is in it, who is in it, whether it is ready for your work and
         how to get access.
       </p>
-      {Object.keys(facets).length > 0 ? (
-        <div className="mb-4 flex flex-row gap-4">
-          <div className="w-1/3">
-            <DatasetFilter
-              facets={facets}
-              filter={filter}
-              onFilterChange={onFilterChange}
-            />
-          </div>
-          <div className="w-2/3">
-            <DatasetTable filter={filter} />
-          </div>
+      <div className="mb-4 flex flex-row gap-4">
+        <div className="w-1/3">
+          <DatasetFilter
+            facets={facets}
+            filter={filter}
+            onFilterChange={onFilterChange}
+          />
         </div>
-      ) : (
-        <DatasetTable filter={filter} />
-      )}
+        <div className="w-2/3">
+          <DatasetTable filter={filter} />
+        </div>
+      </div>
     </Container>
   );
 }
