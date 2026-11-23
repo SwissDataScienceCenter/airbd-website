@@ -2,6 +2,7 @@
   "name": "airbd-frontend",
   "version": "0.0.1",
   "private": true,
+  "license": "Apache-2.0",
   "type": "module",
   "scripts": {
     "dev": "react-router dev",
@@ -12,7 +13,8 @@
     "format": "prettier --write .",
     "format-check": "prettier -c .",
     "format-commit": "lint-staged",
-    "test": "vitest run"
+    "test": "vitest run",
+    "license-check": "license-checker-rseidelsohn --production --excludePrivatePackages --summary --onlyAllow \"MIT;Apache-2.0;ISC;BSD-2-Clause;BSD-3-Clause;0BSD;MPL-2.0;Python-2.0;CC-BY-4.0;CC0-1.0;Unlicense;BlueOak-1.0.0\""
   },
   "dependencies": {
     "@react-router/node": "^8.5.1",
@@ -32,6 +34,7 @@
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.1.1",
+    "license-checker-rseidelsohn": "^4.4.2",
     "lint-staged": "^17.6.0",
     "prettier": "^3.9.10",
     "typescript": "^5.9.3",
