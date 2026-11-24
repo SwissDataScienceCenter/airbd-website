@@ -1,18 +1,11 @@
 import { Link } from "react-router";
 import type { Route } from "./+types/home";
-import {
-  Brain,
-  CalendarHeart,
-  PersonStanding,
-  Scan,
-  SquareActivity,
-} from "lucide-react";
 import BrainNetworkIcon from "@/assets/icons/BrainNetworkIcon";
 import SparseGridIcon from "@/assets/icons/SparseGridIcon";
 import HandshakeIcon from "@/assets/icons/HandshakeIcon";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
-import { Card, CardContent, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Container, Section } from "@/components/Container";
 import ButtonMailto from "@/components/ButtonMailto";
 import wyssLogo from "/00_wyss-center-official-logo-black.svg";
@@ -22,7 +15,7 @@ import sdscLogo from "/sdsc-logo.svg";
 import Schema1 from "@/components/home/how-it-works/Schema1";
 import Schema1Md from "@/components/home/how-it-works/Schema1Md";
 import Schema1Sm from "@/components/home/how-it-works/Schema1Sm";
-import { Badge } from "@/components/ui/badge";
+import AirbdAtGlance from "@/components/home/airbd-at-glance/AirbdAtGlance";
 
 export function meta(_args: Route.MetaArgs) {
   return [
@@ -42,10 +35,10 @@ export default function Home() {
         <Container className="flex flex-col items-center gap-4">
           <h1 className="mb-2.5 text-center">
             Need to share clinical brain data with partners, analyze it together
-            or develop AI on it, in a secure and governance-compliany way?
+            or develop AI on it, in a secure and governance-compliant way?
           </h1>
           <div className="grid gap-6 sm:grid-cols-3">
-            <Card className="rounded-none border-x-0 border-t-2 border-b-0 border-t-rule bg-transparent ring-0 hover:border-t-brand">
+            <Card className="rounded-none border-x-0 border-t-2 border-b-0 border-t-brand bg-transparent ring-0">
               <CardContent className="flex flex-col items-center gap-2 sm:flex-row">
                 <BrainNetworkIcon size={50} className="text-emphasis" />
                 <span className="text-center type-body sm:text-start">
@@ -53,7 +46,7 @@ export default function Home() {
                 </span>
               </CardContent>
             </Card>
-            <Card className="rounded-none border-x-0 border-t-2 border-b-0 border-t-rule bg-transparent ring-0 hover:border-t-brand">
+            <Card className="rounded-none border-x-0 border-t-2 border-b-0 border-t-brand bg-transparent ring-0">
               <CardContent className="flex flex-col items-center gap-2 sm:flex-row">
                 <HandshakeIcon size={50} className="text-emphasis" />
                 <span className="text-center type-body sm:text-start">
@@ -62,7 +55,7 @@ export default function Home() {
                 </span>
               </CardContent>
             </Card>
-            <Card className="rounded-none border-x-0 border-t-2 border-b-0 border-t-rule bg-transparent ring-0 hover:border-t-brand">
+            <Card className="rounded-none border-x-0 border-t-2 border-b-0 border-t-brand bg-transparent ring-0">
               <CardContent className="flex flex-col items-center gap-2 sm:flex-row">
                 <SparseGridIcon size={50} />
                 <span className="text-center type-body sm:text-start">
@@ -72,9 +65,9 @@ export default function Home() {
             </Card>
           </div>
           <p className="text-center type-body-lg">
-            Multi-centre science stalls when every partner keeps its data, its
+            Multicentre science stalls when every partner keeps its data, its
             compute and its governance to itself. AIR.BD brings them into one
-            virtual research environment, so partners can collect data, analyse
+            virtual research environment, so partners can collect data, analyze
             it and train AI models on it together.
           </p>
           <div className="mt-3 flex flex-col items-center gap-3 sm:flex-row">
@@ -108,118 +101,27 @@ export default function Home() {
           <Schema1Sm className="self-center sm:hidden" />
         </Container>
       </Section>
-      <Section className="bg-highlight">
-        <Container className="flex flex-col gap-6">
-          <h4>AIR.BD at a glance</h4>
-          <div className="flex flex-col gap-8 overflow-auto sm:flex-row sm:flex-wrap">
-            <div className="rounded-2xl bg-chrome-inner px-8 py-4 text-center">
-              <div className="text-emphasis type-display">
-                <span className="font-bold">~17,800</span>
-              </div>
-              <p className="text-emphasis">hours of recordings</p>
-            </div>
-            <div className="rounded-2xl bg-chrome-inner px-8 py-4 text-center">
-              <div className="text-emphasis type-display">
-                <span className="font-bold">~1,650</span>
-              </div>
-              <p className="text-emphasis">participants</p>
-            </div>
-            <div className="rounded-2xl bg-chrome-inner px-8 py-4 text-center">
-              <div className="text-emphasis type-display">
-                <span className="font-bold">~15</span>
-              </div>
-              <p className="text-emphasis">users</p>
-            </div>
-            <div className="rounded-2xl bg-chrome-inner px-8 py-4 text-center">
-              <div className="text-emphasis type-display">
-                <span className="font-bold">2</span>
-              </div>
-              <p className="text-emphasis">partner projects</p>
-            </div>
-            <div className="rounded-2xl bg-chrome-inner px-8 py-4 text-center">
-              <div className="text-emphasis type-display">
-                <span className="font-bold">~5.9</span>
-              </div>
-              <p className="text-emphasis">terabytes (TB) of data</p>
-            </div>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-5">
-            <Card className="rounded-none border-x-0 border-t border-t-brand bg-transparent pb-0 ring-0">
-              <CardTitle className="flex flex-row gap-2 font-bold">
-                <Brain className="text-emphasis" />
-                <span>
-                  Brain activity <span className="text-emphasis">(*)</span>
-                </span>
-              </CardTitle>
-              <CardContent className="px-0 wrap-anywhere type-body">
-                high-density, wearable and sleep electroencephalography (EEG);
-                routine clinical EEG
-              </CardContent>
-            </Card>
-            <Card className="rounded-none border-x-0 border-t border-t-brand bg-transparent pb-0 ring-0">
-              <CardTitle className="flex flex-row gap-2 font-bold">
-                <Scan className="text-emphasis" />
-                <span>
-                  Imaging <span className="text-emphasis">(*)</span>
-                </span>
-              </CardTitle>
-              <CardContent className="px-0 wrap-anywhere type-body">
-                magnetic resonance imaging (MRI) at 3 and 7 tesla
-              </CardContent>
-            </Card>
-            <Card className="rounded-none border-x-0 border-t border-t-brand bg-transparent pb-0 ring-0">
-              <CardTitle className="flex flex-row gap-2 font-bold">
-                <SquareActivity className="text-emphasis" />
-                <span>Physiology</span>
-              </CardTitle>
-              <CardContent className="px-0 wrap-anywhere type-body">
-                electromyography (EMG), electrocardiography (ECG), electrodermal
-                activity (EDA), photoplethysmography (PPG) and respiration
-              </CardContent>
-            </Card>
-            <Card className="rounded-none border-x-0 border-t border-t-brand bg-transparent pb-0 ring-0">
-              <CardTitle className="flex flex-row gap-2 font-bold">
-                <PersonStanding className="text-emphasis" />
-                <span>Behaviour</span>
-              </CardTitle>
-              <CardContent className="px-0 wrap-anywhere type-body">
-                motion, eye tracking, video, audio and clinical assessments
-              </CardContent>
-            </Card>
-            <Card className="rounded-none border-x-0 border-t border-t-brand bg-transparent pb-0 ring-0">
-              <CardTitle className="flex flex-row gap-2 font-bold">
-                <CalendarHeart className="text-emphasis" />
-                <span>
-                  Real world <span className="text-emphasis">(*)</span>
-                </span>
-              </CardTitle>
-              <CardContent className="px-0 wrap-anywhere type-body">
-                months of continuous wearable monitoring
-              </CardContent>
-            </Card>
-          </div>
-          <div>
-            <Badge
-              variant="outline"
-              className="border-(--color-status-waiting-border) bg-(--color-status-waiting-bg) p-3 text-(--color-status-waiting-text) type-chip"
-            >
-              (*) coming soon
-            </Badge>
-          </div>
-        </Container>
-      </Section>
+      <AirbdAtGlance />
       <Section>
         <Container className="flex flex-col gap-4">
           <h4>Who is behind AIR.BD</h4>
-          <p className="type-body-lg sm:text-center">
-            AIR.BD is the platform of the <b>AI-R</b>eady <b>B</b>rain <b>D</b>
-            ata Alliance, one of the programmes of the{" "}
-            <span className="underline">AI Hub</span>, Geneva&apos;s hub for AI
-            in care, health and neurotechnology.
+          <p className="type-body-lg">
+            <b>AIR.BD</b> is the platform of the <b>AI-R</b>eady <b>B</b>rain{" "}
+            <b>D</b>
+            ata Alliance, one of the programs of the{" "}
+            <Link
+              to="https://wysscenter.ch/ai-hub/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline"
+            >
+              AI Hub
+            </Link>
+            , Geneva&apos;s hub for AI in care, health and neurotechnology.
           </p>
-          <p className="sm:text-center">
+          <p>
             The alliance brings clinical brain research and AI development
-            together on shared data, so that the analyses and AI models built on
+            together on shared data, so that the analyzes and AI models built on
             clinical brain data reach the clinic. Four organizations are behind
             AIR.BD.
           </p>
@@ -276,8 +178,8 @@ export default function Home() {
               </p>
             </div>
           </div>
-          <div className="flex flex-col gap-6 sm:hidden">
-            <div className="flex flex-col items-center gap-4">
+          <div className="mt-4 flex flex-col gap-10 sm:hidden">
+            <div className="flex flex-col gap-4">
               <Link
                 to="https://wysscenter.ch/"
                 target="_blank"
@@ -289,7 +191,7 @@ export default function Home() {
                 The <b>Wyss Center</b> develops and runs AIR.BD.
               </p>
             </div>
-            <div className="flex flex-col items-center gap-4">
+            <div className="flex flex-col gap-4">
               <Link
                 to="https://www.datascience.ch/"
                 target="_blank"
@@ -302,7 +204,7 @@ export default function Home() {
                 the Wyss Center.
               </p>
             </div>
-            <div className="flex flex-col items-center gap-4">
+            <div className="flex flex-col gap-4">
               <Link
                 to="https://www.hug.ch/en"
                 target="_blank"
@@ -315,7 +217,7 @@ export default function Home() {
                 with the Wyss Center and the Canton of Geneva.
               </p>
             </div>
-            <div className="flex flex-col items-center gap-4">
+            <div className="flex flex-col gap-4">
               <Link
                 to="https://www.ge.ch/"
                 target="_blank"
@@ -341,14 +243,11 @@ export default function Home() {
           <div className="flex flex-col gap-8 sm:flex-row">
             <div className="flex flex-col gap-4 sm:w-1/3">
               <p>
-                No fee to use the data. Larger projects pay for the computing
-                they use.
+                <b>Planning a new study?</b>
+                <br />
+                Get in touch with us first, and then name AIR.BD in your ethics
+                application. We can support your application.
               </p>
-              <p>
-                <b>Planning a new study?</b> Name AIR.BD in its protocol and
-                consent from the start.
-              </p>
-              <p>We can support your ethics application:</p>
               <ButtonMailto
                 label="Get in touch"
                 email="airbd@wysscenter.ch"
@@ -361,7 +260,7 @@ export default function Home() {
                   <span className="text-emphasis type-h3">1</span>
                   <span className="wrap-anywhere">
                     <b>Write to us</b> at{" "}
-                    <ButtonMailto email="airbd@wysscenter.ch" />, with the
+                    <ButtonMailto email="airbd@wysscenter.ch" /> with the
                     project you have in mind.
                   </span>
                 </CardContent>
@@ -370,8 +269,8 @@ export default function Home() {
                 <CardContent className="flex gap-2 type-body">
                   <span className="text-emphasis type-h3">2</span>
                   <span className="wrap-anywhere">
-                    <b>Agree the project.</b> The AIR.BD manager agrees it with
-                    you: its partners, and the data each brings.
+                    <b>Agree on the project.</b> The AIR.BD manager agrees it
+                    with you: its partners, and the data each brings.
                   </span>
                 </CardContent>
               </Card>
