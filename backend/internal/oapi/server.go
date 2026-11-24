@@ -4,7 +4,6 @@
 package oapi
 
 import (
-	"encoding/json"
 	"fmt"
 	"net/http"
 	"time"
@@ -57,7 +56,18 @@ type DatasetRecord struct {
 	Description *string   `json:"description,omitempty"`
 
 	// Id Unique identifier of a dataset.
-	Id *DatasetId `json:"id,omitempty"`
+	Id            *DatasetId `json:"id,omitempty"`
+	Modalities    *[]string  `json:"modalities,omitempty"`
+	Organizations *[]string  `json:"organizations,omitempty"`
+	Participants  *int       `json:"participants,omitempty"`
+
+	// Slug Identifier used in URLs and file systems for a dataset.
+	Slug         *Slug      `json:"slug,omitempty"`
+	Stimulations *[]string  `json:"stimulations,omitempty"`
+	Tasks        *[]string  `json:"tasks,omitempty"`
+	Title        *string    `json:"title,omitempty"`
+	UpdatedAt    *time.Time `json:"updated_at,omitempty"`
+}
 
 	// Metadata Additional metadata specific to the dataset.
 	Metadata      *map[string]interface{} `json:"metadata,omitempty"`
@@ -193,7 +203,10 @@ func (w *ServerInterfaceWrapper) GetDatasetFacets(ctx echo.Context) error {
 	var params GetDatasetFacetsParams
 	// ------------- Optional query parameter "filter" -------------
 
-	if paramValue := ctx.QueryParam("filter"); paramValue != "" {
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetDatasetFacets(ctx)
+	return err
+}
 
 		var value DatasetFilter
 		err = json.Unmarshal([]byte(paramValue), &value)
@@ -202,6 +215,9 @@ func (w *ServerInterfaceWrapper) GetDatasetFacets(ctx echo.Context) error {
 		}
 		params.Filter = &value
 
+	err = runtime.BindStyledParameterWithOptions("simple", "dataset_id", ctx.Param("dataset_id"), &datasetId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter dataset_id: %s", err))
 	}
 
 	// Invoke the callback with all the unmarshaled arguments

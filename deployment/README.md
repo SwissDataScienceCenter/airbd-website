@@ -165,4 +165,3 @@ To remove the Docker Swarm cluster configuration:
 - `stack-up.sh` checks whether Docker Swarm is active. If it is, it uses `docker stack deploy`; otherwise it falls back to `docker compose up`.
 - For production deployments, make sure the target domain resolves correctly and is reachable from the internet before starting the stack.
 
-
