@@ -3,15 +3,22 @@ IMAGE_TAG?=latest
 
 API_SPECS=./api/apispec.yaml
 
+# Dependency licenses compatible with this project's Apache-2.0 license.
+# Review a license's terms before adding it here.
+GO_LICENSES=go run github.com/google/go-licenses/v2@v2.0.1
+ALLOWED_LICENSES=Apache-2.0,MIT,ISC,BSD-2-Clause,BSD-3-Clause,0BSD,MPL-2.0,Unlicense,CC0-1.0
+
 .PHONY: help
 help:
-	@echo "check-lint:    run golangci linter"
-	@echo "check-vuln:    check for vulnerabilities"
-	@echo "check-oapi:    check api conformance with openapi specs"
-	@echo "check-all:     run all checks"
-	@echo "image-build:   build docker image"
-	@echo "gen-oapi:      regenerate ./internal/oapi code from openapi"
-	@echo "clean:         remove build"
+	@echo "check-lint:      run golangci linter"
+	@echo "check-vuln:      check for vulnerabilities"
+	@echo "check-oapi:      check api conformance with openapi specs"
+	@echo "check-licenses:  check dependency licenses are Apache-2.0 compatible"
+	@echo "report-licenses: list dependency licenses"
+	@echo "check-all:       run all checks"
+	@echo "image-build:     build docker image"
+	@echo "gen-oapi:        regenerate ./internal/oapi code from openapi"
+	@echo "clean:           remove build"
 
 .PHONY: check-lint
 check-lint:
@@ -30,8 +37,16 @@ check-oapi: $(API_SPECS)
 		--config /cfg/oapi-gen.yaml "$(notdir $<)" > /dev/null 2>&1 \
 		|| echo "Error: invalid openapi." >&2
 
+.PHONY: check-licenses
+check-licenses:
+	@$(GO_LICENSES) check ./... --ignore $(BIN) --allowed_licenses=$(ALLOWED_LICENSES)
+
+.PHONY: report-licenses
+report-licenses:
+	@$(GO_LICENSES) report ./... --ignore $(BIN)
+
 .PHONY: check-all
-check-all: check-lint check-vuln
+check-all: check-lint check-vuln check-licenses
 
 .PHONY: build
 build:
