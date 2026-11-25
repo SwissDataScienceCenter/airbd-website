@@ -1,5 +1,5 @@
 import { type Column, type RowData } from "@tanstack/react-table";
-import { cn } from "@/lib/utils";
+import { cn } from "cn";
 import { ArrowDown, ArrowUp, ChevronsUpDown, Funnel } from "lucide-react";
 
 import { Button } from "@/components/ui/button";

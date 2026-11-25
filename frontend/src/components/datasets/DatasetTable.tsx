@@ -11,7 +11,7 @@ import { getDatasets } from "@/api/client";
 import { Link } from "react-router";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { cn } from "cn";
 import { type DataTableFeatures } from "@/components/data-table/data-table-features";
 import { DataTable } from "@/components/data-table/data-table";
 
@@ -47,7 +47,7 @@ const columns = columnHelper.columns([
           {row.original.title}
         </Link>
         <div className="px-3 text-sm text-muted-foreground">
-          {row.original.organizations}
+          {row.original.organizations?.join(", ")}
         </div>
       </div>
     ),
@@ -91,14 +91,21 @@ export default function DatasetTable({
   const [loading, setLoading] = useState<boolean>(true);
 
   useEffect(() => {
+    let ignore = false;
+
     const fetchDatasets = async () => {
       setLoading(true);
       const response = await getDatasets({ filter });
+      if (ignore) return;
       setDatasets(response);
       setLoading(false);
     };
 
     fetchDatasets();
+
+    return () => {
+      ignore = true;
+    };
   }, [filter]);
 
   return (

@@ -55,7 +55,7 @@ export const datasets: DatasetRecord[] = [
     title: "Stereo-EEG in presurgical epilepsy monitoring",
     description:
       "Stereo-electroencephalography (stereo-EEG) from depth electrodes implanted to locate the seizure onset zone before epilepsy surgery. Participants carry between 80 and 180 contacts, recorded continuously for days of monitoring, with seizure events annotated for recordings scored so far.",
-    organizations: ["Inselspital, Bern University Hospital"],
+    organizations: ["Inselspital", "Bern University Hospital"],
     participants: 22,
     modalities: ["Stereo-EEG"],
     conditions: ["Focal epilepsy"],

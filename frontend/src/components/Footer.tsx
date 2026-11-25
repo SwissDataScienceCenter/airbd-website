@@ -41,7 +41,7 @@ export default function Footer() {
           </div>
         </div>
         <div className="mt-6 flex h-fit flex-col justify-between gap-4 rounded-lg border-transparent bg-chrome-inner px-2 py-4 sm:flex-row lg:gap-6">
-          <img src={wyssLogo} alt="Wyss Center" width="162px" />
+          <img src={wyssLogo} alt="Wyss Center" width={162} />
           <Link
             to="https://wysscenter.ch/contact-us/"
             target="_blank"
@@ -54,7 +54,7 @@ export default function Footer() {
           <Link to="/privacy" className="underline">
             Privacy notice
           </Link>
-          <p>© 2026</p>
+          <p>© {new Date().getFullYear()}</p>
         </div>
       </Container>
     </footer>

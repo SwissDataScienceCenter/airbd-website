@@ -8,7 +8,7 @@ type partnerType = {
   name: string;
   href: string;
   logo: string;
-  logoWidth: string;
+  logoWidth: number;
   description: React.ReactNode;
 };
 
@@ -17,7 +17,7 @@ const partners: partnerType[] = [
     name: "Wyss Center",
     href: "https://wysscenter.ch/",
     logo: wyssLogo,
-    logoWidth: "208px",
+    logoWidth: 208,
     description: (
       <>
         The <b>Wyss Center</b> develops and runs AIR.BD.
@@ -28,7 +28,7 @@ const partners: partnerType[] = [
     name: "SDSC",
     href: "https://www.datascience.ch/",
     logo: sdscLogo,
-    logoWidth: "219px",
+    logoWidth: 219,
     description: (
       <>
         The <b>Swiss Data Science Center (SDSC)</b> develops AIR.BD with the
@@ -40,7 +40,7 @@ const partners: partnerType[] = [
     name: "HUG",
     href: "https://www.hug.ch/en",
     logo: hugLogo,
-    logoWidth: "194px",
+    logoWidth: 194,
     description: (
       <>
         The <b>Geneva University Hospitals (HUG)</b> founded the AI Hub with the
@@ -52,7 +52,7 @@ const partners: partnerType[] = [
     name: "Canton of Geneva",
     href: "https://www.ge.ch/",
     logo: cantonLogo,
-    logoWidth: "132px",
+    logoWidth: 132,
     description: (
       <>
         The <b>Canton of Geneva</b> founded the AI Hub with the Wyss Center and

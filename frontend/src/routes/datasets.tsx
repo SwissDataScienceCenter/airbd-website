@@ -25,12 +25,18 @@ export default function Datasets() {
   };
 
   useEffect(() => {
+    let ignore = false;
+
     const fetchFacets = async () => {
       const response = await getDatasetsFacets({ filter });
-      setFacets(response);
+      if (!ignore) setFacets(response);
     };
 
     fetchFacets();
+
+    return () => {
+      ignore = true;
+    };
   }, [filter]);
 
   return (

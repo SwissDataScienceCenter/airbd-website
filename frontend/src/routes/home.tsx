@@ -3,7 +3,7 @@ import type { Route } from "./+types/home";
 import BrainNetworkIcon from "@/assets/icons/BrainNetworkIcon";
 import SparseGridIcon from "@/assets/icons/SparseGridIcon";
 import HandshakeIcon from "@/assets/icons/HandshakeIcon";
-import { cn } from "@/lib/utils";
+import { cn } from "cn";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Container, Section } from "@/components/Container";
@@ -83,9 +83,9 @@ export default function Home() {
           </div>
         </Container>
       </Section>
-      <Section>
+      <Section id="how-it-works">
         <Container className="flex flex-col gap-6">
-          <h4>How it works</h4>
+          <h2>How it works</h2>
           <picture>
             <source
               media="(min-width: 64rem)"
@@ -111,13 +111,13 @@ export default function Home() {
       </Section>
       <Section className="bg-highlight">
         <Container className="flex flex-col gap-6">
-          <h4>AIR.BD at a glance</h4>
+          <h2>AIR.BD at a glance</h2>
           <AirbdAtGlance />
         </Container>
       </Section>
       <Section>
         <Container className="flex flex-col gap-4">
-          <h4>Who is behind AIR.BD</h4>
+          <h2>Who is behind AIR.BD</h2>
           <p className="type-body-lg">
             <b>AIR.BD</b> is the platform of the <b>AI-R</b>eady <b>B</b>rain{" "}
             <b>D</b>
@@ -143,7 +143,7 @@ export default function Home() {
       </Section>
       <Section id="contact" className="bg-(--color-bg-surface)">
         <Container className="flex flex-col gap-4">
-          <h4>How working with AIR.BD starts</h4>
+          <h2>How working with AIR.BD starts</h2>
           <div className="flex flex-col gap-8 sm:flex-row">
             <div className="flex flex-col gap-4 sm:w-1/3">
               <p>

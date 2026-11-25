@@ -1,5 +1,3 @@
-import { Link } from "react-router";
-
 export default function ButtonMailto({
   label,
   email,
@@ -10,15 +8,8 @@ export default function ButtonMailto({
   className?: string;
 }) {
   return (
-    <Link
-      to="/"
-      onClick={(e) => {
-        window.location.href = `mailto:${email}`;
-        e.preventDefault();
-      }}
-      className={className ?? "underline"}
-    >
+    <a href={"mailto:" + email} className={className ?? "underline"}>
       {label ?? email}
-    </Link>
+    </a>
   );
 }

@@ -1,5 +1,5 @@
 import { NavLink } from "react-router";
-import { cn } from "@/lib/utils";
+import { cn } from "cn";
 import {
   NavigationMenu,
   NavigationMenuItem,
@@ -11,6 +11,7 @@ import {
   DialogClose,
   DialogContent,
   DialogHeader,
+  DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -32,7 +33,7 @@ export type NavigationSection = {
 const navigationData: NavigationSection[] = [
   {
     title: "How it works",
-    href: "/",
+    href: "/#how-it-works",
   },
   {
     title: "Datasets",
@@ -109,6 +110,7 @@ export default function Navbar() {
                 showCloseButton={false}
               >
                 <DialogHeader className="flex h-fit flex-row items-center justify-between">
+                  <DialogTitle className="sr-only">Menu</DialogTitle>
                   <DialogClose
                     render={
                       <NavLink to="/" className="p-2">
@@ -170,7 +172,7 @@ export default function Navbar() {
           />
           <picture className="flex basis-full justify-center sm:basis-auto">
             <source media="(min-width: 40rem)" srcSet={sdscLogo} width={169} />
-            <img src={sdscLogoInline} alt="SDSC logo" width="254px" />
+            <img src={sdscLogoInline} alt="SDSC logo" width={254} />
           </picture>
           <img src={hugLogo} alt="HUG logo" className="w-28.75 sm:w-34.25" />
           <img

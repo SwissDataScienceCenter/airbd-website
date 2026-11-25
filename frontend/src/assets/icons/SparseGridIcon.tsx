@@ -1,14 +1,20 @@
-import { type LucideProps } from "lucide-react";
+import type { IconProps } from "./types";
 
-export default function SparseGridIcon({ size, ...props }: LucideProps) {
+export default function SparseGridIcon({
+  size = 24,
+  width,
+  height,
+  ...props
+}: IconProps) {
   return (
     <svg
-      width={props.width ?? size ?? "100%"}
-      height={props.height ?? size ?? "100%"}
+      xmlns="http://www.w3.org/2000/svg"
       viewBox="3.6 3.7 32.8 32.8"
       fill="none"
-      className={props.className}
-      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden={props["aria-label"] ? undefined : true}
+      {...props}
+      width={width ?? size}
+      height={height ?? size}
     >
       <path
         d="M10.1868 3.74554H3.64478V10.2876H10.1868V3.74554Z"

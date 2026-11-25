@@ -116,19 +116,14 @@
   }
 
   h2 {
-    font: var(--type-h2);
+    font: var(--type-label-md);
     color: var(--color-text-heading);
+    text-transform: uppercase;
   }
 
   h3 {
     font: var(--type-h3);
     color: var(--color-text-heading);
-  }
-
-  h4 {
-    font: var(--type-label-md);
-    color: var(--color-text-heading);
-    text-transform: uppercase;
   }
 
   p {
