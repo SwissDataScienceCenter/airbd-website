@@ -1,6 +1,7 @@
 {
   "name": "airbd-website",
   "private": true,
+  "license": "Apache-2.0",
   "devDependencies": {
     "husky": "^9.1.7"
   },
