@@ -1,0 +1,117 @@
+name: License compatibility check
+
+# Ensures every third-party dependency (npm and Go) that ships with the
+# application uses a license compatible with this project's Apache-2.0 license.
+# Only runtime dependencies are checked: npm devDependencies (build tooling)
+# are not distributed in the frontend image, so they are skipped. Keep any
+# library imported by app code in "dependencies", not "devDependencies".
+# The checks run the same commands as locally:
+#   frontend: npm run license-check  (allowlist in frontend/package.json)
+#   backend:  make check-licenses     (allowlist in backend/makefile)
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      npm: ${{ steps.filter.outputs.npm }}
+      go: ${{ steps.filter.outputs.go }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Detect dependency changes
+        id: filter
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          # No usable base (manual run, new branch): check everything
+          if ! git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null; then
+            echo "npm=true" >> "$GITHUB_OUTPUT"
+            echo "go=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          changed=$(git diff --name-only "$BASE_SHA...$HEAD_SHA")
+          workflow='^\.github/workflows/license-check\.yaml$'
+          if echo "$changed" | grep -qE "^frontend/package(-lock)?\.json$|$workflow"; then
+            echo "npm=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "npm=false" >> "$GITHUB_OUTPUT"
+          fi
+          if echo "$changed" | grep -qE "^backend/(go\.(mod|sum)|makefile)$|$workflow"; then
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  npm-licenses:
+    needs: changes
+    if: needs.changes.outputs.npm == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./frontend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+      - name: Check npm licenses
+        run: npm run license-check
+
+  go-licenses:
+    needs: changes
+    if: needs.changes.outputs.go == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./backend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - name: Report Go licenses
+        run: make report-licenses
+      - name: Check Go licenses
+        run: make check-licenses
+
+  # Required status check: passes when checks pass or are skipped (no dependency changes)
+  license-check-result:
+    name: license-check-result
+    needs: [changes, npm-licenses, go-licenses]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check results
+        env:
+          CHANGES_RESULT: ${{ needs.changes.result }}
+          NPM_RESULT: ${{ needs.npm-licenses.result }}
+          GO_RESULT: ${{ needs.go-licenses.result }}
+        run: |
+          echo "changes: $CHANGES_RESULT, npm: $NPM_RESULT, go: $GO_RESULT"
+          [ "$CHANGES_RESULT" = "success" ] || exit 1
+          [ "$NPM_RESULT" = "success" ] || [ "$NPM_RESULT" = "skipped" ] || exit 1
+          [ "$GO_RESULT" = "success" ] || [ "$GO_RESULT" = "skipped" ] || exit 1
