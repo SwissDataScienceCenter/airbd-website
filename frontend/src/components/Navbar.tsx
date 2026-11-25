@@ -17,12 +17,12 @@ import { Button } from "@/components/ui/button";
 import { Container } from "@/components/Container";
 import { useCallback, useEffect, useState } from "react";
 import { TextAlignJustify, X } from "lucide-react";
-import wyssLogo from "/00_wyss-center-official-logo-black.svg";
-import wyssLogoWhite from "/01_wyss-center-official-logo-white.svg";
-import cantonLogo from "/canton-of-geneva-white.svg";
-import hugLogo from "/hug-white.svg";
-import sdscLogo from "/sdsc-logo-white.svg";
-import sdscLogoInline from "/sdsc-logo-inline-white.svg";
+import wyssLogo from "/logo/wyss-center-black.svg";
+import wyssLogoWhite from "/logo/wyss-center-white.svg";
+import cantonLogo from "/logo/canton-of-geneva-white.svg";
+import hugLogo from "/logo/hug-white.svg";
+import sdscLogo from "/logo/sdsc-white.svg";
+import sdscLogoInline from "/logo/sdsc-inline-white.svg";
 
 export type NavigationSection = {
   title: string;

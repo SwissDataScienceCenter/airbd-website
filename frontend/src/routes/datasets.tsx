@@ -3,8 +3,8 @@ import type { Route } from "./+types/datasets";
 import { getDatasetsFacets } from "@/api/client";
 import type { getDatasetsFacetsResponse, filterParams } from "@/api/api.types";
 import { Container } from "@/components/Container";
-import DatasetTable from "@/components/DatasetTable";
-import DatasetFilter from "@/components/DatasetFilter";
+import DatasetTable from "@/components/datasets/DatasetTable";
+import DatasetFilter from "@/components/datasets/DatasetFilter";
 
 export function meta(_args: Route.MetaArgs) {
   return [

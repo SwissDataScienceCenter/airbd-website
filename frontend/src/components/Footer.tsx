@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import { Container } from "@/components/Container";
-import wyssLogo from "/00_wyss-center-official-logo-black.svg";
+import wyssLogo from "/logo/wyss-center-black.svg";
 import ButtonMailto from "@/components/ButtonMailto";
 import { Newspaper, User } from "lucide-react";
 

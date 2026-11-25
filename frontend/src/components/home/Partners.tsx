@@ -1,8 +1,8 @@
 import { Link } from "react-router";
-import wyssLogo from "/00_wyss-center-official-logo-black.svg";
-import cantonLogo from "/canton-of-geneva.svg";
-import hugLogo from "/hug.svg";
-import sdscLogo from "/sdsc-logo.svg";
+import wyssLogo from "/logo/wyss-center-black.svg";
+import cantonLogo from "/logo/canton-of-geneva.svg";
+import hugLogo from "/logo/hug.svg";
+import sdscLogo from "/logo/sdsc.svg";
 
 type partnerType = {
   name: string;
