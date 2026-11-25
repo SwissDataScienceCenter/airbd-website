@@ -15,7 +15,7 @@ export default function HandshakeIcon({ size, ...props }: LucideProps) {
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
-        stroke="#8A0194"
+        stroke={props.color || "currentColor"}
       />
     </svg>
   );

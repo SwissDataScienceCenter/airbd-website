@@ -13,6 +13,7 @@ import {
   DialogHeader,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
 import { Container } from "@/components/Container";
 import { useCallback, useEffect, useState } from "react";
 import { TextAlignJustify, X } from "lucide-react";
@@ -47,7 +48,7 @@ export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
 
   const handleResize = useCallback(() => {
-    if (window.innerWidth >= 768) setIsOpen(false);
+    if (window.innerWidth >= 640) setIsOpen(false);
   }, []);
 
   useEffect(() => {
@@ -104,7 +105,7 @@ export default function Navbar() {
                 <span className="sr-only">Menu</span>
               </DialogTrigger>
               <DialogContent
-                className="flex h-screen max-w-screen flex-col gap-10 rounded-none bg-chrome px-10 py-10"
+                className="inset-0 flex h-dvh max-w-screen translate-none flex-col gap-10 overflow-y-auto rounded-none bg-chrome px-10 py-10"
                 showCloseButton={false}
               >
                 <DialogHeader className="flex h-fit flex-row items-center justify-between">
@@ -119,7 +120,17 @@ export default function Navbar() {
                       </NavLink>
                     }
                   />
-                  <DialogClose render={<X />} className="cursor-pointer" />
+                  <DialogClose
+                    render={
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label="Close menu"
+                      >
+                        <X />
+                      </Button>
+                    }
+                  />
                 </DialogHeader>
                 <div className="flex flex-col items-start gap-4">
                   {navigationData.map((item) => (
@@ -150,24 +161,23 @@ export default function Navbar() {
           <span className="font-bold">B</span>rain <br />{" "}
           <span className="font-bold">D</span>ata Platform
         </div>
-        <div className="mb-5 flex flex-wrap items-center gap-10 border-x-0 border-t border-b-0 border-t-brand pt-2 ring-0 max-sm:hidden">
+        <div className="mb-1 flex flex-wrap items-center justify-center gap-10 border-x-0 border-t border-b-0 border-t-brand pt-2 ring-0 sm:justify-start">
           <span className="text-white type-h2">AI Hub</span>
-          <img src={wyssLogoWhite} alt="Wyss Center logo" width="208px" />
-          <img src={sdscLogo} alt="SDSC logo" width="169px" />
-          <img src={hugLogo} alt="HUG logo" width="137px" />
-          <img src={cantonLogo} alt="Canton of Geneva logo" width="121px" />
-        </div>
-
-        <div className="mb-1 flex flex-col items-center gap-10 border-x-0 border-t border-b-0 border-t-brand pt-2 ring-0 sm:hidden">
-          <div className="flex flex-row gap-10">
-            <span className="text-white type-h2">AI Hub</span>
-            <img src={wyssLogoWhite} alt="Wyss Center logo" width="136px" />
-          </div>
-          <img src={sdscLogoInline} alt="SDSC logo" width="254px" />
-          <div className="flex flex-row items-center gap-10">
-            <img src={hugLogo} alt="HUG logo" width="115px" />
-            <img src={cantonLogo} alt="Canton of Geneva logo" width="94px" />
-          </div>
+          <img
+            src={wyssLogoWhite}
+            alt="Wyss Center logo"
+            className="w-34 sm:w-52"
+          />
+          <picture className="flex basis-full justify-center sm:basis-auto">
+            <source media="(min-width: 40rem)" srcSet={sdscLogo} width={169} />
+            <img src={sdscLogoInline} alt="SDSC logo" width="254px" />
+          </picture>
+          <img src={hugLogo} alt="HUG logo" className="w-28.75 sm:w-34.25" />
+          <img
+            src={cantonLogo}
+            alt="Canton of Geneva logo"
+            className="w-23.5 sm:w-30.25"
+          />
         </div>
       </Container>
     </header>

@@ -8,14 +8,8 @@ import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Container, Section } from "@/components/Container";
 import ButtonMailto from "@/components/ButtonMailto";
-import wyssLogo from "/00_wyss-center-official-logo-black.svg";
-import cantonLogo from "/canton-of-geneva.svg";
-import hugLogo from "/hug.svg";
-import sdscLogo from "/sdsc-logo.svg";
-import Schema1 from "@/components/home/how-it-works/Schema1";
-import Schema1Md from "@/components/home/how-it-works/Schema1Md";
-import Schema1Sm from "@/components/home/how-it-works/Schema1Sm";
-import AirbdAtGlance from "@/components/home/airbd-at-glance/AirbdAtGlance";
+import AirbdAtGlance from "@/components/home/AirbdAtGlance";
+import Partners from "@/components/home/Partners";
 
 export function meta(_args: Route.MetaArgs) {
   return [
@@ -92,16 +86,35 @@ export default function Home() {
       <Section>
         <Container className="flex flex-col gap-6">
           <h4>How it works</h4>
-          <Schema1 className="max-lg:hidden" width="100%" height="100%" />
-          <Schema1Md
-            className="max-sm:hidden lg:hidden"
-            width="100%"
-            height="100%"
-          />
-          <Schema1Sm className="self-center sm:hidden" />
+          <picture>
+            <source
+              media="(min-width: 64rem)"
+              srcSet="/how-it-works/schema-lg.svg"
+              width={1322}
+              height={626}
+            />
+            <source
+              media="(min-width: 40rem)"
+              srcSet="/how-it-works/schema-md.svg"
+              width={974}
+              height={1228}
+            />
+            <img
+              src="/how-it-works/schema-sm.svg"
+              width={310}
+              height={1542}
+              alt="how AIR.BD works schema"
+              className="mx-auto h-auto max-w-full"
+            />
+          </picture>
         </Container>
       </Section>
-      <AirbdAtGlance />
+      <Section className="bg-highlight">
+        <Container className="flex flex-col gap-6">
+          <h4>AIR.BD at a glance</h4>
+          <AirbdAtGlance />
+        </Container>
+      </Section>
       <Section>
         <Container className="flex flex-col gap-4">
           <h4>Who is behind AIR.BD</h4>
@@ -125,116 +138,7 @@ export default function Home() {
             clinical brain data reach the clinic. Four organizations are behind
             AIR.BD.
           </p>
-          <div className="max-sm:hidden">
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Link
-                to="https://wysscenter.ch/"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <img src={wyssLogo} alt="Wyss Center logo" width="208px" />
-              </Link>
-              <Link
-                to="https://www.datascience.ch/"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <img src={sdscLogo} alt="SDSC logo" width="219px" />
-              </Link>
-              <Link
-                to="https://www.hug.ch/en"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <img src={hugLogo} alt="HUG logo" width="194px" />
-              </Link>
-              <Link
-                to="https://www.ge.ch/"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <img
-                  src={cantonLogo}
-                  alt="Canton of Geneva logo"
-                  width="132px"
-                />
-              </Link>
-            </div>
-            <div className="grid grid-cols-4 gap-4">
-              <p>
-                The <b>Wyss Center</b> develops and runs AIR.BD.
-              </p>
-              <p>
-                The <b>Swiss Data Science Center (SDSC)</b> develops AIR.BD with
-                the Wyss Center.
-              </p>
-              <p>
-                The <b>Geneva University Hospitals (HUG)</b> founded the AI Hub
-                with the Wyss Center and the Canton of Geneva.
-              </p>
-              <p>
-                The <b>Canton of Geneva</b> founded the AI Hub with the Wyss
-                Center and HUG.
-              </p>
-            </div>
-          </div>
-          <div className="mt-4 flex flex-col gap-10 sm:hidden">
-            <div className="flex flex-col gap-4">
-              <Link
-                to="https://wysscenter.ch/"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <img src={wyssLogo} alt="Wyss Center logo" width="208px" />
-              </Link>
-              <p>
-                The <b>Wyss Center</b> develops and runs AIR.BD.
-              </p>
-            </div>
-            <div className="flex flex-col gap-4">
-              <Link
-                to="https://www.datascience.ch/"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <img src={sdscLogo} alt="SDSC logo" width="219px" />
-              </Link>
-              <p>
-                The <b>Swiss Data Science Center (SDSC)</b> develops AIR.BD with
-                the Wyss Center.
-              </p>
-            </div>
-            <div className="flex flex-col gap-4">
-              <Link
-                to="https://www.hug.ch/en"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <img src={hugLogo} alt="HUG logo" width="194px" />
-              </Link>
-              <p>
-                The <b>Geneva University Hospitals (HUG)</b> founded the AI Hub
-                with the Wyss Center and the Canton of Geneva.
-              </p>
-            </div>
-            <div className="flex flex-col gap-4">
-              <Link
-                to="https://www.ge.ch/"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <img
-                  src={cantonLogo}
-                  alt="Canton of Geneva logo"
-                  width="132px"
-                />
-              </Link>
-              <p>
-                The <b>Canton of Geneva</b> founded the AI Hub with the Wyss
-                Center and HUG.
-              </p>
-            </div>
-          </div>
+          <Partners />
         </Container>
       </Section>
       <Section id="contact" className="bg-(--color-bg-surface)">
@@ -274,7 +178,7 @@ export default function Home() {
                   </span>
                 </CardContent>
               </Card>
-              <Card className="rounded-none border-x-0 border-t border-b-0 border-t-brand bg-transparent ring-0">
+              <Card className="rounded-none border-x-0 border-t border-b-0 border-t-brand bg-transparent ring-0 sm:border-b sm:border-b-brand">
                 <CardContent className="flex gap-2 type-body">
                   <span className="text-emphasis type-h3">3</span>
                   <span className="wrap-anywhere">
@@ -283,7 +187,7 @@ export default function Home() {
                   </span>
                 </CardContent>
               </Card>
-              <Card className="rounded-none border-x-0 border-t border-b-0 border-t-brand bg-transparent ring-0">
+              <Card className="rounded-none border-x-0 border-t border-b border-t-brand border-b-brand bg-transparent ring-0">
                 <CardContent className="flex gap-2 type-body">
                   <span className="text-emphasis type-h3">4</span>
                   <span className="wrap-anywhere">
@@ -291,8 +195,6 @@ export default function Home() {
                   </span>
                 </CardContent>
               </Card>
-              <Card className="rounded-none border-x-0 border-t border-b-0 border-t-brand bg-transparent ring-0" />
-              <Card className="rounded-none border-x-0 border-t border-b-0 border-t-brand bg-transparent ring-0 max-sm:hidden" />
             </div>
           </div>
         </Container>

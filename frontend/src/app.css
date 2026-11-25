@@ -109,6 +109,12 @@
     color: var(--color-text-heading);
   }
 
+  @media screen and (width < 40rem) {
+    h1 {
+      font: var(--type-h2);
+    }
+  }
+
   h2 {
     font: var(--type-h2);
     color: var(--color-text-heading);
@@ -133,11 +139,5 @@
   :focus-visible {
     outline: 2px solid transparent;
     box-shadow: var(--focus-ring);
-  }
-}
-
-@media screen and (width < 40rem) {
-  h1 {
-    font: var(--type-h2);
   }
 }
