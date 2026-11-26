@@ -42,12 +42,8 @@ export default function Datasets() {
   return (
     <Container className="flex flex-col justify-items-start gap-4">
       <h1>Datasets</h1>
-      <p>
-        Every dataset partner projects work with on AIR.BD. Each one&apos;s page
-        says what is in it, who is in it, whether it is ready for your work and
-        how to get access.
-      </p>
-      <div className="mb-4 flex flex-row gap-4">
+      <p>Every dataset partner projects work with on AIR.BD.</p>
+      <div className="flex flex-row gap-10">
         <div className="w-1/3">
           <DatasetFilter
             facets={facets}

@@ -36,7 +36,9 @@ function FieldSetCustom({
   return (
     facets[facetKey] && (
       <FieldSet>
-        <FieldLegend variant="label">{String(title).toUpperCase()}</FieldLegend>
+        <FieldLegend variant="label" className="text-emphasis">
+          {String(title).toUpperCase()}
+        </FieldLegend>
         <FieldGroup className="gap-3">
           {facets[facetKey].map((e) => (
             <Field orientation="horizontal" key={e.id}>
@@ -49,10 +51,11 @@ function FieldSetCustom({
               />
               <FieldLabel
                 htmlFor={`${facetKey}-${e.id}`}
-                className="font-normal"
+                className="flex justify-between font-normal"
                 defaultChecked
               >
-                {e.name} ({e.count})
+                <span>{e.name}</span>
+                <span>{e.count}</span>
               </FieldLabel>
             </Field>
           ))}
@@ -85,7 +88,11 @@ export default function DatasetFilter({
 
   return (
     <>
-      <Button onClick={() => onFilterChange({})} className="mb-4">
+      <Button
+        onClick={() => onFilterChange({})}
+        className="mb-4"
+        variant="outline"
+      >
         Reset Filters
       </Button>
       <FieldGroup className="w-full max-w-xs">

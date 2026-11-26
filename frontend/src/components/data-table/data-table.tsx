@@ -58,14 +58,17 @@ export function DataTable<TData extends RowData>({
   });
 
   return (
-    <div className="overflow-hidden rounded-md border">
-      <Table>
+    <div className="overflow-hidden">
+      <Table className="border-separate border-spacing-y-2">
         <TableHeader>
           {table.getHeaderGroups().map((headerGroup) => (
             <TableRow key={headerGroup.id}>
               {headerGroup.headers.map((header) => {
                 return (
-                  <TableHead key={header.id}>
+                  <TableHead
+                    key={header.id}
+                    className="text-(--color-text-secondary)"
+                  >
                     {header.isPlaceholder ? null : (
                       <table.FlexRender header={header} />
                     )}
@@ -87,6 +90,7 @@ export function DataTable<TData extends RowData>({
               <TableRow
                 key={row.id}
                 data-state={row.getIsSelected() && "selected"}
+                className="border-none [&:hover>td]:bg-(--color-bg-hover) [&>td]:bg-(--color-bg-surface) [&>td:first-child]:rounded-l-2xl [&>td:last-child]:rounded-r-2xl"
               >
                 {row.getVisibleCells().map((cell) => (
                   <TableCell key={cell.id}>

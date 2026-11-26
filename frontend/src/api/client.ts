@@ -7,6 +7,7 @@ import type {
   getDatasetsParams,
   getDatasetsResponse,
   getDatasetsFacetsResponse,
+  DatasetRecord,
 } from "./api.types";
 
 const baseUrl = (import.meta.env.VITE_API_URL || "/api/v1").replace(/\/+$/, "");
@@ -40,7 +41,7 @@ export async function getDatasets(
   }
 }
 
-export async function getDataset(id: string) {
+export async function getDataset(id: string): Promise<DatasetRecord | null> {
   if (process.env.NODE_ENV === "development") {
     return fakeDatasets.get(id);
   }
