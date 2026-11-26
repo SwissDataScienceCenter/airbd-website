@@ -52,7 +52,6 @@ function FieldSetCustom({
               <FieldLabel
                 htmlFor={`${facetKey}-${e.id}`}
                 className="flex justify-between font-normal"
-                defaultChecked
               >
                 <span>{e.name}</span>
                 <span>{e.count}</span>

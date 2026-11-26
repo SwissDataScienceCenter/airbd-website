@@ -9,7 +9,7 @@ export default [
   layout("layouts/main.tsx", [
     index("routes/home.tsx"),
     route("datasets", "routes/datasets.tsx"),
-    route("datasets/:datasetSlug", "routes/datasetInfo.tsx"),
+    route("datasets/:datasetId", "routes/datasetInfo.tsx"),
     route("privacy", "routes/privacy.tsx"),
     route("faq", "routes/faq.tsx"),
     route("security", "routes/security.tsx"),
