@@ -1,5 +1,5 @@
 import { NavLink } from "react-router";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 import {
   NavigationMenu,
   NavigationMenuItem,
@@ -155,7 +155,7 @@ export default function Navbar() {
             </Dialog>
           </div>
         </nav>
-        <div className="mt-20 mb-10 type-display-sm font-light text-white sm:type-display">
+        <div className="mt-20 mb-10 type-display-sm text-white sm:type-display">
           <span className="font-bold">AI-R</span>eady{" "}
           <span className="font-bold">B</span>rain <br />{" "}
           <span className="font-bold">D</span>ata Platform

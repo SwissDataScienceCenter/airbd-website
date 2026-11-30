@@ -299,25 +299,82 @@
   --space-18: calc(var(--spacing) * 18); /* 72px */
   --space-30: calc(var(--spacing) * 30); /* 120px */
 
-  /* Type · font shorthand: font: var(--type-h1) */
+  /* Type · each style is split into -size, -leading and -weight (read by the type-* utilities in app.css)
+     and recombined as a font shorthand: font: var(--type-h3) */
   --weight-light: 300;
   --weight-regular: 400;
   --weight-medium: 500;
   --weight-semibold: 600;
-  --type-display: 300 56px/62px var(--font); /* page title (56px provided) */
-  --type-display-sm: 300 39px/51px var(--font);
-  --type-h2: 400 28px/36px var(--font); /* section (28px provided) */
-  --type-h3: 400 24px/32px var(--font); /* card title: 24px so it counts as large text (3:1) on every background */
-  --type-lede: 300 22px/32px var(--font); /* [est] */
-  --type-body-lg: 400 18px/28px var(--font); /* [est] */
-  --type-body: 400 16px/24px var(--font); /* [est] */
-  --type-body-sm: 400 14px/20px var(--font); /* [est] */
-  --type-caption: 400 13px/20px var(--font); /* [est] */
-  --type-label: 600 14px/18px var(--font); /* uppercase (14px provided) */
-  --type-label-md: 600 16px/20px var(--font);
-  --type-button: 500 14px/20px var(--font); /* uppercase, all buttons */
-  --type-chip: 500 12px/16px var(--font); /* [est] */
-  --type-mono: 400 13px/20px var(--mono); /* IDs, code [est] */
+  --type-display-size: 56px;
+  --type-display-leading: 62px;
+  --type-display-weight: var(--weight-light);
+  --type-display: var(--type-display-weight)
+    var(--type-display-size)/var(--type-display-leading) var(--font); /* page title (56px provided) */
+  --type-display-sm-size: 39px;
+  --type-display-sm-leading: 51px;
+  --type-display-sm-weight: var(--weight-light);
+  --type-display-sm: var(--type-display-sm-weight)
+    var(--type-display-sm-size)/var(--type-display-sm-leading) var(--font);
+  --type-h2-size: 28px;
+  --type-h2-leading: 36px;
+  --type-h2-weight: var(--weight-regular);
+  --type-h2: var(--type-h2-weight) var(--type-h2-size)/var(--type-h2-leading)
+    var(--font); /* section (28px provided) */
+  --type-h3-size: 24px;
+  --type-h3-leading: 32px;
+  --type-h3-weight: var(--weight-regular);
+  --type-h3: var(--type-h3-weight) var(--type-h3-size)/var(--type-h3-leading)
+    var(--font); /* card title: 24px so it counts as large text (3:1) on every background */
+  --type-lede-size: 22px;
+  --type-lede-leading: 32px;
+  --type-lede-weight: var(--weight-light);
+  --type-lede: var(--type-lede-weight)
+    var(--type-lede-size)/var(--type-lede-leading) var(--font); /* [est] */
+  --type-body-lg-size: 18px;
+  --type-body-lg-leading: 28px;
+  --type-body-lg-weight: var(--weight-regular);
+  --type-body-lg: var(--type-body-lg-weight)
+    var(--type-body-lg-size)/var(--type-body-lg-leading) var(--font); /* [est] */
+  --type-body-size: 16px;
+  --type-body-leading: 24px;
+  --type-body-weight: var(--weight-regular);
+  --type-body: var(--type-body-weight)
+    var(--type-body-size)/var(--type-body-leading) var(--font); /* [est] */
+  --type-body-sm-size: 14px;
+  --type-body-sm-leading: 20px;
+  --type-body-sm-weight: var(--weight-regular);
+  --type-body-sm: var(--type-body-sm-weight)
+    var(--type-body-sm-size)/var(--type-body-sm-leading) var(--font); /* [est] */
+  --type-caption-size: 13px;
+  --type-caption-leading: 20px;
+  --type-caption-weight: var(--weight-regular);
+  --type-caption: var(--type-caption-weight)
+    var(--type-caption-size)/var(--type-caption-leading) var(--font); /* [est] */
+  --type-label-size: 14px;
+  --type-label-leading: 18px;
+  --type-label-weight: var(--weight-semibold);
+  --type-label: var(--type-label-weight)
+    var(--type-label-size)/var(--type-label-leading) var(--font); /* uppercase (14px provided) */
+  --type-label-md-size: 16px;
+  --type-label-md-leading: 20px;
+  --type-label-md-weight: var(--weight-semibold);
+  --type-label-md: var(--type-label-md-weight)
+    var(--type-label-md-size)/var(--type-label-md-leading) var(--font);
+  --type-button-size: 14px;
+  --type-button-leading: 20px;
+  --type-button-weight: var(--weight-medium);
+  --type-button: var(--type-button-weight)
+    var(--type-button-size)/var(--type-button-leading) var(--font); /* uppercase, all buttons */
+  --type-chip-size: 12px;
+  --type-chip-leading: 16px;
+  --type-chip-weight: var(--weight-medium);
+  --type-chip: var(--type-chip-weight)
+    var(--type-chip-size)/var(--type-chip-leading) var(--font); /* [est] */
+  --type-mono-size: 13px;
+  --type-mono-leading: 20px;
+  --type-mono-weight: var(--weight-regular);
+  --type-mono: var(--type-mono-weight)
+    var(--type-mono-size)/var(--type-mono-leading) var(--mono); /* IDs, code [est] */
   --tracking-label: 0.08em;
   --tracking-button: 0.06em;
 

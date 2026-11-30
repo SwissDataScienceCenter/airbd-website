@@ -49,64 +49,72 @@
   --color-link-hover: var(--airbd-link-hover);
   --color-rule: var(--color-border-default);
   --color-emphasis: var(--airbd-accent);
-  --font-display: var(--type-display);
 }
 
 @utility type-display {
-  font-size: 56px;
-  line-height: 62px;
+  font-size: var(--type-display-size);
+  line-height: var(--tw-leading, var(--type-display-leading));
+  font-weight: var(--tw-font-weight, var(--type-display-weight));
 }
 @utility type-display-sm {
-  font-size: 39px;
-  line-height: 51px;
+  font-size: var(--type-display-sm-size);
+  line-height: var(--tw-leading, var(--type-display-sm-leading));
+  font-weight: var(--tw-font-weight, var(--type-display-sm-weight));
 }
 @utility type-h2 {
-  font-size: 28px;
-  line-height: 36px;
+  font-size: var(--type-h2-size);
+  line-height: var(--tw-leading, var(--type-h2-leading));
+  font-weight: var(--tw-font-weight, var(--type-h2-weight));
 }
 @utility type-h3 {
-  font-size: 24px;
-  line-height: 32px;
+  font-size: var(--type-h3-size);
+  line-height: var(--tw-leading, var(--type-h3-leading));
+  font-weight: var(--tw-font-weight, var(--type-h3-weight));
 }
 @utility type-lede {
-  font-size: 22px;
-  line-height: 32px;
+  font-size: var(--type-lede-size);
+  line-height: var(--tw-leading, var(--type-lede-leading));
+  font-weight: var(--tw-font-weight, var(--type-lede-weight));
 }
 @utility type-body {
-  font-size: 16px;
-  line-height: 24px;
+  font-size: var(--type-body-size);
+  line-height: var(--tw-leading, var(--type-body-leading));
+  font-weight: var(--tw-font-weight, var(--type-body-weight));
 }
 @utility type-body-lg {
-  font-size: 18px;
-  line-height: 28px;
+  font-size: var(--type-body-lg-size);
+  line-height: var(--tw-leading, var(--type-body-lg-leading));
+  font-weight: var(--tw-font-weight, var(--type-body-lg-weight));
 }
 @utility type-body-sm {
-  font-size: 14px;
-  line-height: 20px;
+  font-size: var(--type-body-sm-size);
+  line-height: var(--tw-leading, var(--type-body-sm-leading));
+  font-weight: var(--tw-font-weight, var(--type-body-sm-weight));
 }
 @utility type-label {
-  font-size: 14px;
-  line-height: 18px;
+  font-size: var(--type-label-size);
+  line-height: var(--tw-leading, var(--type-label-leading));
+  font-weight: var(--tw-font-weight, var(--type-label-weight));
 }
 @utility type-label-md {
-  font-size: 16px;
-  line-height: 20px;
+  font-size: var(--type-label-md-size);
+  line-height: var(--tw-leading, var(--type-label-md-leading));
+  font-weight: var(--tw-font-weight, var(--type-label-md-weight));
 }
 @utility type-caption {
-  font-size: 13px;
-  line-height: 20px;
+  font-size: var(--type-caption-size);
+  line-height: var(--tw-leading, var(--type-caption-leading));
+  font-weight: var(--tw-font-weight, var(--type-caption-weight));
 }
 @utility type-button {
-  font-size: 14px;
-  line-height: 20px;
+  font-size: var(--type-button-size);
+  line-height: var(--tw-leading, var(--type-button-leading));
+  font-weight: var(--tw-font-weight, var(--type-button-weight));
 }
 @utility type-chip {
-  font-size: 12px;
-  line-height: 16px;
-}
-@utility type-mono {
-  font-size: 13px;
-  line-height: 20px;
+  font-size: var(--type-chip-size);
+  line-height: var(--tw-leading, var(--type-chip-leading));
+  font-weight: var(--tw-font-weight, var(--type-chip-weight));
 }
 
 @layer base {
@@ -121,7 +129,6 @@
   h1 {
     font: var(--type-display);
     color: var(--color-text-heading);
-    font-weight: var(--weight-light);
   }
 
   @media screen and (width < 40rem) {

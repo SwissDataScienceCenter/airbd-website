@@ -11,7 +11,7 @@ import { getDatasets } from "@/api/client";
 import { Link } from "react-router";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 import { type DataTableFeatures } from "@/components/data-table/data-table-features";
 import { DataTable } from "@/components/data-table/data-table";
 

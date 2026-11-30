@@ -1,4 +1,4 @@
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 import {
   Activity,
   Check,
@@ -68,21 +68,21 @@ export default function SecurityFeatures() {
         </p>
         <Badge
           variant="outline"
-          className="h-auto max-w-full border-none bg-(--color-status-waiting-bg) p-3 type-body font-normal break-words whitespace-normal text-(--color-status-waiting-text) [&>svg]:shrink-0"
+          className="h-auto max-w-full border-none bg-(--color-status-waiting-bg) p-3 type-body font-normal wrap-break-word whitespace-normal text-(--color-status-waiting-text) [&>svg]:shrink-0"
         >
           <Check data-icon="inline-start" />
           ISO 27001 certified
         </Badge>
         <Badge
           variant="outline"
-          className="h-auto max-w-full border-none bg-(--color-status-waiting-bg) p-3 type-body font-normal break-words whitespace-normal text-(--color-status-waiting-text) [&>svg]:shrink-0"
+          className="h-auto max-w-full border-none bg-(--color-status-waiting-bg) p-3 type-body font-normal wrap-break-word whitespace-normal text-(--color-status-waiting-text) [&>svg]:shrink-0"
         >
           <Check data-icon="inline-start" />
           Compliant with Swiss data protection law
         </Badge>
         <Badge
           variant="outline"
-          className="h-auto max-w-full border-none bg-(--color-status-waiting-bg) p-3 type-body font-normal break-words whitespace-normal text-(--color-status-waiting-text) [&>svg]:shrink-0"
+          className="h-auto max-w-full border-none bg-(--color-status-waiting-bg) p-3 type-body font-normal wrap-break-word whitespace-normal text-(--color-status-waiting-text) [&>svg]:shrink-0"
         >
           <Check data-icon="inline-start" />
           BioMedIT node Zurich

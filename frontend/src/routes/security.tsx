@@ -11,7 +11,7 @@ export function meta(_args: Route.MetaArgs) {
   ];
 }
 
-export default function Faq() {
+export default function Security() {
   return (
     <Container>
       <h1>Security</h1>

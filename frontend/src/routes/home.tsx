@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import type { Route } from "./+types/home";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
 import { Container, Section } from "@/components/Container";
 import AirbdAtGlance from "@/components/home/AirbdAtGlance";
@@ -28,7 +28,7 @@ export default function Home() {
             Need to analyze clinical brain data with partners, or build AI on
             it?
           </h1>
-          <p className="text-center type-body-lg font-medium sm:type-h3">
+          <p className="text-center type-body-lg sm:type-h3 sm:font-medium">
             Multicenter projects stall when data, compute and governance stay
             separate at each site. AIR.BD brings them together in one secure
             virtual research environment built for joint analysis and AI.

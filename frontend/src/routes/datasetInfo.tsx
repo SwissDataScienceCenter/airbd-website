@@ -1,6 +1,6 @@
 import type { Route } from "./+types/datasetInfo";
 import { Link } from "react-router";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 import { ArrowLeft } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { getDataset } from "@/api/client";
