@@ -1,15 +1,12 @@
 import { Link } from "react-router";
 import type { Route } from "./+types/home";
-import BrainNetworkIcon from "@/assets/icons/BrainNetworkIcon";
-import SparseGridIcon from "@/assets/icons/SparseGridIcon";
-import HandshakeIcon from "@/assets/icons/HandshakeIcon";
 import { cn } from "cn";
 import { buttonVariants } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Container, Section } from "@/components/Container";
-import ButtonMailto from "@/components/ButtonMailto";
 import AirbdAtGlance from "@/components/home/AirbdAtGlance";
 import Partners from "@/components/home/Partners";
+import WorkingWithAirbd from "@/components/home/WorkingWithAirbd";
+import SecurityFeatures from "@/components/home/SecurityFeatures";
 
 export function meta(_args: Route.MetaArgs) {
   return [
@@ -28,64 +25,47 @@ export default function Home() {
       <Section className="bg-highlight">
         <Container className="flex flex-col items-center gap-4">
           <h1 className="mb-2.5 text-center">
-            Need to share clinical brain data with partners, analyze it together
-            or develop AI on it, in a secure and governance-compliant way?
+            Need to analyze clinical brain data with partners, or build AI on
+            it?
           </h1>
-          <div className="grid gap-6 sm:grid-cols-3">
-            <Card className="rounded-none border-x-0 border-t-2 border-b-0 border-t-brand bg-transparent ring-0">
-              <CardContent className="flex flex-col items-center gap-2 sm:flex-row">
-                <BrainNetworkIcon size={50} className="text-emphasis" />
-                <span className="text-center type-body sm:text-start">
-                  Data shared with partners, for agreed purposes
-                </span>
-              </CardContent>
-            </Card>
-            <Card className="rounded-none border-x-0 border-t-2 border-b-0 border-t-brand bg-transparent ring-0">
-              <CardContent className="flex flex-col items-center gap-2 sm:flex-row">
-                <HandshakeIcon size={50} className="text-emphasis" />
-                <span className="text-center type-body sm:text-start">
-                  Collaborative analysis and AI development with
-                  high-performance computing
-                </span>
-              </CardContent>
-            </Card>
-            <Card className="rounded-none border-x-0 border-t-2 border-b-0 border-t-brand bg-transparent ring-0">
-              <CardContent className="flex flex-col items-center gap-2 sm:flex-row">
-                <SparseGridIcon size={50} />
-                <span className="text-center type-body sm:text-start">
-                  Governance-compliant access in a secure environment
-                </span>
-              </CardContent>
-            </Card>
-          </div>
-          <p className="text-center type-body-lg">
-            Multicentre science stalls when every partner keeps its data, its
-            compute and its governance to itself. AIR.BD brings them into one
-            virtual research environment, so partners can collect data, analyze
-            it and train AI models on it together.
+          <p className="text-center type-body-lg font-medium sm:type-h3">
+            Multicenter projects stall when data, compute and governance stay
+            separate at each site. AIR.BD brings them together in one secure
+            virtual research environment built for joint analysis and AI.
           </p>
           <div className="mt-3 flex flex-col items-center gap-3 sm:flex-row">
             <Link
               to="/#contact"
-              className={cn(buttonVariants(), "h-10 px-4 type-button")}
-            >
-              Get in touch
-            </Link>
-            <Link
-              to="/datasets"
               className={cn(
-                buttonVariants({ variant: "outline" }),
-                "h-10 px-4 type-button",
+                buttonVariants(),
+                "h-10 px-8 type-button uppercase",
               )}
             >
-              Browse the datasets
+              Get in touch
             </Link>
           </div>
         </Container>
       </Section>
-      <Section id="how-it-works">
+      <Section id="datasets">
         <Container className="flex flex-col gap-6">
-          <h2>How it works</h2>
+          <h2>Datasets</h2>
+          <AirbdAtGlance />
+          <p className="type-body-lg">
+            Our datasets span a broad range of modalities, including brain
+            activity, imaging, physiology, behavior, and real-world recordings,
+            providing comprehensive insights into human function across diverse
+            contexts.
+          </p>
+          <p>
+            <Link to="/datasets" className="underline">
+              Browse datasets &rarr;
+            </Link>
+          </p>
+        </Container>
+      </Section>
+      <Section id="overview" className="bg-highlight">
+        <Container className="flex flex-col gap-6">
+          <h2>Overview</h2>
           <picture>
             <source
               media="(min-width: 64rem)"
@@ -107,96 +87,42 @@ export default function Home() {
               className="mx-auto h-auto max-w-full"
             />
           </picture>
+          <p>
+            Have a question?{" "}
+            <Link to="/faq" className="underline">
+              Find answers in our FAQ &rarr;
+            </Link>
+          </p>
         </Container>
       </Section>
-      <Section className="bg-highlight">
+      <Section id="security" className="bg-emphasis">
         <Container className="flex flex-col gap-6">
-          <h2>AIR.BD at a glance</h2>
-          <AirbdAtGlance />
+          <h2 className="text-white">Security</h2>
+          <SecurityFeatures />
+          <p>
+            <Link to="/security" className="text-white underline">
+              Security and governance in detail &rarr;
+            </Link>
+          </p>
         </Container>
       </Section>
       <Section>
         <Container className="flex flex-col gap-4">
           <h2>Who is behind AIR.BD</h2>
           <p className="type-body-lg">
-            <b>AIR.BD</b> is the platform of the <b>AI-R</b>eady <b>B</b>rain{" "}
-            <b>D</b>
-            ata Alliance, one of the programs of the{" "}
-            <Link
-              to="https://wysscenter.ch/ai-hub/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline"
-            >
-              AI Hub
-            </Link>
-            , Geneva&apos;s hub for AI in care, health and neurotechnology.
-          </p>
-          <p>
-            The alliance brings clinical brain research and AI development
-            together on shared data, so that the analyzes and AI models built on
-            clinical brain data reach the clinic. Four organizations are behind
-            AIR.BD.
+            <b>AIR.BD</b> is the <b>AI-R</b>eady <b>B</b>rain <b>D</b>
+            ata Platform of the AI Hub. The alliance brings clinical brain
+            research and AI development together on shared data, so that the
+            analyzes and AI models built on clinical brain data reach the
+            clinic. Four organizations are behind AIR.BD.
           </p>
           <Partners />
         </Container>
       </Section>
       <Section id="contact" className="bg-(--color-bg-surface)">
         <Container className="flex flex-col gap-4">
-          <h2>How working with AIR.BD starts</h2>
-          <div className="flex flex-col gap-8 sm:flex-row">
-            <div className="flex flex-col gap-4 sm:w-1/3">
-              <p>
-                <b>Planning a new study?</b>
-                <br />
-                Get in touch with us first, and then name AIR.BD in your ethics
-                application. We can support your application.
-              </p>
-              <ButtonMailto
-                label="Get in touch"
-                email="airbd@wysscenter.ch"
-                className={cn(buttonVariants(), "h-10 w-fit px-4 type-button")}
-              />
-            </div>
-            <div className="grid gap-x-8 sm:w-2/3 sm:grid-cols-2">
-              <Card className="rounded-none border-x-0 border-t border-b-0 border-t-brand bg-transparent ring-0">
-                <CardContent className="flex gap-2 type-body">
-                  <span className="text-emphasis type-h3">1</span>
-                  <span className="wrap-anywhere">
-                    <b>Write to us</b> at{" "}
-                    <ButtonMailto email="airbd@wysscenter.ch" /> with the
-                    project you have in mind.
-                  </span>
-                </CardContent>
-              </Card>
-              <Card className="rounded-none border-x-0 border-t border-b-0 border-t-brand bg-transparent ring-0">
-                <CardContent className="flex gap-2 type-body">
-                  <span className="text-emphasis type-h3">2</span>
-                  <span className="wrap-anywhere">
-                    <b>Agree on the project.</b> The AIR.BD manager agrees it
-                    with you: its partners, and the data each brings.
-                  </span>
-                </CardContent>
-              </Card>
-              <Card className="rounded-none border-x-0 border-t border-b-0 border-t-brand bg-transparent ring-0 sm:border-b sm:border-b-brand">
-                <CardContent className="flex gap-2 type-body">
-                  <span className="text-emphasis type-h3">3</span>
-                  <span className="wrap-anywhere">
-                    <b>Set up access,</b> in two meetings with the AIR.BD
-                    operator.
-                  </span>
-                </CardContent>
-              </Card>
-              <Card className="rounded-none border-x-0 border-t border-b border-t-brand border-b-brand bg-transparent ring-0">
-                <CardContent className="flex gap-2 type-body">
-                  <span className="text-emphasis type-h3">4</span>
-                  <span className="wrap-anywhere">
-                    <b>Start working.</b>
-                  </span>
-                </CardContent>
-              </Card>
-            </div>
-          </div>
+          <h2>Interested in working with AIR.BD?</h2>
+          <WorkingWithAirbd />
         </Container>
       </Section>
     </>
