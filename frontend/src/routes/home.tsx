@@ -36,10 +36,7 @@ export default function Home() {
           <div className="mt-3 flex flex-col items-center gap-3 sm:flex-row">
             <Link
               to="/#contact"
-              className={cn(
-                buttonVariants(),
-                "h-10 px-8 type-button uppercase",
-              )}
+              className={cn(buttonVariants(), "h-10 px-8 type-button")}
             >
               Get in touch
             </Link>
@@ -47,7 +44,7 @@ export default function Home() {
         </Container>
       </Section>
       <Section id="datasets">
-        <Container className="flex flex-col gap-6">
+        <Container className="flex flex-col gap-4">
           <h2>Datasets</h2>
           <AirbdAtGlance />
           <p className="type-body-lg">
@@ -64,7 +61,7 @@ export default function Home() {
         </Container>
       </Section>
       <Section id="overview" className="bg-highlight">
-        <Container className="flex flex-col gap-6">
+        <Container className="flex flex-col gap-4">
           <h2>Overview</h2>
           <picture>
             <source
@@ -87,23 +84,23 @@ export default function Home() {
               className="mx-auto h-auto max-w-full"
             />
           </picture>
-          <p>
+          {/* <p>
             Have a question?{" "}
             <Link to="/faq" className="underline">
               Find answers in our FAQ &rarr;
             </Link>
-          </p>
+          </p> */}
         </Container>
       </Section>
       <Section id="security" className="bg-emphasis">
-        <Container className="flex flex-col gap-6">
+        <Container className="flex flex-col gap-4">
           <h2 className="text-white">Security</h2>
           <SecurityFeatures />
-          <p>
+          {/* <p>
             <Link to="/security" className="text-white underline">
               Security and governance in detail &rarr;
             </Link>
-          </p>
+          </p> */}
         </Container>
       </Section>
       <Section>

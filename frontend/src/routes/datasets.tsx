@@ -79,14 +79,14 @@ export default function Datasets() {
   }, [filter]);
 
   return (
-    <Container className="flex flex-col justify-items-start gap-4">
+    <Container className="flex flex-col gap-4">
       <h1>Datasets</h1>
       <p>Every dataset partner projects work with on AIR.BD.</p>
       {datasetsError && <CustomAlert title={datasetsError} />}
       {facetsError && <CustomAlert title={facetsError} />}
-      <div className="flex flex-row gap-10">
+      <div className="flex flex-col gap-8 sm:flex-row">
         {!facetsError && (
-          <div className="w-1/3">
+          <div className="pr-6 sm:w-1/3">
             <DatasetFilter
               facets={facets}
               filter={filter}
@@ -95,7 +95,10 @@ export default function Datasets() {
           </div>
         )}
         {!datasetsError && (
-          <div className={cn(!facetsError && "w-2/3")}>
+          <div className={cn(!facetsError && "sm:w-2/3")}>
+            <p>
+              Results: <b>{datasets.results.length} datasets</b>
+            </p>
             <DatasetTable datasets={datasets} loading={loading} />
           </div>
         )}

@@ -110,6 +110,7 @@
   font-size: var(--type-button-size);
   line-height: var(--tw-leading, var(--type-button-leading));
   font-weight: var(--tw-font-weight, var(--type-button-weight));
+  text-transform: uppercase;
 }
 @utility type-chip {
   font-size: var(--type-chip-size);
@@ -156,4 +157,32 @@
     outline: 2px solid transparent;
     box-shadow: var(--focus-ring);
   }
+}
+
+/* Color gradients */
+:root {
+  --horizontal-gradient: linear-gradient(
+    90deg,
+    rgb(75, 0, 79) 0%,
+    rgba(75, 0, 79, 0.97) 34%,
+    rgba(75, 0, 79, 0.45) 62%,
+    rgba(75, 0, 79, 0.25) 100%
+  );
+  --header-vertical-gradient: linear-gradient(
+    180deg,
+    rgb(75, 0, 79) 0%,
+    rgba(75, 0, 79, 0.97) 17%,
+    rgba(75, 0, 79, 0.45) 31%,
+    rgba(75, 0, 79, 0.25) 50%,
+    rgba(75, 0, 79, 0.45) 69%,
+    rgba(75, 0, 79, 0.97) 83%,
+    rgb(75, 0, 79) 100%
+  );
+  --footer-vertical-gradient: linear-gradient(
+    180deg,
+    rgb(75, 0, 79) 0%,
+    rgba(75, 0, 79, 0.97) 34%,
+    rgba(75, 0, 79, 0.45) 62%,
+    rgba(75, 0, 79, 0.25) 100%
+  );
 }

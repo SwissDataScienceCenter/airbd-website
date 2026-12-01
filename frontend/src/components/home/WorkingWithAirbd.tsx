@@ -79,10 +79,7 @@ export default function WorkingWithAirbd() {
         <ButtonMailto
           label="Get in touch"
           email="airbd@wysscenter.ch"
-          className={cn(
-            buttonVariants(),
-            "h-10 w-fit px-8 type-button uppercase",
-          )}
+          className={cn(buttonVariants(), "h-10 w-fit px-8 type-button")}
         />
       </div>
       <div className="grid gap-x-8 sm:w-2/3 sm:grid-cols-2 lg:w-3/4 lg:grid-cols-4">

@@ -25,6 +25,7 @@ interface DataTableProps<TData extends RowData> {
   initialSorting?: SortingState;
   visibility?: ColumnVisibilityState;
   loading?: boolean;
+  renderMobileRow?: (data: TData) => React.ReactNode;
 }
 
 export function DataTable<TData extends RowData>({
@@ -33,6 +34,7 @@ export function DataTable<TData extends RowData>({
   initialSorting,
   visibility,
   loading,
+  renderMobileRow,
 }: DataTableProps<TData>) {
   const [sorting, setSorting] = useState<SortingState>(initialSorting ?? []);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
@@ -56,52 +58,74 @@ export function DataTable<TData extends RowData>({
       globalFilter,
     },
   });
+  const rows = table.getRowModel().rows;
+  const isEmpty = rows.length === 0;
 
   return (
     <div className="overflow-hidden">
-      <Table className="border-separate border-spacing-y-2">
-        <TableHeader>
-          {table.getHeaderGroups().map((headerGroup) => (
-            <TableRow key={headerGroup.id}>
-              {headerGroup.headers.map((header) => {
-                return (
-                  <TableHead
-                    key={header.id}
-                    className="type-body-sm font-normal text-(--color-text-secondary)"
-                  >
-                    {header.isPlaceholder ? null : (
-                      <table.FlexRender header={header} />
-                    )}
-                  </TableHead>
-                );
-              })}
-            </TableRow>
-          ))}
-        </TableHeader>
-        <TableBody>
-          {loading || table.getRowModel().rows?.length == 0 ? (
-            <TableRow>
-              <TableCell colSpan={columns.length} className="h-24 text-center">
-                {loading ? "Loading datasets ..." : "No results."}
-              </TableCell>
-            </TableRow>
+      {renderMobileRow && (
+        <div className="sm:hidden">
+          {loading || isEmpty ? (
+            <p className="flex h-24 items-center">
+              {loading ? "Loading datasets ..." : "No results."}
+            </p>
           ) : (
-            table.getRowModel().rows.map((row) => (
-              <TableRow
-                key={row.id}
-                data-state={row.getIsSelected() && "selected"}
-                className="border-none [&:hover>td]:bg-(--color-bg-hover) [&>td]:bg-(--color-bg-surface) [&>td:first-child]:rounded-l-2xl [&>td:last-child]:rounded-r-2xl"
-              >
-                {row.getVisibleCells().map((cell) => (
-                  <TableCell key={cell.id}>
-                    <table.FlexRender cell={cell} />
-                  </TableCell>
-                ))}
-              </TableRow>
-            ))
+            <ul className="wrap-anywhere">
+              {rows.map((row) => (
+                <li key={row.id}>{renderMobileRow(row.original)}</li>
+              ))}
+            </ul>
           )}
-        </TableBody>
-      </Table>
+        </div>
+      )}
+      <div className={renderMobileRow ? "hidden sm:block" : undefined}>
+        <Table className="border-separate border-spacing-y-2">
+          <TableHeader className="max-sm:hidden">
+            {table.getHeaderGroups().map((headerGroup) => (
+              <TableRow key={headerGroup.id}>
+                {headerGroup.headers.map((header) => {
+                  return (
+                    <TableHead
+                      key={header.id}
+                      className="type-body-sm font-normal text-(--color-text-secondary)"
+                    >
+                      {header.isPlaceholder ? null : (
+                        <table.FlexRender header={header} />
+                      )}
+                    </TableHead>
+                  );
+                })}
+              </TableRow>
+            ))}
+          </TableHeader>
+          <TableBody>
+            {loading || isEmpty ? (
+              <TableRow>
+                <TableCell
+                  colSpan={columns.length}
+                  className="h-24 sm:text-center"
+                >
+                  {loading ? "Loading datasets ..." : "No results."}
+                </TableCell>
+              </TableRow>
+            ) : (
+              rows.map((row) => (
+                <TableRow
+                  key={row.id}
+                  data-state={row.getIsSelected() && "selected"}
+                  className="border-none [&:hover>td]:bg-(--color-bg-hover) [&>td]:bg-(--color-bg-surface) [&>td:first-child]:rounded-l-2xl [&>td:last-child]:rounded-r-2xl"
+                >
+                  {row.getVisibleCells().map((cell) => (
+                    <TableCell key={cell.id}>
+                      <table.FlexRender cell={cell} />
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </div>
     </div>
   );
 }

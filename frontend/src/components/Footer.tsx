@@ -6,7 +6,7 @@ import { Newspaper, User } from "lucide-react";
 
 export default function Footer() {
   return (
-    <footer className="h-fit bg-emphasis bg-[linear-gradient(180deg,#4B004F_0%,rgba(75,0,79,0.97)_34%,rgba(75,0,79,0.45)_62%,rgba(75,0,79,0.25)_100%)] sm:bg-[linear-gradient(90deg,#4B004F_0%,rgba(75,0,79,0.97)_34%,rgba(75,0,79,0.45)_62%,rgba(75,0,79,0.25)_100%)]">
+    <footer className="h-fit bg-emphasis bg-(image:--footer-vertical-gradient) sm:bg-(image:--horizontal-gradient)">
       <Container className="py-10">
         <div className="flex flex-col gap-5 text-white sm:flex-row">
           <div className="flex flex-col gap-5">

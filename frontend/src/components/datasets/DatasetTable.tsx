@@ -5,6 +5,7 @@ import { Link } from "react-router";
 import { type DataTableFeatures } from "@/components/data-table/data-table-features";
 import { DataTable } from "@/components/data-table/data-table";
 import { ageRangeLabel } from "@/components/datasets/utils";
+import DatasetCard from "@/components/datasets/DatasetCard";
 
 // Use `accessor` for data columns and `display` for columns without one.
 const columnHelper = createColumnHelper<DataTableFeatures, DatasetRecord>();
@@ -53,11 +54,11 @@ export default function DatasetTable({
   loading: boolean;
 }) {
   return (
-    <>
-      <p>
-        Results: <b>{datasets.results.length} datasets</b>
-      </p>
-      <DataTable columns={columns} data={datasets.results} loading={loading} />
-    </>
+    <DataTable
+      columns={columns}
+      data={datasets.results}
+      loading={loading}
+      renderMobileRow={(dataset) => <DatasetCard dataset={dataset} tableView />}
+    />
   );
 }
