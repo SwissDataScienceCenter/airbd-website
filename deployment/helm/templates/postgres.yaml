@@ -1,0 +1,137 @@
+{{- if .Values.postgres.bundled.enabled -}}
+{{- $p := .Values.postgres -}}
+{{- $b := $p.bundled -}}
+{{- $name := include "airbd.postgres.fullname" . -}}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "airbd.componentLabels" (list . "postgres") | nindent 4 }}
+spec:
+  clusterIP: None
+  selector:
+    {{- include "airbd.componentSelectorLabels" (list . "postgres") | nindent 4 }}
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: postgres
+      protocol: TCP
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "airbd.componentLabels" (list . "postgres") | nindent 4 }}
+spec:
+  serviceName: {{ $name }}
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "airbd.componentSelectorLabels" (list . "postgres") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "airbd.componentLabels" (list . "postgres") | nindent 8 }}
+      annotations:
+        checksum/db-secret: {{ include (print $.Template.BasePath "/db-secret.yaml") . | sha256sum }}
+    spec:
+      automountServiceAccountToken: false
+      # uid/gid 70 is the postgres user in the alpine image.
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 70
+        runAsGroup: 70
+        fsGroup: 70
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: postgres
+          image: "{{ $b.image.repository }}:{{ $b.image.tag }}"
+          imagePullPolicy: {{ $b.image.pullPolicy }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          env:
+            - name: POSTGRES_DB
+              value: {{ $p.database | quote }}
+            - name: POSTGRES_USER
+              value: {{ $p.user | quote }}
+            - name: POSTGRES_PASSWORD_FILE
+              value: /run/secrets/db/password
+            - name: POSTGRES_HOST_AUTH_METHOD
+              value: scram-sha-256
+          ports:
+            - name: postgres
+              containerPort: 5432
+              protocol: TCP
+          startupProbe:
+            exec:
+              command: ["pg_isready", "-h", "127.0.0.1", "-d", {{ $p.database | quote }}, "-U", {{ $p.user | quote }}]
+            periodSeconds: 5
+            failureThreshold: 30
+          livenessProbe:
+            exec:
+              command: ["pg_isready", "-h", "127.0.0.1", "-d", {{ $p.database | quote }}, "-U", {{ $p.user | quote }}]
+            periodSeconds: 20
+            timeoutSeconds: 5
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-h", "127.0.0.1", "-d", {{ $p.database | quote }}, "-U", {{ $p.user | quote }}]
+            periodSeconds: 10
+            timeoutSeconds: 5
+          volumeMounts:
+            # postgres:18 images keep data under /var/lib/postgresql/<major>/docker
+            - name: data
+              mountPath: /var/lib/postgresql
+            - name: run
+              mountPath: /var/run/postgresql
+            - name: tmp
+              mountPath: /tmp
+            - name: db-password
+              mountPath: /run/secrets/db
+              readOnly: true
+          {{- with $b.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+      volumes:
+        - name: run
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
+        - name: db-password
+          secret:
+            secretName: {{ include "airbd.postgres.secretName" . }}
+            defaultMode: 0400
+            items:
+              - key: {{ include "airbd.postgres.secretKey" . }}
+                path: password
+      {{- with $b.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $b.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $b.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes:
+          {{- toYaml $b.persistence.accessModes | nindent 10 }}
+        {{- with $b.persistence.storageClass }}
+        storageClassName: {{ . | quote }}
+        {{- end }}
+        resources:
+          requests:
+            storage: {{ $b.persistence.size }}
+{{- end }}

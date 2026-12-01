@@ -1,0 +1,12 @@
+AIR.BD has been deployed.
+
+{{- if .Values.ingress.enabled }}
+  Site: http{{ if .Values.ingress.tls }}s{{ end }}://{{ .Values.ingress.host }}/
+  API:  http{{ if .Values.ingress.tls }}s{{ end }}://{{ .Values.ingress.host }}/api/v1/
+{{- else }}
+  Ingress is disabled. Port-forward to test:
+    kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "airbd.fullname" . }}-frontend 3000:{{ .Values.frontend.service.port }}
+{{- end }}
+
+Database: {{ include "airbd.postgres.host" . }}:{{ include "airbd.postgres.port" . }}/{{ .Values.postgres.database }}{{ if .Values.postgres.bundled.enabled }} (bundled, single instance — not intended for production){{ end }}
+Password secret: {{ include "airbd.postgres.secretName" . }} (key: {{ include "airbd.postgres.secretKey" . }})

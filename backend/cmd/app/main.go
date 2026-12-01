@@ -89,7 +89,9 @@ func run() error {
 		return fmt.Errorf("initializing datasets handler: %w", err)
 	}
 
-	oapi.RegisterHandlers(e, datasetsHandler)
+	// Public API is served under /api/v1 (matches servers.url in apispec.yaml)
+	// so that ingresses/proxies can route without rewriting paths.
+	oapi.RegisterHandlersWithBaseURL(e, datasetsHandler, "/api/v1")
 
 	// Start public server.
 	go func() {

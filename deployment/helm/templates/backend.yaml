@@ -1,0 +1,120 @@
+{{- $c := .Values.backend -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "airbd.fullname" . }}-backend
+  labels:
+    {{- include "airbd.componentLabels" (list . "backend") | nindent 4 }}
+spec:
+  replicas: {{ $c.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "airbd.componentSelectorLabels" (list . "backend") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "airbd.componentLabels" (list . "backend") | nindent 8 }}
+      annotations:
+        checksum/db-secret: {{ include (print $.Template.BasePath "/db-secret.yaml") . | sha256sum }}
+        {{- with $c.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      automountServiceAccountToken: false
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: backend
+          image: "{{ $c.image.repository }}:{{ $c.image.tag | default $.Chart.AppVersion }}"
+          imagePullPolicy: {{ $c.image.pullPolicy }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          env:
+            - name: POSTGRES_HOST
+              value: {{ include "airbd.postgres.host" . | quote }}
+            - name: POSTGRES_PORT
+              value: {{ include "airbd.postgres.port" . | quote }}
+            - name: POSTGRES_DB
+              value: {{ .Values.postgres.database | quote }}
+            - name: POSTGRES_USER
+              value: {{ .Values.postgres.user | quote }}
+            - name: POSTGRES_PASSWORD_FILE
+              value: /run/secrets/db/password
+            {{- with $c.env }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          ports:
+            - name: http
+              containerPort: {{ $c.port }}
+              protocol: TCP
+            - name: internal
+              containerPort: {{ $c.internalPort }}
+              protocol: TCP
+          # The backend waits up to 30 s for the DB and then runs migrations
+          # before serving; /ready only exists after that.
+          startupProbe:
+            httpGet:
+              path: /health
+              port: internal
+            periodSeconds: 5
+            failureThreshold: 12
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: internal
+            periodSeconds: 30
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: internal
+            periodSeconds: 10
+            timeoutSeconds: 5
+          volumeMounts:
+            - name: db-password
+              mountPath: /run/secrets/db
+              readOnly: true
+          {{- with $c.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+      volumes:
+        - name: db-password
+          secret:
+            secretName: {{ include "airbd.postgres.secretName" . }}
+            defaultMode: 0400
+            items:
+              - key: {{ include "airbd.postgres.secretKey" . }}
+                path: password
+      {{- with $c.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $c.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $c.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "airbd.fullname" . }}-backend
+  labels:
+    {{- include "airbd.componentLabels" (list . "backend") | nindent 4 }}
+spec:
+  type: {{ $c.service.type }}
+  selector:
+    {{- include "airbd.componentSelectorLabels" (list . "backend") | nindent 4 }}
+  ports:
+    - name: http
+      port: {{ $c.service.port }}
+      targetPort: http
+      protocol: TCP

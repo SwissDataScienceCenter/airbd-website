@@ -159,6 +159,42 @@ To remove the Docker Swarm cluster configuration:
 ./scripts/swarm-down.sh
 ```
 
+## Kubernetes (Helm)
+
+A Helm chart lives in [./helm](./helm). It deploys the frontend, the backend and (optionally) a single-instance PostgreSQL. HTTP(S) terminates at the cluster's ingress controller, so Traefik is not part of the chart. The Ingress routes `/api/v1` to the backend (which serves the API under that prefix) and everything else to the frontend.
+
+Create a pull secret for the private GHCR images:
+
+```bash
+kubectl create secret docker-registry ghcr-pull --docker-server=ghcr.io \
+  --docker-username=YOUR_GITHUB_USERNAME --docker-password="$(cat YOUR_GITHUB_TOKEN_FILE.PAT)"
+```
+
+Install with the bundled database (dev/test):
+
+```bash
+helm upgrade --install airbd ./helm \
+  --set 'imagePullSecrets[0].name=ghcr-pull' \
+  --set ingress.className=traefik \
+  --set ingress.host=airbd.example.org \
+  --set postgres.bundled.enabled=true
+```
+
+The DB password is generated once into the `<fullname>-db` Secret (`airbd-db` for a release named `airbd`) and kept across upgrades and uninstalls.
+
+Install against an external database:
+
+```bash
+kubectl create secret generic airbd-db --from-literal=password='...'
+helm upgrade --install airbd ./helm \
+  --set 'imagePullSecrets[0].name=ghcr-pull' \
+  --set ingress.host=airbd.example.org \
+  --set postgres.external.host=db.example.org \
+  --set postgres.auth.existingSecret=airbd-db
+```
+
+See [./helm/values.yaml](./helm/values.yaml) for all options (image tags, TLS, resources, scheduling). Database migrations are applied by the backend on startup.
+
 ## Useful notes
 
 - The deployment script automatically renders any `.template` files using environment variables before starting the stack.
