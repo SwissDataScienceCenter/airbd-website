@@ -67,7 +67,7 @@ export function DataTable<TData extends RowData>({
                 return (
                   <TableHead
                     key={header.id}
-                    className="text-(--color-text-secondary)"
+                    className="type-body-sm font-normal text-(--color-text-secondary)"
                   >
                     {header.isPlaceholder ? null : (
                       <table.FlexRender header={header} />

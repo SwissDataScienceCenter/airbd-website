@@ -65,8 +65,8 @@ describe("API client", () => {
     stubBrowser(() => new Response(null, { status: 500 }));
     const { getDatasets, getDataset, getDatasetsFacets } = await loadClient();
 
-    await expect(getDatasets()).resolves.toEqual({ results: [] });
-    await expect(getDataset("123")).resolves.toBeNull();
-    await expect(getDatasetsFacets()).resolves.toEqual({});
+    await expect(getDatasets()).rejects.toThrow(Error);
+    await expect(getDataset("123")).rejects.toThrow(Error);
+    await expect(getDatasetsFacets()).rejects.toThrow(Error);
   });
 });

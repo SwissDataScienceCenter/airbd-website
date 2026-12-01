@@ -1,12 +1,6 @@
 "use client";
-import { useState, useEffect } from "react";
 import { createColumnHelper } from "@tanstack/react-table";
-import {
-  type DatasetRecord,
-  type getDatasetsResponse,
-  type filterParams,
-} from "@/api/api.types";
-import { getDatasets } from "@/api/client";
+import type { DatasetRecord, getDatasetsResponse } from "@/api/api.types";
 import { Link } from "react-router";
 import { type DataTableFeatures } from "@/components/data-table/data-table-features";
 import { DataTable } from "@/components/data-table/data-table";
@@ -20,13 +14,14 @@ const columns = columnHelper.columns([
     id: "dataset",
     header: "Dataset",
     cell: ({ row }) => (
-      <div className="flex flex-col items-start">
-        <Link to={`/datasets/${row.original.id}`} className="type-body">
-          <span className="font-bold">{row.original.title}</span>
+      <div className="flex flex-col items-start gap-2">
+        <Link
+          to={`/datasets/${row.original.id}`}
+          className="type-body font-bold"
+        >
+          {row.original.title}
         </Link>
-        <div className="text-muted-foreground type-caption">
-          {row.original.organizations?.join(", ")}
-        </div>
+        <div>{row.original.organizations?.join(", ")}</div>
       </div>
     ),
   }),
@@ -51,36 +46,17 @@ const columns = columnHelper.columns([
 ]);
 
 export default function DatasetTable({
-  filter = {},
+  datasets,
+  loading,
 }: {
-  filter: filterParams;
+  datasets: getDatasetsResponse;
+  loading: boolean;
 }) {
-  const [datasets, setDatasets] = useState<getDatasetsResponse>({
-    results: [],
-  });
-  const [loading, setLoading] = useState<boolean>(true);
-
-  useEffect(() => {
-    let ignore = false;
-
-    const fetchDatasets = async () => {
-      setLoading(true);
-      const response = await getDatasets({ filter });
-      if (ignore) return;
-      setDatasets(response);
-      setLoading(false);
-    };
-
-    fetchDatasets();
-
-    return () => {
-      ignore = true;
-    };
-  }, [filter]);
-
   return (
     <>
-      <p>{datasets.results.length} datasets</p>
+      <p>
+        Results: <b>{datasets.results.length} datasets</b>
+      </p>
       <DataTable columns={columns} data={datasets.results} loading={loading} />
     </>
   );

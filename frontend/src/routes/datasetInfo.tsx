@@ -20,11 +20,15 @@ export function meta(_args: Route.MetaArgs) {
 }
 
 export async function clientLoader({ params }: Route.ClientLoaderArgs) {
-  const datasetInfo = await getDataset(params.datasetId);
-  if (!datasetInfo) {
-    throw new Response("Not Found", { status: 404 });
+  try {
+    const datasetInfo = await getDataset(params.datasetId);
+    if (!datasetInfo) {
+      throw new Response("Not Found", { status: 404 });
+    }
+    return { datasetInfo };
+  } catch {
+    throw new Response("Fetching dataset error", { status: 400 });
   }
-  return { datasetInfo };
 }
 
 export default function DatasetInfo({ loaderData }: Route.ComponentProps) {
@@ -96,7 +100,7 @@ export default function DatasetInfo({ loaderData }: Route.ComponentProps) {
         <CardTitle className="flex flex-row gap-2 type-h3">
           Interested in this dataset?
         </CardTitle>
-        <CardContent className="flex flex-col gap-4 px-0 wrap-anywhere type-body">
+        <CardContent className="flex flex-col gap-4 px-0 type-body wrap-anywhere">
           <p>
             AIR.BD works with partner projects by invitation. Write to{" "}
             <ButtonMailto email="airbd@wysscenter.ch" /> to ask about it.

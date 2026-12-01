@@ -13,6 +13,7 @@ import {
   FieldSet,
 } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
+import { capitalizeFirstLetter } from "@/components/datasets/utils";
 
 interface FieldSetCustomProps {
   title: string;
@@ -37,7 +38,7 @@ function FieldSetCustom({
     facets[facetKey] && (
       <FieldSet>
         <FieldLegend variant="label" className="text-emphasis">
-          {String(title).toUpperCase()}
+          {title}
         </FieldLegend>
         <FieldGroup className="gap-3">
           {facets[facetKey].map((e) => (
@@ -92,14 +93,14 @@ export default function DatasetFilter({
         className="mb-4"
         variant="outline"
       >
-        Reset Filters
+        Reset filters
       </Button>
       <FieldGroup className="w-full max-w-xs">
         {facetsKeys.map((key) => (
           <FieldSetCustom
             key={key}
             facetKey={key}
-            title={String(key).toUpperCase()}
+            title={capitalizeFirstLetter(key)}
             facets={facets}
             filter={filter}
             onCheckedChange={onCheckedChange}
@@ -107,7 +108,7 @@ export default function DatasetFilter({
         ))}
         <FieldSetCustom
           facetKey="age_groups"
-          title="AGE GROUPS"
+          title="Age groups"
           facets={facets}
           filter={filter}
           onCheckedChange={onCheckedChange}

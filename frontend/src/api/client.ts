@@ -1,15 +1,9 @@
-import {
-  fakeDatasets,
-  getFakeDatasets,
-  getFakeDatasetsFacets,
-} from "@/mocks/handlers";
 import type {
   getDatasetsParams,
   getDatasetsResponse,
   getDatasetsFacetsResponse,
   DatasetRecord,
 } from "./api.types";
-
 const baseUrl = (import.meta.env.VITE_API_URL || "/api/v1").replace(/\/+$/, "");
 
 function apiUrl(path: string) {
@@ -21,6 +15,7 @@ export async function getDatasets(
 ): Promise<getDatasetsResponse> {
   const { filter = {} } = params;
   if (process.env.NODE_ENV === "development") {
+    const { getFakeDatasets } = await import("@/mocks/handlers");
     return await getFakeDatasets(params);
   }
 
@@ -30,32 +25,29 @@ export async function getDatasets(
     url.searchParams.set("filter", JSON.stringify(filter));
   }
 
-  try {
-    const response = await fetch(url);
-    if (!response.ok) {
-      throw new Error(`Failed to fetch data: ${response.statusText}`);
-    }
-    return await response.json();
-  } catch {
-    return { results: [] };
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(
+      `Failed to fetch datasets: ${response.status} ${response.statusText}`,
+    );
   }
+  return await response.json();
 }
 
 export async function getDataset(id: string): Promise<DatasetRecord | null> {
   if (process.env.NODE_ENV === "development") {
+    const { fakeDatasets } = await import("@/mocks/handlers");
     return fakeDatasets.get(id);
   }
 
   const url = apiUrl(`/datasets/${id}`);
-  try {
-    const response = await fetch(url);
-    if (!response.ok) {
-      throw new Error(`Failed to fetch data: ${response.statusText}`);
-    }
-    return await response.json();
-  } catch {
-    return null;
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(
+      `Failed to fetch dataset: ${response.status} ${response.statusText}`,
+    );
   }
+  return await response.json();
 }
 
 export async function getDatasetsFacets(
@@ -63,6 +55,7 @@ export async function getDatasetsFacets(
 ): Promise<getDatasetsFacetsResponse> {
   const { filter = {} } = params;
   if (process.env.NODE_ENV === "development") {
+    const { getFakeDatasetsFacets } = await import("@/mocks/handlers");
     return await getFakeDatasetsFacets();
   }
 
@@ -72,13 +65,11 @@ export async function getDatasetsFacets(
     url.searchParams.set("filter", JSON.stringify(filter));
   }
 
-  try {
-    const response = await fetch(url);
-    if (!response.ok) {
-      throw new Error(`Failed to fetch data: ${response.statusText}`);
-    }
-    return await response.json();
-  } catch {
-    return {};
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(
+      `Failed to fetch datasets facets: ${response.status} ${response.statusText}`,
+    );
   }
+  return await response.json();
 }
