@@ -1,0 +1,618 @@
+/* AIR.BD UI kit · design tokens · Purple scheme 1: v3 with an AIR.BD fuchsia primary
+ *
+ * Layer 1  Primitives   AIR.BD primary (Tailwind fuchsia with brand 500: light bg 50–400, primary 500, accent 600–800, dark bg 900–950), AIR.BD secondary (3 Tailwind colors), data category and alert colors (Tailwind), Wyss Center colors, AI Hub accent, neutrals.
+ * Layer 1b Additions    White.
+ * Layer 2  Semantic     Role-based aliases. Components consume these, not primitives.
+ * Layer 3  Scales       Spacing, type, borders, sizes, focus, motion.
+ * Layer 4  Dark mode    [data-theme="dark"] or .dark: semantic overrides only, on Tailwind neutrals.
+ * Layer 5  shadcn/ui    shadcn's color variables mapped to the AIR.BD tokens, so shadcn components use the AIR.BD theme.
+ *
+ * Custom colors: fuchsia-500 (AIR.BD brand), Wyss Center colors, AI Hub accent (the last two kept for co-branding only).
+ * Everything else is Tailwind CSS (fuchsia, violet, pink, blue, lime, emerald, yellow, cyan, red, neutral, black, white).
+ *
+ * Values marked [est] were estimated from screenshots and video, not supplied.
+ */
+
+/* ── Layer 1 · Primitives ──────────────────────────────────────────── */
+:root {
+  /* AIR.BD primary · Tailwind CSS v4 fuchsia, with 500 replaced by the AIR.BD brand color.
+   * Light backgrounds 50–400, primary 500, accent/hover 600–800, dark backgrounds 900–950.
+   * In a Tailwind v4 project only the 500 override is needed:  @theme { --color-fuchsia-500: #e541f6; } */
+  --fuchsia-50: oklch(97.7% 0.017 320.058);
+  --fuchsia-100: oklch(95.2% 0.037 318.852);
+  --fuchsia-200: oklch(90.3% 0.076 319.62);
+  --fuchsia-300: oklch(83.3% 0.145 321.434);
+  --fuchsia-400: oklch(74% 0.238 322.16);
+  --fuchsia-500: #e541f6; /* AIR.BD brand primary (Tailwind default: oklch(66.7% 0.295 322.15)) */
+  --fuchsia-600: oklch(59.1% 0.293 322.896);
+  --fuchsia-700: oklch(51.8% 0.253 323.949);
+  --fuchsia-800: oklch(45.2% 0.211 324.591); /* accent, primary hover */
+  --fuchsia-900: oklch(40.1% 0.17 325.612); /* dark backgrounds */
+  --fuchsia-950: oklch(29.3% 0.136 325.661);
+  --brand-primary: var(
+    --fuchsia-500
+  ); /* named brand-primary so it never clashes with shadcn's --primary */
+  /* AIR.BD secondary · violet-500 and lime-600 (Tailwind CSS v4) plus the AI Hub blue (--aihub-blue, defined below).
+   * For illustrations, charts and highlights. All three reach 3:1 or more on white for charts and icons. */
+  --violet-500: oklch(60.6% 0.25 292.717);
+  --lime-600: oklch(64.8% 0.2 131.684);
+  /* Data category colors · Tailwind CSS v4 (interface signals, not brand colors):
+   * violet = brain activity, pink = the body, blue = behaviour, lime = findings, models, tools */
+  --violet-100: oklch(94.3% 0.029 294.588);
+  --violet-200: oklch(89.4% 0.057 293.283);
+  --violet-800: oklch(43.2% 0.232 292.759);
+  --violet-950: oklch(28.3% 0.141 291.089);
+  --pink-100: oklch(94.8% 0.028 342.258);
+  --pink-200: oklch(89.9% 0.061 343.231);
+  --pink-800: oklch(45.9% 0.187 3.815);
+  --pink-950: oklch(28.4% 0.109 3.907);
+  --blue-100: oklch(93.2% 0.032 255.585);
+  --blue-200: oklch(88.2% 0.059 254.128);
+  --blue-300: oklch(80.9% 0.105 251.813); /* dark-mode headings */
+  --blue-800: oklch(42.4% 0.199 265.638);
+  --blue-950: oklch(28.2% 0.091 267.935);
+  --lime-100: oklch(96.7% 0.067 122.328);
+  --lime-200: oklch(93.8% 0.127 124.321);
+  --lime-800: oklch(45.3% 0.124 130.933);
+  --lime-950: oklch(27.4% 0.072 132.109);
+  /* Alert colors · Tailwind CSS v4 defaults (cyan, emerald, yellow, red) */
+  --cyan-50: oklch(98.4% 0.019 200.873);
+  --cyan-200: oklch(91.7% 0.08 205.041);
+  --cyan-800: oklch(45% 0.085 224.283);
+  --cyan-950: oklch(30.2% 0.056 229.695);
+  --emerald-50: oklch(97.9% 0.021 166.113);
+  --emerald-200: oklch(90.5% 0.093 164.15);
+  --emerald-800: oklch(43.2% 0.095 166.913);
+  --emerald-950: oklch(26.2% 0.051 172.552);
+  --yellow-50: oklch(
+    98.7% 0.026 102.212
+  ); /* warning: light background, dark ink */
+  --yellow-700: oklch(
+    55.4% 0.135 66.442
+  ); /* warning: light ink, dark background */
+  --red-50: oklch(97.1% 0.013 17.38);
+  --red-200: oklch(88.5% 0.062 18.334);
+  --red-400: oklch(70.4% 0.191 22.216); /* shadcn destructive, dark */
+  --red-600: oklch(57.7% 0.245 27.325); /* shadcn destructive, light */
+  --red-800: oklch(44.4% 0.177 26.899);
+  --red-950: oklch(25.8% 0.092 26.042);
+  /* Wyss Center colors · prefixed wyss- so they never clash with Tailwind names (lime, green…). Co-branding only; not used in the UI */
+  --wyss-green: #0ee59e;
+  --wyss-mint: #95fad9; /* mint */
+  --wyss-green-mid: #4df4be;
+  --wyss-lime: #dffe80;
+  --wyss-blue-light: #75b1f8;
+  --wyss-peach: #ffbb99; /* peach */
+  /* AI Hub accent · prefixed aihub- so it never clashes with Tailwind blue-* */
+  --aihub-blue: #0b70e5; /* AIR.BD secondary; headings (Display, H2, H3) in light mode */
+  --aihub-blue-band: #e1eeff; /* kept for AI Hub mentions; not used in the UI */
+  /* Neutrals · Tailwind CSS "neutral" palette (hex equivalents of the v4 OKLCH values) */
+  --black: #000000;
+  --neutral-50: #fafafa;
+  --neutral-100: #f5f5f5;
+  --neutral-200: #e5e5e5;
+  --neutral-300: #d4d4d4;
+  --neutral-400: #a3a3a3;
+  --neutral-500: #737373;
+  --neutral-600: #525252;
+  --neutral-700: #404040;
+  --neutral-800: #262626;
+  --neutral-900: #171717; /* near-black: body text */
+  --neutral-950: #0a0a0a;
+
+  --font: "IBM Plex Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --mono: ui-monospace, Consolas, monospace;
+
+  /* Radius · shadcn/ui: one base --radius, the rest derived from it (same formulas as shadcn's @theme inline).
+   * shadcn's default is 0.625rem; AIR.BD keeps 0.5rem (8px) so buttons and inputs stay at 8px. Surfaces are flat, no shadows. */
+  --radius: 0.5rem;
+  --radius-sm: calc(var(--radius) * 0.6); /* 4.8px  · rounded-sm */
+  --radius-md: calc(var(--radius) * 0.8); /* 6.4px  · rounded-md */
+  --radius-lg: var(
+    --radius
+  ); /* 8px    · rounded-lg: buttons, inputs, header bar */
+  --radius-xl: calc(var(--radius) * 1.4); /* 11.2px · rounded-xl */
+  --radius-2xl: calc(
+    var(--radius) * 1.8
+  ); /* 14.4px · rounded-2xl: tiles, rows */
+  --radius-3xl: calc(var(--radius) * 2.2); /* 17.6px · rounded-3xl */
+  --radius-4xl: calc(
+    var(--radius) * 2.6
+  ); /* 20.8px · rounded-4xl: cards, large boxes, images */
+  /* Legacy aliases used by older pages; new work uses the --radius-* names */
+  --r-sm: var(--radius-lg);
+  --r-md: var(--radius-2xl);
+  --r-lg: var(--radius-4xl);
+  --r-pill: 9999px; /* rounded-full: tags, chips */
+}
+
+/* ── Layer 1b · Additions ───────────────────────────────────────────── */
+:root {
+  --white: #ffffff; /* page and raised surfaces */
+}
+
+/* ── Layer 2 · Semantic ─────────────────────────────────────────────── */
+:root {
+  /* Backgrounds */
+  --color-bg-page: var(--white);
+  --color-bg-surface: var(--neutral-100); /* grey cards and sections */
+  --color-bg-raised: var(--white); /* tiles and rows inside grey cards */
+  --color-bg-highlight: var(
+    --fuchsia-50
+  ); /* lede band, secure-environment card, access card */
+  --color-bg-chrome: var(--fuchsia-100); /* header panels, footer */
+  --color-bg-chrome-inner: var(--fuchsia-200);
+  --color-bg-hover: var(--neutral-200); /* row and card hover [est] */
+
+  /* Text */
+  --color-text-primary: var(--neutral-900);
+  --color-text-secondary: var(--neutral-600);
+  --color-text-disabled: var(
+    --neutral-500
+  ); /* 4.74:1 on white; disabled is exempt anyway */
+  --color-text-heading: var(
+    --aihub-blue
+  ); /* Display, H2, H3. 4.71:1 on white; on grey, fuchsia tints and the highlight band 3.43–4.38:1,
+                                             so headings stay at large size (24px+): Display, H2 and H3 all pass everywhere */
+  --color-text-label: var(
+    --fuchsia-800
+  ); /* uppercase labels: 8.36:1 on white, 6.08:1 on fuchsia-200 */
+  --color-text-on-accent: var(
+    --white
+  ); /* text on --color-accent and --color-primary-hover fills: 8.36:1 */
+  --airbd-brand: var(
+    --brand-primary
+  ); /* decorative marks, large shapes: 3.27:1 on white, never body text.
+                                            Brand-colored marks (brand, attention border, new dot) go on white or grey,
+                                            never on fuchsia-200 (2.38:1) */
+  --airbd-accent: var(
+    --fuchsia-800
+  ); /* accent fills and marks; white text 8.36:1 */
+  --color-primary-hover: var(
+    --fuchsia-800
+  ); /* primary-filled element on hover */
+
+  /* Links */
+  --color-link: var(--neutral-900); /* always underlined */
+  --airbd-link-hover: var(
+    --fuchsia-700
+  ); /* matches headings; 4.57:1 or more, incl. footer links on fuchsia-200 */
+  --link-underline-thickness: 1px;
+  --link-underline-thickness-hover: 2px;
+  --link-underline-offset: 0.18em;
+
+  /* Actions (outlined buttons) */
+  --color-action-fg: var(--black);
+  --color-action-border: var(--black);
+  --color-action-bg: transparent;
+  --color-action-bg-hover: var(
+    --fuchsia-800
+  ); /* outlined button fills with the brand accent on hover */
+  --color-action-fg-hover: var(--white); /* 8.36:1 on fuchsia-800 */
+  --color-action-border-hover: var(--fuchsia-800);
+  --color-action-fg-disabled: var(
+    --neutral-500
+  ); /* same as --color-text-disabled */
+  --color-action-border-disabled: var(--neutral-300);
+
+  /* Primary button · filled, for the single main action on a page */
+  --color-primary-bg: var(--fuchsia-700); /* white text 6.27:1 */
+  --color-primary-fg: var(--white);
+  --color-primary-bg-hover: var(
+    --color-primary-hover
+  ); /* fuchsia-800, white text 8.36:1 */
+  --color-primary-fg-hover: var(--white);
+  --color-primary-bg-disabled: var(--neutral-200);
+  --color-primary-fg-disabled: var(--neutral-500);
+
+  /* Borders */
+  --color-border-subtle: var(--neutral-200);
+  --color-border-default: var(
+    --neutral-500
+  ); /* inputs: 4.74:1 on white, 4.35:1 on grey (3:1 needed) */
+  --color-border-strong: var(--black); /* buttons, selected pills and cells */
+  --color-border-chrome: var(--fuchsia-400); /* dividers inside the nav */
+  --color-border-emphasis: var(
+    --fuchsia-700
+  ); /* highlighted flow column, 2px: 5.84:1 on fuchsia-50 */
+  --color-border-attention: var(
+    --brand-primary
+  ); /* 3.27:1 on white: passes 3:1 for UI */
+  --color-focus: var(--black);
+  --color-focus-gap: var(
+    --white
+  ); /* the gap between element and ring = page color */
+
+  /* Status chips · no colors of their own: brand fuchsia, neutrals and the alert colors.
+   * Same chip structure as the categories: background + one color for border, text and icon. */
+  --color-status-waiting-bg: var(--fuchsia-100);
+  --color-status-waiting-border: var(--fuchsia-800);
+  --color-status-waiting-text: var(--fuchsia-800);
+  --color-status-waiting-icon: var(--fuchsia-800);
+  --color-status-others-bg: var(--neutral-100);
+  --color-status-others-border: var(--neutral-700);
+  --color-status-others-text: var(--neutral-700);
+  --color-status-others-icon: var(--neutral-700);
+  --color-status-done-bg: var(--color-alert-success-bg);
+  --color-status-done-border: var(--color-alert-success-border);
+  --color-status-done-text: var(--color-alert-success-text);
+  --color-status-done-icon: var(--color-alert-success-icon);
+  --color-status-blocked-bg: var(--color-alert-danger-bg);
+  --color-status-blocked-border: var(--color-alert-danger-border);
+  --color-status-blocked-text: var(--color-alert-danger-text);
+  --color-status-blocked-icon: var(--color-alert-danger-icon);
+  --color-status-new: var(--brand-primary); /* dot only: 3:1 or more on white */
+  /* A form field in a warning or error state can use the alert border color (800 light, 200 dark). */
+
+  /* Data categories · chips: background 100; border, text and icon 800. Always with label and icon shape */
+  --color-category-brain-bg: var(--violet-100);
+  --color-category-brain-border: var(--violet-800);
+  --color-category-brain-text: var(--violet-800);
+  --color-category-brain-icon: var(--violet-800);
+  --color-category-body-bg: var(--pink-100);
+  --color-category-body-border: var(--pink-800);
+  --color-category-body-text: var(--pink-800);
+  --color-category-body-icon: var(--pink-800);
+  --color-category-behaviour-bg: var(--blue-100);
+  --color-category-behaviour-border: var(--blue-800);
+  --color-category-behaviour-text: var(--blue-800);
+  --color-category-behaviour-icon: var(--blue-800);
+  --color-category-output-bg: var(--lime-100);
+  --color-category-output-border: var(--lime-800);
+  --color-category-output-text: var(--lime-800);
+  --color-category-output-icon: var(--lime-800);
+
+  /* Alerts · background 50; border, text and icon 800 (6.84:1 or more).
+   * Warning is the exception: Yellow 50 background with Yellow 700 ink (4.77:1), inverted in dark mode. */
+  --color-alert-info-bg: var(--cyan-50);
+  --color-alert-info-border: var(--cyan-800);
+  --color-alert-info-text: var(--cyan-800);
+  --color-alert-info-icon: var(--cyan-800);
+  --color-alert-success-bg: var(--emerald-50);
+  --color-alert-success-border: var(--emerald-800);
+  --color-alert-success-text: var(--emerald-800);
+  --color-alert-success-icon: var(--emerald-800);
+  --color-alert-warning-bg: var(--yellow-50);
+  --color-alert-warning-border: var(--yellow-700);
+  --color-alert-warning-text: var(--yellow-700);
+  --color-alert-warning-icon: var(--yellow-700);
+  --color-alert-danger-bg: var(--red-50);
+  --color-alert-danger-border: var(--red-800);
+  --color-alert-danger-text: var(--red-800);
+  --color-alert-danger-icon: var(--red-800);
+}
+
+/* ── Layer 3 · Scales ───────────────────────────────────────────────── */
+:root {
+  /* Spacing · Tailwind CSS v4: one --spacing unit (0.25rem = 4px); --space-N = Tailwind's p-N, m-N, gap-N */
+  --spacing: 0.25rem;
+  --space-0: 0;
+  --space-1: calc(var(--spacing) * 1); /* 4px */
+  --space-2: calc(var(--spacing) * 2); /* 8px */
+  --space-3: calc(var(--spacing) * 3); /* 12px */
+  --space-4: calc(var(--spacing) * 4); /* 16px */
+  --space-5: calc(var(--spacing) * 5); /* 20px */
+  --space-6: calc(var(--spacing) * 6); /* 24px */
+  --space-8: calc(var(--spacing) * 8); /* 32px */
+  --space-10: calc(var(--spacing) * 10); /* 40px */
+  --space-12: calc(var(--spacing) * 12); /* 48px */
+  --space-18: calc(var(--spacing) * 18); /* 72px */
+  --space-30: calc(var(--spacing) * 30); /* 120px */
+
+  /* Type · each style is split into -size, -leading and -weight (read by the type-* utilities in app.css)
+     and recombined as a font shorthand: font: var(--type-h3) */
+  --weight-light: 300;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --type-display-size: 56px;
+  --type-display-leading: 62px;
+  --type-display-weight: var(--weight-light);
+  --type-display: var(--type-display-weight)
+    var(--type-display-size)/var(--type-display-leading) var(--font); /* page title (56px provided) */
+  --type-display-sm-size: 39px;
+  --type-display-sm-leading: 51px;
+  --type-display-sm-weight: var(--weight-light);
+  --type-display-sm: var(--type-display-sm-weight)
+    var(--type-display-sm-size)/var(--type-display-sm-leading) var(--font);
+  --type-h2-size: 28px;
+  --type-h2-leading: 36px;
+  --type-h2-weight: var(--weight-regular);
+  --type-h2: var(--type-h2-weight) var(--type-h2-size)/var(--type-h2-leading)
+    var(--font); /* section (28px provided) */
+  --type-h3-size: 24px;
+  --type-h3-leading: 32px;
+  --type-h3-weight: var(--weight-regular);
+  --type-h3: var(--type-h3-weight) var(--type-h3-size)/var(--type-h3-leading)
+    var(--font); /* card title: 24px so it counts as large text (3:1) on every background */
+  --type-lede-size: 22px;
+  --type-lede-leading: 32px;
+  --type-lede-weight: var(--weight-light);
+  --type-lede: var(--type-lede-weight)
+    var(--type-lede-size)/var(--type-lede-leading) var(--font); /* [est] */
+  --type-body-lg-size: 18px;
+  --type-body-lg-leading: 28px;
+  --type-body-lg-weight: var(--weight-regular);
+  --type-body-lg: var(--type-body-lg-weight)
+    var(--type-body-lg-size)/var(--type-body-lg-leading) var(--font); /* [est] */
+  --type-body-size: 16px;
+  --type-body-leading: 24px;
+  --type-body-weight: var(--weight-regular);
+  --type-body: var(--type-body-weight)
+    var(--type-body-size)/var(--type-body-leading) var(--font); /* [est] */
+  --type-body-sm-size: 14px;
+  --type-body-sm-leading: 20px;
+  --type-body-sm-weight: var(--weight-regular);
+  --type-body-sm: var(--type-body-sm-weight)
+    var(--type-body-sm-size)/var(--type-body-sm-leading) var(--font); /* [est] */
+  --type-caption-size: 13px;
+  --type-caption-leading: 20px;
+  --type-caption-weight: var(--weight-regular);
+  --type-caption: var(--type-caption-weight)
+    var(--type-caption-size)/var(--type-caption-leading) var(--font); /* [est] */
+  --type-label-size: 14px;
+  --type-label-leading: 18px;
+  --type-label-weight: var(--weight-semibold);
+  --type-label: var(--type-label-weight)
+    var(--type-label-size)/var(--type-label-leading) var(--font); /* uppercase (14px provided) */
+  --type-label-md-size: 16px;
+  --type-label-md-leading: 20px;
+  --type-label-md-weight: var(--weight-semibold);
+  --type-label-md: var(--type-label-md-weight)
+    var(--type-label-md-size)/var(--type-label-md-leading) var(--font);
+  --type-button-size: 14px;
+  --type-button-leading: 20px;
+  --type-button-weight: var(--weight-medium);
+  --type-button: var(--type-button-weight)
+    var(--type-button-size)/var(--type-button-leading) var(--font); /* uppercase, all buttons */
+  --type-chip-size: 12px;
+  --type-chip-leading: 16px;
+  --type-chip-weight: var(--weight-medium);
+  --type-chip: var(--type-chip-weight)
+    var(--type-chip-size)/var(--type-chip-leading) var(--font); /* [est] */
+  --type-mono-size: 13px;
+  --type-mono-leading: 20px;
+  --type-mono-weight: var(--weight-regular);
+  --type-mono: var(--type-mono-weight)
+    var(--type-mono-size)/var(--type-mono-leading) var(--mono); /* IDs, code [est] */
+  --tracking-label: 0.08em;
+  --tracking-button: 0.06em;
+
+  /* Borders · Tailwind border widths: border (1px), border-2 (2px) */
+  --border-1: 1px; /* buttons, pills, inputs */
+  --border-2: 2px; /* selected cells, emphasis column */
+
+  /* Sizes · in rem, each equal to a Tailwind size class */
+  --size-control-sm: 2rem; /* 32px · h-8: compact buttons */
+  --size-control-md: 2.5rem; /* 40px · h-10: buttons, brand link */
+  --size-nav: 3.5rem; /* 56px · h-14: site nav */
+  --container-7xl: 80rem; /* 1280px · max-w-7xl: page container */
+  --size-content: 76rem; /* 1216px · max-w-7xl minus px-8 on both sides */
+  --size-sidebar: 15rem; /* 240px · w-60: dataset facets */
+  --size-icon-sm: 1rem; /* 16px · size-4 (shadcn icon size) */
+  --size-icon-md: 1.5rem; /* 24px · size-6 */
+  --size-pictogram: 3.5rem; /* 56px · size-14 */
+
+  /* Focus · v2: white gap + black ring. Passes 3:1 on every light ground; separates from black borders. */
+  --focus-ring: 0 0 0 2px var(--color-focus-gap), 0 0 0 4px var(--color-focus);
+
+  /* Motion · none observed; keep feedback short */
+  --motion-fast: 120ms;
+  --motion-ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* ── Layer 4 · Dark mode ────────────────────────────────────────────── */
+/* Set data-theme="dark" on <html> (or any wrapper). Only semantic tokens change;
+ * components keep reading the same names. Ratios: see the Foundations page, Contrast. */
+:root[data-theme="dark"],
+[data-theme="dark"],
+.dark {
+  color-scheme: dark;
+
+  /* Backgrounds: lighter = higher */
+  --color-bg-page: var(--neutral-950);
+  --color-bg-surface: var(--neutral-900);
+  --color-bg-raised: var(--neutral-800);
+  --color-bg-highlight: var(--fuchsia-950);
+  --color-bg-chrome: var(--fuchsia-900);
+  --color-bg-chrome-inner: var(--fuchsia-950);
+  --color-bg-hover: var(--neutral-700);
+
+  /* Text */
+  --color-text-primary: var(--neutral-100);
+  --color-text-secondary: var(--neutral-300); /* 6.99:1 even on the hover row */
+  --color-text-disabled: var(--neutral-500);
+  --color-text-heading: var(
+    --blue-300
+  ); /* Tailwind blue-300: 5.57:1 or more on every dark background, any size */
+  --color-text-label: var(
+    --fuchsia-200
+  ); /* 7.35:1 or more, including the dark chrome */
+  --airbd-brand: var(--brand-primary);
+  --airbd-accent: var(--fuchsia-800);
+  --color-primary-hover: var(
+    --fuchsia-300
+  ); /* lighter in dark: fuchsia-800 was 1.21:1 against the dark chrome */
+  --color-text-on-accent: var(--white); /* on fuchsia-800 accent: 8.36:1 */
+
+  /* Links */
+  --color-link: var(--neutral-100);
+  --airbd-link-hover: var(
+    --fuchsia-300
+  ); /* 5.72:1 or more, incl. the dark chrome */
+
+  /* Actions: same outline-and-invert, in light ink */
+  --color-action-fg: var(--neutral-100);
+  --color-action-border: var(--neutral-100);
+  --color-action-bg: transparent;
+  --color-action-bg-hover: var(
+    --fuchsia-300
+  ); /* lighter than light mode: 5.72:1 against the dark chrome, 11.21:1 against the page */
+  --color-action-fg-hover: var(--fuchsia-950); /* 8.42:1 on fuchsia-300 */
+  --color-action-border-hover: var(--fuchsia-300);
+  --color-action-fg-disabled: var(--neutral-500);
+  --color-action-border-disabled: var(--neutral-800);
+
+  /* Primary button: lighter fills in dark so the button stands out on the dark chrome; disabled turns dark grey */
+  --color-primary-bg: var(
+    --fuchsia-400
+  ); /* 3.90:1 against the dark chrome, 7.64:1 against the page */
+  --color-primary-fg: var(--fuchsia-950); /* 5.74:1 on fuchsia-400 */
+  --color-primary-bg-hover: var(--color-primary-hover); /* fuchsia-300 */
+  --color-primary-fg-hover: var(--fuchsia-950); /* 8.42:1 */
+  --color-primary-bg-disabled: var(--neutral-800);
+  --color-primary-fg-disabled: var(--neutral-500);
+
+  /* Borders */
+  --color-border-subtle: var(--neutral-800);
+  --color-border-default: var(--neutral-500);
+  --color-border-strong: var(--neutral-100);
+  --color-border-chrome: var(--fuchsia-500);
+  --color-border-emphasis: var(--fuchsia-300); /* 8.42:1 on fuchsia-950 */
+  --color-border-attention: var(--fuchsia-400);
+
+  /* Focus: light ring, dark gap */
+  --color-focus: var(--neutral-100);
+  --color-focus-gap: var(--neutral-950);
+  --focus-ring: 0 0 0 2px var(--color-focus-gap), 0 0 0 4px var(--color-focus);
+
+  /* Status chips (done and blocked are re-declared so they pick up the dark alert values) · no colors of their own: brand fuchsia, neutrals and the alert colors.
+   * Same chip structure as the categories: background + one color for border, text and icon. */
+  --color-status-waiting-bg: var(--fuchsia-950);
+  --color-status-waiting-border: var(--fuchsia-200);
+  --color-status-waiting-text: var(--fuchsia-200);
+  --color-status-waiting-icon: var(--fuchsia-200);
+  --color-status-others-bg: var(--neutral-800);
+  --color-status-others-border: var(--neutral-200);
+  --color-status-others-text: var(--neutral-200);
+  --color-status-others-icon: var(--neutral-200);
+  --color-status-done-bg: var(--color-alert-success-bg);
+  --color-status-done-border: var(--color-alert-success-border);
+  --color-status-done-text: var(--color-alert-success-text);
+  --color-status-done-icon: var(--color-alert-success-icon);
+  --color-status-blocked-bg: var(--color-alert-danger-bg);
+  --color-status-blocked-border: var(--color-alert-danger-border);
+  --color-status-blocked-text: var(--color-alert-danger-text);
+  --color-status-blocked-icon: var(--color-alert-danger-icon);
+  --color-status-new: var(
+    --brand-primary
+  ); /* dot only: 3:1 or more on white and the dark page */
+
+  /* Data categories · chips: background 950; border, text and icon 200 */
+  --color-category-brain-bg: var(--violet-950);
+  --color-category-brain-border: var(--violet-200);
+  --color-category-brain-text: var(--violet-200);
+  --color-category-brain-icon: var(--violet-200);
+  --color-category-body-bg: var(--pink-950);
+  --color-category-body-border: var(--pink-200);
+  --color-category-body-text: var(--pink-200);
+  --color-category-body-icon: var(--pink-200);
+  --color-category-behaviour-bg: var(--blue-950);
+  --color-category-behaviour-border: var(--blue-200);
+  --color-category-behaviour-text: var(--blue-200);
+  --color-category-behaviour-icon: var(--blue-200);
+  --color-category-output-bg: var(--lime-950);
+  --color-category-output-border: var(--lime-200);
+  --color-category-output-text: var(--lime-200);
+  --color-category-output-icon: var(--lime-200);
+
+  /* Alerts · background 950; border, text and icon 200 (10.79:1 or more). Warning: Yellow 700 background, Yellow 50 ink (4.77:1) */
+  --color-alert-info-bg: var(--cyan-950);
+  --color-alert-info-border: var(--cyan-200);
+  --color-alert-info-text: var(--cyan-200);
+  --color-alert-info-icon: var(--cyan-200);
+  --color-alert-success-bg: var(--emerald-950);
+  --color-alert-success-border: var(--emerald-200);
+  --color-alert-success-text: var(--emerald-200);
+  --color-alert-success-icon: var(--emerald-200);
+  --color-alert-warning-bg: var(--yellow-700);
+  --color-alert-warning-border: var(--yellow-50);
+  --color-alert-warning-text: var(--yellow-50);
+  --color-alert-warning-icon: var(--yellow-50);
+  --color-alert-danger-bg: var(--red-950);
+  --color-alert-danger-border: var(--red-200);
+  --color-alert-danger-text: var(--red-200);
+  --color-alert-danger-icon: var(--red-200);
+}
+
+/* ── Layer 5 · shadcn/ui bridge ─────────────────────────────────────── */
+/* Load this file after shadcn's globals.css (or delete the :root and .dark color blocks there).
+ * Keep shadcn's own @theme inline block: it turns these variables into Tailwind classes (bg-primary, text-muted-foreground…).
+ * The values are repeated in the dark block so they pick up the dark AIR.BD tokens. --radius is set in Layer 1. */
+:root {
+  --background: var(--color-bg-page); /* page */
+  --foreground: var(--color-text-primary);
+  --card: var(--color-bg-surface); /* AIR.BD cards are grey */
+  --card-foreground: var(--color-text-primary);
+  --popover: var(--color-bg-raised); /* menus, dialogs */
+  --popover-foreground: var(--color-text-primary);
+  --primary: var(--color-primary-bg); /* filled primary button */
+  --primary-foreground: var(--color-primary-fg);
+  --secondary: var(--neutral-100); /* quiet filled button */
+  --secondary-foreground: var(--color-text-primary);
+  --muted: var(--neutral-100);
+  --muted-foreground: var(--color-text-secondary);
+  --accent: var(--color-bg-hover); /* shadcn's accent = hover background */
+  --accent-foreground: var(--color-text-primary);
+  --destructive: var(
+    --red-600
+  ); /* light: white text 4.77:1; dark: shadcn shows it at /60 opacity */
+  --border: var(--color-border-subtle);
+  --input: var(--color-border-default); /* input borders, 3:1 or more */
+  --ring: var(--color-focus); /* focus ring */
+  --chart-1: var(--fuchsia-500); /* brand */
+  --chart-2: var(--violet-500);
+  --chart-3: var(--aihub-blue);
+  --chart-4: var(--lime-600);
+  --chart-5: var(--neutral-500);
+  --sidebar: var(--color-bg-surface);
+  --sidebar-foreground: var(--color-text-primary);
+  --sidebar-primary: var(--color-primary-bg);
+  --sidebar-primary-foreground: var(--color-primary-fg);
+  --sidebar-accent: var(--color-bg-hover);
+  --sidebar-accent-foreground: var(--color-text-primary);
+  --sidebar-border: var(--color-border-subtle);
+  --sidebar-ring: var(--color-focus);
+}
+
+:root[data-theme="dark"],
+[data-theme="dark"],
+.dark {
+  --background: var(--color-bg-page);
+  --foreground: var(--color-text-primary);
+  --card: var(--color-bg-surface);
+  --card-foreground: var(--color-text-primary);
+  --popover: var(--color-bg-raised);
+  --popover-foreground: var(--color-text-primary);
+  --primary: var(--color-primary-bg);
+  --primary-foreground: var(--color-primary-fg);
+  --secondary: var(--neutral-800);
+  --secondary-foreground: var(--color-text-primary);
+  --muted: var(--neutral-800);
+  --muted-foreground: var(--color-text-secondary);
+  --accent: var(--color-bg-hover);
+  --accent-foreground: var(--color-text-primary);
+  --destructive: var(--red-400);
+  --border: var(--color-border-subtle);
+  --input: var(--color-border-default);
+  --ring: var(--color-focus);
+  --chart-1: var(--fuchsia-500);
+  --chart-2: var(--violet-500);
+  --chart-3: var(--aihub-blue);
+  --chart-4: var(--lime-600);
+  --chart-5: var(--neutral-500);
+  --sidebar: var(--color-bg-surface);
+  --sidebar-foreground: var(--color-text-primary);
+  --sidebar-primary: var(--color-primary-bg);
+  --sidebar-primary-foreground: var(--color-primary-fg);
+  --sidebar-accent: var(--color-bg-hover);
+  --sidebar-accent-foreground: var(--color-text-primary);
+  --sidebar-border: var(--color-border-subtle);
+  --sidebar-ring: var(--color-focus);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+  }
+}
