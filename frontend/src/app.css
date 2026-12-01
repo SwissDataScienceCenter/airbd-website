@@ -1,48 +1,160 @@
-:root {
-  color-scheme: light dark;
-  font-family:
-    system-ui,
-    -apple-system,
-    "Segoe UI",
-    Roboto,
-    sans-serif;
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "./styles/tokens.css";
+@import "@fontsource-variable/ibm-plex-sans";
+
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
+
+@theme inline {
+  --font-sans: var(--font);
+  --font-mono: var(--mono);
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --color-chrome: var(--color-bg-chrome);
+  --color-chrome-inner: var(--color-bg-chrome-inner);
+  --color-highlight: var(--color-bg-highlight);
+  --color-brand: var(--airbd-brand);
+  --color-heading: var(--color-text-heading);
+  --color-link-hover: var(--airbd-link-hover);
+  --color-rule: var(--color-border-default);
+  --color-emphasis: var(--airbd-accent);
 }
 
-body {
-  margin: 0;
-  padding: 2rem;
-  line-height: 1.5;
+@utility type-display {
+  font-size: var(--type-display-size);
+  line-height: var(--tw-leading, var(--type-display-leading));
+  font-weight: var(--tw-font-weight, var(--type-display-weight));
+}
+@utility type-display-sm {
+  font-size: var(--type-display-sm-size);
+  line-height: var(--tw-leading, var(--type-display-sm-leading));
+  font-weight: var(--tw-font-weight, var(--type-display-sm-weight));
+}
+@utility type-h2 {
+  font-size: var(--type-h2-size);
+  line-height: var(--tw-leading, var(--type-h2-leading));
+  font-weight: var(--tw-font-weight, var(--type-h2-weight));
+}
+@utility type-h3 {
+  font-size: var(--type-h3-size);
+  line-height: var(--tw-leading, var(--type-h3-leading));
+  font-weight: var(--tw-font-weight, var(--type-h3-weight));
+}
+@utility type-lede {
+  font-size: var(--type-lede-size);
+  line-height: var(--tw-leading, var(--type-lede-leading));
+  font-weight: var(--tw-font-weight, var(--type-lede-weight));
+}
+@utility type-body {
+  font-size: var(--type-body-size);
+  line-height: var(--tw-leading, var(--type-body-leading));
+  font-weight: var(--tw-font-weight, var(--type-body-weight));
+}
+@utility type-body-lg {
+  font-size: var(--type-body-lg-size);
+  line-height: var(--tw-leading, var(--type-body-lg-leading));
+  font-weight: var(--tw-font-weight, var(--type-body-lg-weight));
+}
+@utility type-body-sm {
+  font-size: var(--type-body-sm-size);
+  line-height: var(--tw-leading, var(--type-body-sm-leading));
+  font-weight: var(--tw-font-weight, var(--type-body-sm-weight));
+}
+@utility type-label {
+  font-size: var(--type-label-size);
+  line-height: var(--tw-leading, var(--type-label-leading));
+  font-weight: var(--tw-font-weight, var(--type-label-weight));
+}
+@utility type-label-md {
+  font-size: var(--type-label-md-size);
+  line-height: var(--tw-leading, var(--type-label-md-leading));
+  font-weight: var(--tw-font-weight, var(--type-label-md-weight));
+}
+@utility type-caption {
+  font-size: var(--type-caption-size);
+  line-height: var(--tw-leading, var(--type-caption-leading));
+  font-weight: var(--tw-font-weight, var(--type-caption-weight));
+}
+@utility type-button {
+  font-size: var(--type-button-size);
+  line-height: var(--tw-leading, var(--type-button-leading));
+  font-weight: var(--tw-font-weight, var(--type-button-weight));
+}
+@utility type-chip {
+  font-size: var(--type-chip-size);
+  line-height: var(--tw-leading, var(--type-chip-leading));
+  font-weight: var(--tw-font-weight, var(--type-chip-weight));
 }
 
-.page {
-  max-width: 40rem;
-  margin: 0 auto;
-}
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
 
-nav {
-  margin-top: 1rem;
-}
+  body {
+    @apply bg-background font-sans text-foreground;
+  }
 
-.markdown {
-  margin-top: 1rem;
-}
+  h1 {
+    font: var(--type-display);
+    color: var(--color-text-heading);
+  }
 
-.markdown pre {
-  background: color-mix(in srgb, currentColor 8%, transparent);
-  padding: 0.75rem 1rem;
-  overflow-x: auto;
-  border-radius: 0.375rem;
-}
+  @media screen and (width < 40rem) {
+    h1 {
+      font: var(--type-h2);
+    }
+  }
 
-.error-page {
-  max-width: 40rem;
-  margin: 0 auto;
-}
+  h2 {
+    font: var(--type-h3);
+    font-weight: var(--weight-medium);
+    color: var(--color-text-heading);
+  }
 
-.error-page pre {
-  overflow-x: auto;
-}
+  h3 {
+    font: var(--type-h3);
+    color: var(--color-text-heading);
+  }
 
-.page-header .active {
-  font-weight: bold;
+  p {
+    font: var(--type-body);
+  }
+
+  /* Apply the ring to keyboard focus only. The transparent outline keeps a ring in forced-colors mode. */
+  :focus-visible {
+    outline: 2px solid transparent;
+    box-shadow: var(--focus-ring);
+  }
 }
