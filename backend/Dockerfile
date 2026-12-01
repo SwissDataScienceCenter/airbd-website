@@ -10,14 +10,18 @@ RUN CGO_ENABLED=0 go build -o catalog ./cmd/app
 
 FROM alpine:3.19
 
-USER root
-RUN apk add --no-cache tini curl
+RUN apk add --no-cache tini curl \
+ && addgroup -S -g 1000 app \
+ && adduser -S -D -H -u 1000 -G app app
 
 EXPOSE 8080/tcp
 
 WORKDIR /app
 
 COPY --from=build /app/catalog /app/catalog
+
+# Numeric UID so Kubernetes runAsNonRoot can verify it.
+USER 1000:1000
 
 ENTRYPOINT ["/sbin/tini", "-g", "--"]
 CMD ["./catalog"]
