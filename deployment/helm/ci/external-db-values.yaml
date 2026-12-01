@@ -1,0 +1,15 @@
+# Used by CI (helm lint / helm template): external database with existing secret,
+# TLS on the ingress and pull secrets set.
+imagePullSecrets:
+  - name: ghcr-pull
+ingress:
+  className: traefik
+  tls:
+    - secretName: airbd-tls
+      hosts:
+        - airbd.example.org
+postgres:
+  auth:
+    existingSecret: airbd-db
+  external:
+    host: db.example.org

@@ -1,0 +1,44 @@
+name: Helm chart checks
+
+# Lints and renders the Helm chart once per values file in deployment/helm/ci/.
+# Runs on PRs that touch the chart, and is called by build.yaml before a
+# chart is published, so a broken chart is never released.
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'deployment/helm/**'
+      - '.github/workflows/helm-chart.yaml'
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint-and-template:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Helm
+        uses: azure/setup-helm@v4
+
+      - name: Lint and template chart
+        working-directory: deployment/helm
+        run: |
+          shopt -s nullglob
+          values_files=(ci/*-values.yaml)
+          if [ ${#values_files[@]} -eq 0 ]; then
+            echo "No values files found in deployment/helm/ci/" >&2
+            exit 1
+          fi
+          for f in "${values_files[@]}"; do
+            echo "::group::$f"
+            helm lint . -f "$f"
+            helm template airbd . -f "$f" > /dev/null
+            echo "::endgroup::"
+          done

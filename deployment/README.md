@@ -193,6 +193,15 @@ helm upgrade --install airbd ./helm \
   --set postgres.auth.existingSecret=airbd-db
 ```
 
+Released versions of the chart are published to GHCR on every `X.Y.Z` tag, with the chart version and image tags both set to the release version. To install a release instead of the local chart:
+
+```bash
+cat "YOUR_GITHUB_TOKEN_FILE.PAT" | helm registry login ghcr.io -u "YOUR_GITHUB_USERNAME" --password-stdin
+helm upgrade --install airbd oci://ghcr.io/swissdatasciencecenter/charts/airbd --version X.Y.Z \
+  --set 'imagePullSecrets[0].name=ghcr-pull' \
+  --set ingress.host=airbd.example.org
+```
+
 See [./helm/values.yaml](./helm/values.yaml) for all options (image tags, TLS, resources, scheduling). Database migrations are applied by the backend on startup.
 
 ## Useful notes
