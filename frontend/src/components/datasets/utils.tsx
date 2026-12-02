@@ -1,14 +1,17 @@
 import { type ageRangeType } from "@/api/api.types";
 
-export function ageRangeLabel(ageRange?: ageRangeType) {
+export function ageRangeLabel(
+  ageRange?: ageRangeType,
+  tableView?: boolean,
+): string {
   if (!ageRange || (!ageRange.min && !ageRange.max)) {
-    return "";
+    return tableView ? "" : "-";
   }
   if (!ageRange.min) {
     return `0-${ageRange.max} years`;
   }
   if (!ageRange.max) {
-    return `${ageRange.min}- years`;
+    return `${ageRange.min}+ years`;
   }
   return `${ageRange.min}-${ageRange.max} years`;
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { Atom } from "@tanstack/store";
+import type { Atom } from "@tanstack/react-store";
 import {
   useTable,
   type ColumnDef,

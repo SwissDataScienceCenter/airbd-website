@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import type { Route } from "./+types/datasets";
 import { useCreateAtom } from "@tanstack/react-store";
+import { X } from "lucide-react";
 import { getDatasets, getDatasetsFacets } from "@/api/client";
 import type {
   getDatasetsResponse,
@@ -59,10 +60,12 @@ export default function Datasets() {
     let ignore = false;
 
     const fetchFacets = async () => {
+      setFacetsError(null);
       try {
         const response = await getDatasetsFacets({ filter });
         if (!ignore) setFacets(response);
       } catch (e) {
+        if (ignore) return;
         setFacetsError(e instanceof Error ? e.message : String(e));
       }
     };
@@ -78,6 +81,7 @@ export default function Datasets() {
     let ignore = false;
 
     const fetchDatasets = async () => {
+      setDatasetsError(null);
       setLoading(true);
       try {
         const response = await getDatasets({ filter });
@@ -85,6 +89,7 @@ export default function Datasets() {
         setDatasets(response);
         setLoading(false);
       } catch (e) {
+        if (ignore) return;
         setDatasetsError(e instanceof Error ? e.message : String(e));
         setLoading(false);
       }
@@ -126,8 +131,19 @@ export default function Datasets() {
               <Drawer open={isOpen} onOpenChange={setIsOpen} showSwipeHandle>
                 <DrawerTrigger render={<Button />}>Open filters</DrawerTrigger>
                 <DrawerContent>
-                  <DrawerHeader>
+                  <DrawerHeader className="flex flex-row items-center justify-between">
                     <DrawerTitle>Datasets filters</DrawerTitle>
+                    <DrawerClose
+                      render={
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label="Close menu"
+                        >
+                          <X />
+                        </Button>
+                      }
+                    />
                   </DrawerHeader>
                   <div className="overflow-y-scroll p-4">
                     <DatasetFilter

@@ -43,6 +43,7 @@ export async function getDataset(id: string): Promise<DatasetRecord | null> {
   const url = apiUrl(`/datasets/${id}`);
   const response = await fetch(url);
   if (!response.ok) {
+    if (response.status === 404) return null;
     throw new Error(
       `Failed to fetch dataset: ${response.status} ${response.statusText}`,
     );

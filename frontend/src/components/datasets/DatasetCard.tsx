@@ -26,7 +26,8 @@ export function datasetLines(
     },
     {
       title: "Participants",
-      content: datasetInfo.participants || "-",
+      content:
+        datasetInfo.participants === undefined ? "-" : datasetInfo.participants,
     },
     {
       title: "Ages",

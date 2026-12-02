@@ -9,38 +9,40 @@ import { ageRangeLabel } from "@/components/datasets/utils";
 const columnHelper = createColumnHelper<DataTableFeatures, DatasetRecord>();
 
 export const columns = columnHelper.columns([
-  columnHelper.accessor("title", {
-    id: "dataset",
-    header: "Dataset",
-    cell: ({ row }) => (
-      <div className="flex flex-col items-start gap-2">
-        <Link
-          to={`/datasets/${row.original.id}`}
-          className="type-body font-bold"
-        >
-          {row.original.title}
-        </Link>
-        <div>{row.original.organizations?.join(", ")}</div>
-      </div>
-    ),
-    size: 400,
-  }),
-  columnHelper.accessor("modalities", {
+  columnHelper.accessor(
+    (row) => `${row.title} ${row.organizations?.join(", ") ?? ""}`,
+    {
+      id: "dataset",
+      header: "Dataset",
+      cell: ({ row }) => (
+        <div className="flex flex-col items-start gap-2">
+          <Link
+            to={`/datasets/${row.original.id}`}
+            className="type-body font-bold"
+          >
+            {row.original.title}
+          </Link>
+          <div>{row.original.organizations?.join(", ")}</div>
+        </div>
+      ),
+      size: 400,
+    },
+  ),
+  columnHelper.accessor((row) => row.modalities?.join(", "), {
+    id: "modalities",
     header: "Modalities",
-    cell: ({ row }) => row.original.modalities?.join(", "),
   }),
-  columnHelper.accessor("conditions", {
+  columnHelper.accessor((row) => row.conditions?.join(", "), {
+    id: "conditions",
     header: "Conditions",
-    cell: ({ row }) => row.original.conditions?.join(", "),
     size: 150,
   }),
   columnHelper.accessor("participants", {
+    id: "participants",
     header: "Participants",
   }),
-  columnHelper.accessor("age_range", {
+  columnHelper.accessor((row) => ageRangeLabel(row.age_range, true), {
+    id: "age_range",
     header: "Ages",
-    cell: ({ row }) => {
-      return ageRangeLabel(row.original.age_range);
-    },
   }),
 ]);
