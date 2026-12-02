@@ -38,6 +38,25 @@ type Querier interface {
 	GetDatasetsOrganizations(ctx context.Context, datasetIds []pgtype.UUID) ([]GetDatasetsOrganizationsRow, error)
 	GetDatasetsStimulations(ctx context.Context, datasetIds []pgtype.UUID) ([]GetDatasetsStimulationsRow, error)
 	GetDatasetsTasks(ctx context.Context, datasetIds []pgtype.UUID) ([]GetDatasetsTasksRow, error)
+	LinkDatasetCondition(ctx context.Context, arg LinkDatasetConditionParams) error
+	LinkDatasetModality(ctx context.Context, arg LinkDatasetModalityParams) error
+	LinkDatasetOrganization(ctx context.Context, arg LinkDatasetOrganizationParams) error
+	LinkDatasetStimulation(ctx context.Context, arg LinkDatasetStimulationParams) error
+	LinkDatasetTask(ctx context.Context, arg LinkDatasetTaskParams) error
+	// Upserts used by the catalog seed (internal/seed). Datasets and lookup
+	// entities get deterministic (UUIDv5) ids so re-seeding the same catalog updates
+	// rows instead of adding them. Link rows are deduplicated by their unique
+	// (dataset_id, <entity>_id) index, so their id is left to the column default.
+	// Serializes concurrent seeds (e.g. several backend replicas starting at once).
+	// Released automatically when the transaction ends.
+	SeedLock(ctx context.Context) error
+	UpsertCondition(ctx context.Context, arg UpsertConditionParams) error
+	// Matched on slug; an existing dataset keeps its id.
+	UpsertDataset(ctx context.Context, arg UpsertDatasetParams) (pgtype.UUID, error)
+	UpsertModality(ctx context.Context, arg UpsertModalityParams) error
+	UpsertOrganization(ctx context.Context, arg UpsertOrganizationParams) error
+	UpsertStimulation(ctx context.Context, arg UpsertStimulationParams) error
+	UpsertTask(ctx context.Context, arg UpsertTaskParams) error
 }
 
 var _ Querier = (*Queries)(nil)
