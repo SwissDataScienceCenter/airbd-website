@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import type { Atom } from "@tanstack/store";
 import {
   useTable,
   type ColumnDef,
@@ -24,21 +25,22 @@ interface DataTableProps<TData extends RowData> {
   data: TData[];
   initialSorting?: SortingState;
   visibility?: ColumnVisibilityState;
+  globalFilterAtom?: Atom<string>;
   renderMobileRow?: (data: TData) => React.ReactNode;
 }
 
-export function DataTable<TData extends RowData>({
+export default function DataTable<TData extends RowData>({
   columns,
   data,
   initialSorting,
   visibility,
+  globalFilterAtom,
   renderMobileRow,
 }: DataTableProps<TData>) {
   const [sorting, setSorting] = useState<SortingState>(initialSorting ?? []);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const [columnVisibility, setColumnVisibility] =
     useState<ColumnVisibilityState>(visibility ?? {});
-  const [globalFilter, setGlobalFilter] = useState("");
 
   const table = useTable({
     features,
@@ -48,33 +50,34 @@ export function DataTable<TData extends RowData>({
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
     onColumnVisibilityChange: setColumnVisibility,
-    onGlobalFilterChange: setGlobalFilter,
+    atoms: {
+      globalFilter: globalFilterAtom,
+    },
     state: {
       sorting,
       columnFilters,
       columnVisibility,
-      globalFilter,
     },
     defaultColumn: {
       size: 100,
     },
   });
   const rows = table.getRowModel().rows;
-  const isEmpty = rows.length === 0;
+
+  if (rows.length === 0) return <p>No results.</p>;
 
   return (
     <div className="overflow-hidden">
+      <p>
+        Results: <b>{rows.length} datasets</b>
+      </p>
       {renderMobileRow && (
         <div className="sm:hidden">
-          {isEmpty ? (
-            <p className="flex h-24 items-center">No results.</p>
-          ) : (
-            <ul className="wrap-anywhere">
-              {rows.map((row) => (
-                <li key={row.id}>{renderMobileRow(row.original)}</li>
-              ))}
-            </ul>
-          )}
+          <ul className="wrap-anywhere">
+            {rows.map((row) => (
+              <li key={row.id}>{renderMobileRow(row.original)}</li>
+            ))}
+          </ul>
         </div>
       )}
       <div className={renderMobileRow ? "hidden sm:block" : undefined}>
@@ -99,30 +102,19 @@ export function DataTable<TData extends RowData>({
             ))}
           </TableHeader>
           <TableBody>
-            {isEmpty ? (
-              <TableRow>
-                <TableCell
-                  colSpan={columns.length}
-                  className="h-24 text-center"
-                >
-                  No results.
-                </TableCell>
+            {rows.map((row) => (
+              <TableRow
+                key={row.id}
+                data-state={row.getIsSelected() && "selected"}
+                className="border-none [&:hover>td]:bg-(--color-bg-hover) [&>td]:bg-(--color-bg-surface) [&>td:first-child]:rounded-l-2xl [&>td:last-child]:rounded-r-2xl"
+              >
+                {row.getVisibleCells().map((cell) => (
+                  <TableCell key={cell.id}>
+                    <table.FlexRender cell={cell} />
+                  </TableCell>
+                ))}
               </TableRow>
-            ) : (
-              rows.map((row) => (
-                <TableRow
-                  key={row.id}
-                  data-state={row.getIsSelected() && "selected"}
-                  className="border-none [&:hover>td]:bg-(--color-bg-hover) [&>td]:bg-(--color-bg-surface) [&>td:first-child]:rounded-l-2xl [&>td:last-child]:rounded-r-2xl"
-                >
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id}>
-                      <table.FlexRender cell={cell} />
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))
-            )}
+            ))}
           </TableBody>
         </Table>
       </div>

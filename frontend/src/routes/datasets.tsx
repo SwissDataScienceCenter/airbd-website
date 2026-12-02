@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import type { Route } from "./+types/datasets";
+import { useCreateAtom } from "@tanstack/react-store";
 import { getDatasets, getDatasetsFacets } from "@/api/client";
 import type {
   getDatasetsResponse,
@@ -17,9 +18,12 @@ import {
 } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/Container";
-import DatasetTable from "@/components/datasets/DatasetTable";
+import { columns } from "@/components/datasets/DatasetColumns";
 import DatasetFilter from "@/components/datasets/DatasetFilter";
 import CustomAlert from "@/components/CustomAlert";
+import DataTable from "@/components/data-table/data-table";
+import DatasetCard from "@/components/datasets/DatasetCard";
+import SearchBar from "@/components/datasets/SearchBar";
 
 export function meta(_args: Route.MetaArgs) {
   return [
@@ -44,6 +48,11 @@ export default function Datasets() {
 
   const onFilterChange = (newFilter: filterParams) => {
     setFilter(newFilter);
+  };
+
+  const globalFilterAtom = useCreateAtom<string>("");
+  const onSearchFilterChange = (newValue: string) => {
+    globalFilterAtom.set(newValue);
   };
 
   useEffect(() => {
@@ -107,6 +116,9 @@ export default function Datasets() {
       <p>Every dataset partner projects work with on AIR.BD.</p>
       {datasetsError && <CustomAlert title={datasetsError} />}
       {facetsError && <CustomAlert title={facetsError} />}
+      {!datasetsError && (
+        <SearchBar onSearchFilterChange={onSearchFilterChange} />
+      )}
       <div className="flex flex-col gap-8 sm:flex-row">
         {!facetsError && (
           <>
@@ -117,7 +129,7 @@ export default function Datasets() {
                   <DrawerHeader>
                     <DrawerTitle>Datasets filters</DrawerTitle>
                   </DrawerHeader>
-                  <div className="p-4">
+                  <div className="overflow-y-scroll p-4">
                     <DatasetFilter
                       facets={facets}
                       filter={filter}
@@ -167,14 +179,16 @@ export default function Datasets() {
           <div className="min-w-0 sm:flex-1">
             {loading ? (
               <p>Loading datasets ...</p>
-            ) : datasets.results.length == 0 ? (
-              <p>No results.</p>
             ) : (
               <>
-                <p>
-                  Results: <b>{datasets.results.length} datasets</b>
-                </p>
-                <DatasetTable datasets={datasets} />
+                <DataTable
+                  columns={columns}
+                  data={datasets.results}
+                  globalFilterAtom={globalFilterAtom}
+                  renderMobileRow={(dataset) => (
+                    <DatasetCard dataset={dataset} tableView />
+                  )}
+                />
               </>
             )}
           </div>

@@ -1,16 +1,14 @@
 "use client";
 import { createColumnHelper } from "@tanstack/react-table";
-import type { DatasetRecord, getDatasetsResponse } from "@/api/api.types";
+import type { DatasetRecord } from "@/api/api.types";
 import { Link } from "react-router";
 import { type DataTableFeatures } from "@/components/data-table/data-table-features";
-import { DataTable } from "@/components/data-table/data-table";
 import { ageRangeLabel } from "@/components/datasets/utils";
-import DatasetCard from "@/components/datasets/DatasetCard";
 
 // Use `accessor` for data columns and `display` for columns without one.
 const columnHelper = createColumnHelper<DataTableFeatures, DatasetRecord>();
 
-const columns = columnHelper.columns([
+export const columns = columnHelper.columns([
   columnHelper.accessor("title", {
     id: "dataset",
     header: "Dataset",
@@ -46,17 +44,3 @@ const columns = columnHelper.columns([
     },
   }),
 ]);
-
-export default function DatasetTable({
-  datasets,
-}: {
-  datasets: getDatasetsResponse;
-}) {
-  return (
-    <DataTable
-      columns={columns}
-      data={datasets.results}
-      renderMobileRow={(dataset) => <DatasetCard dataset={dataset} tableView />}
-    />
-  );
-}

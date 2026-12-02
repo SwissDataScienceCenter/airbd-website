@@ -1,10 +1,7 @@
 import { createColumnHelper } from "@tanstack/react-table";
 import { renderToStaticMarkup } from "react-dom/server";
-import { MemoryRouter } from "react-router";
 import { describe, expect, it } from "vitest";
-import type { DatasetRecord } from "@/api/api.types";
-import DatasetTable from "@/components/datasets/DatasetTable";
-import { DataTable } from "./data-table";
+import DataTable from "./data-table";
 import type { DataTableFeatures } from "./data-table-features";
 
 type Item = { name: string };
@@ -63,28 +60,5 @@ describe("DataTable mobile rows", () => {
     expect(html).toContain("Zebra");
     expect(html).not.toContain('class="hidden sm:block"');
     expect(html).not.toContain("<ul");
-  });
-
-  it("renders a full dataset card with a link for each row", () => {
-    const dataset: DatasetRecord = {
-      id: "dataset-1",
-      slug: "first",
-      title: "First dataset",
-      organizations: ["Institute"],
-      tasks: ["Resting state"],
-      created_at: "",
-      updated_at: "",
-    };
-    const html = renderToStaticMarkup(
-      <MemoryRouter>
-        <DatasetTable datasets={{ results: [dataset] }} />
-      </MemoryRouter>,
-    );
-    const mobile = html.match(/<ul[^>]*>.*?<\/ul>/)?.[0];
-
-    expect(mobile).toContain('href="/datasets/dataset-1"');
-    expect(mobile).toContain("First dataset");
-    expect(mobile).toContain("Institute");
-    expect(html.match(/<ul/g)).toHaveLength(1);
   });
 });
