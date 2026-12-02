@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import type { Route } from "./+types/datasets";
-import { cn } from "@/lib/utils";
 import { getDatasets, getDatasetsFacets } from "@/api/client";
 import type {
   getDatasetsResponse,
@@ -84,9 +83,9 @@ export default function Datasets() {
       <p>Every dataset partner projects work with on AIR.BD.</p>
       {datasetsError && <CustomAlert title={datasetsError} />}
       {facetsError && <CustomAlert title={facetsError} />}
-      <div className="flex flex-col gap-8 sm:flex-row">
+      <div className="flex flex-col gap-10 sm:flex-row">
         {!facetsError && (
-          <div className="pr-6 sm:w-1/3">
+          <div className="sm:w-1/3 sm:max-w-[220px]">
             <DatasetFilter
               facets={facets}
               filter={filter}
@@ -95,11 +94,19 @@ export default function Datasets() {
           </div>
         )}
         {!datasetsError && (
-          <div className={cn(!facetsError && "sm:w-2/3")}>
-            <p>
-              Results: <b>{datasets.results.length} datasets</b>
-            </p>
-            <DatasetTable datasets={datasets} loading={loading} />
+          <div className="min-w-0 sm:flex-1">
+            {loading ? (
+              <p>Loading datasets ...</p>
+            ) : datasets.results.length == 0 ? (
+              <p>No results.</p>
+            ) : (
+              <>
+                <p>
+                  Results: <b>{datasets.results.length} datasets</b>
+                </p>
+                <DatasetTable datasets={datasets} />
+              </>
+            )}
           </div>
         )}
       </div>

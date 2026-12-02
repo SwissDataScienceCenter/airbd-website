@@ -41,21 +41,17 @@ describe("DataTable mobile rows", () => {
     );
   });
 
-  it("shows loading and empty states instead of mobile cards", () => {
-    const render = (data: Item[], loading: boolean) =>
+  it("shows empty states instead of mobile cards", () => {
+    const render = (data: Item[]) =>
       renderToStaticMarkup(
         <DataTable
           columns={columns}
           data={data}
-          loading={loading}
           renderMobileRow={(item) => <span>Card: {item.name}</span>}
         />,
       );
 
-    const loading = render(items, true);
-    expect(loading).toContain("Loading datasets ...");
-    expect(loading).not.toContain("Card: Zebra");
-    expect(render([], false)).toContain("No results.");
+    expect(render([])).toContain("No results.");
   });
 
   it("keeps the existing table when no mobile renderer is provided", () => {
@@ -81,7 +77,7 @@ describe("DataTable mobile rows", () => {
     };
     const html = renderToStaticMarkup(
       <MemoryRouter>
-        <DatasetTable datasets={{ results: [dataset] }} loading={false} />
+        <DatasetTable datasets={{ results: [dataset] }} />
       </MemoryRouter>,
     );
     const mobile = html.match(/<ul[^>]*>.*?<\/ul>/)?.[0];

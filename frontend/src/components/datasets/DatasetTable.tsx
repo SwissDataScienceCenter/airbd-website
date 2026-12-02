@@ -25,15 +25,16 @@ const columns = columnHelper.columns([
         <div>{row.original.organizations?.join(", ")}</div>
       </div>
     ),
+    size: 400,
   }),
   columnHelper.accessor("modalities", {
     header: "Modalities",
     cell: ({ row }) => row.original.modalities?.join(", "),
-    filterFn: "arrIncludes",
   }),
   columnHelper.accessor("conditions", {
     header: "Conditions",
     cell: ({ row }) => row.original.conditions?.join(", "),
+    size: 150,
   }),
   columnHelper.accessor("participants", {
     header: "Participants",
@@ -48,16 +49,13 @@ const columns = columnHelper.columns([
 
 export default function DatasetTable({
   datasets,
-  loading,
 }: {
   datasets: getDatasetsResponse;
-  loading: boolean;
 }) {
   return (
     <DataTable
       columns={columns}
       data={datasets.results}
-      loading={loading}
       renderMobileRow={(dataset) => <DatasetCard dataset={dataset} tableView />}
     />
   );

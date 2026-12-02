@@ -24,7 +24,6 @@ interface DataTableProps<TData extends RowData> {
   data: TData[];
   initialSorting?: SortingState;
   visibility?: ColumnVisibilityState;
-  loading?: boolean;
   renderMobileRow?: (data: TData) => React.ReactNode;
 }
 
@@ -33,7 +32,6 @@ export function DataTable<TData extends RowData>({
   data,
   initialSorting,
   visibility,
-  loading,
   renderMobileRow,
 }: DataTableProps<TData>) {
   const [sorting, setSorting] = useState<SortingState>(initialSorting ?? []);
@@ -57,6 +55,9 @@ export function DataTable<TData extends RowData>({
       columnVisibility,
       globalFilter,
     },
+    defaultColumn: {
+      size: 100,
+    },
   });
   const rows = table.getRowModel().rows;
   const isEmpty = rows.length === 0;
@@ -65,10 +66,8 @@ export function DataTable<TData extends RowData>({
     <div className="overflow-hidden">
       {renderMobileRow && (
         <div className="sm:hidden">
-          {loading || isEmpty ? (
-            <p className="flex h-24 items-center">
-              {loading ? "Loading datasets ..." : "No results."}
-            </p>
+          {isEmpty ? (
+            <p className="flex h-24 items-center">No results.</p>
           ) : (
             <ul className="wrap-anywhere">
               {rows.map((row) => (
@@ -79,7 +78,7 @@ export function DataTable<TData extends RowData>({
         </div>
       )}
       <div className={renderMobileRow ? "hidden sm:block" : undefined}>
-        <Table className="border-separate border-spacing-y-2">
+        <Table className="table-fixed border-separate border-spacing-y-2">
           <TableHeader className="max-sm:hidden">
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
@@ -87,6 +86,7 @@ export function DataTable<TData extends RowData>({
                   return (
                     <TableHead
                       key={header.id}
+                      style={{ width: header.getSize() }}
                       className="type-body-sm font-normal text-(--color-text-secondary)"
                     >
                       {header.isPlaceholder ? null : (
@@ -99,13 +99,13 @@ export function DataTable<TData extends RowData>({
             ))}
           </TableHeader>
           <TableBody>
-            {loading || isEmpty ? (
+            {isEmpty ? (
               <TableRow>
                 <TableCell
                   colSpan={columns.length}
-                  className="h-24 sm:text-center"
+                  className="h-24 text-center"
                 >
-                  {loading ? "Loading datasets ..." : "No results."}
+                  No results.
                 </TableCell>
               </TableRow>
             ) : (
