@@ -22,7 +22,7 @@ import { Container } from "@/components/Container";
 import { columns } from "@/components/datasets/DatasetColumns";
 import DatasetFilter from "@/components/datasets/DatasetFilter";
 import CustomAlert from "@/components/CustomAlert";
-import DataTable from "@/components/data-table/data-table";
+import DataTable from "@/components/data-table/DataTable";
 import DatasetCard from "@/components/datasets/DatasetCard";
 import SearchBar from "@/components/datasets/SearchBar";
 

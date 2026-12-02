@@ -1,7 +1,7 @@
 import { createColumnHelper } from "@tanstack/react-table";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import DataTable from "./data-table";
+import DataTable from "./DataTable";
 import type { DataTableFeatures } from "./data-table-features";
 
 type Item = { name: string };
