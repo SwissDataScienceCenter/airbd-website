@@ -125,6 +125,7 @@
 
   body {
     @apply bg-background font-sans text-foreground;
+    position: relative;
   }
 
   h1 {

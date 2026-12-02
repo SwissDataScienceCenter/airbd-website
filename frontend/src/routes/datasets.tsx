@@ -6,6 +6,16 @@ import type {
   getDatasetsFacetsResponse,
   filterParams,
 } from "@/api/api.types";
+import {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@/components/ui/drawer";
+import { Button } from "@/components/ui/button";
 import { Container } from "@/components/Container";
 import DatasetTable from "@/components/datasets/DatasetTable";
 import DatasetFilter from "@/components/datasets/DatasetFilter";
@@ -22,6 +32,7 @@ export function meta(_args: Route.MetaArgs) {
 }
 
 export default function Datasets() {
+  const [isOpen, setIsOpen] = useState(false);
   const [datasets, setDatasets] = useState<getDatasetsResponse>({
     results: [],
   });
@@ -77,21 +88,80 @@ export default function Datasets() {
     };
   }, [filter]);
 
+  useEffect(() => {
+    const mediaWatcher = window.matchMedia("(min-width: 640px)");
+
+    function handleResize(e: MediaQueryListEvent) {
+      if (e.matches) setIsOpen(false);
+    }
+    mediaWatcher.addEventListener("change", handleResize);
+
+    return function cleanup() {
+      mediaWatcher.removeEventListener("change", handleResize);
+    };
+  }, []);
+
   return (
     <Container className="flex flex-col gap-4">
       <h1>Datasets</h1>
       <p>Every dataset partner projects work with on AIR.BD.</p>
       {datasetsError && <CustomAlert title={datasetsError} />}
       {facetsError && <CustomAlert title={facetsError} />}
-      <div className="flex flex-col gap-10 sm:flex-row">
+      <div className="flex flex-col gap-8 sm:flex-row">
         {!facetsError && (
-          <div className="sm:w-1/3 sm:max-w-[220px]">
-            <DatasetFilter
-              facets={facets}
-              filter={filter}
-              onFilterChange={onFilterChange}
-            />
-          </div>
+          <>
+            <div className="flex flex-row gap-2 sm:hidden">
+              <Drawer open={isOpen} onOpenChange={setIsOpen} showSwipeHandle>
+                <DrawerTrigger render={<Button />}>Open filters</DrawerTrigger>
+                <DrawerContent>
+                  <DrawerHeader>
+                    <DrawerTitle>Datasets filters</DrawerTitle>
+                  </DrawerHeader>
+                  <div className="p-4">
+                    <DatasetFilter
+                      facets={facets}
+                      filter={filter}
+                      onFilterChange={onFilterChange}
+                    />
+                  </div>
+                  <DrawerFooter>
+                    <DrawerClose render={<Button />}>Apply filters</DrawerClose>
+                    <DrawerClose
+                      render={
+                        <Button
+                          onClick={() => onFilterChange({})}
+                          variant="outline"
+                        />
+                      }
+                    >
+                      Reset filters
+                    </DrawerClose>
+                  </DrawerFooter>
+                </DrawerContent>
+              </Drawer>
+              <Button
+                onClick={() => onFilterChange({})}
+                className="w-fit"
+                variant="outline"
+              >
+                Reset filters
+              </Button>
+            </div>
+            <div className="w-1/3 max-w-55 max-sm:hidden">
+              <Button
+                onClick={() => onFilterChange({})}
+                className="mb-4 w-fit"
+                variant="outline"
+              >
+                Reset filters
+              </Button>
+              <DatasetFilter
+                facets={facets}
+                filter={filter}
+                onFilterChange={onFilterChange}
+              />
+            </div>
+          </>
         )}
         {!datasetsError && (
           <div className="min-w-0 sm:flex-1">

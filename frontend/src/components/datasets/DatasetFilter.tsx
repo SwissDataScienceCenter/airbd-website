@@ -12,7 +12,6 @@ import {
   FieldLegend,
   FieldSet,
 } from "@/components/ui/field";
-import { Button } from "@/components/ui/button";
 import { capitalizeFirstLetter } from "@/components/datasets/utils";
 
 interface FieldSetCustomProps {
@@ -88,14 +87,7 @@ export default function DatasetFilter({
 
   return (
     <>
-      <Button
-        onClick={() => onFilterChange({})}
-        className="mb-4"
-        variant="outline"
-      >
-        Reset filters
-      </Button>
-      <FieldGroup className="w-full max-w-xs">
+      <FieldGroup className="w-full">
         {facetsKeys.map((key) => (
           <FieldSetCustom
             key={key}
