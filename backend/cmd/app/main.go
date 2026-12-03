@@ -4,9 +4,11 @@ import (
 	"catalog/internal/api"
 	"catalog/internal/db"
 	"catalog/internal/oapi"
+	"catalog/internal/seed"
 	"context"
 	"errors"
 	"fmt"
+	"log"
 	"net/http"
 	"os"
 	"os/signal"
@@ -21,6 +23,24 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
+}
+
+// seedCatalogEnv names the catalog file (YAML or JSON) to seed on startup. Unset or
+// empty disables seeding.
+const seedCatalogEnv = "SEED_CATALOG_FILE"
+
+func loadSeedCatalog() (*seed.Catalog, error) {
+	path := os.Getenv(seedCatalogEnv)
+	if path == "" {
+		return nil, nil
+	}
+
+	catalog, err := seed.LoadFile(path)
+	if err != nil {
+		return nil, fmt.Errorf("loading seed catalog %s (from %s): %w", path, seedCatalogEnv, err)
+	}
+
+	return catalog, nil
 }
 
 func run() error {
@@ -55,6 +75,13 @@ func run() error {
 		}
 	}()
 
+	// Load the seed catalog before touching the database so an invalid
+	// catalog fails fast.
+	catalog, err := loadSeedCatalog()
+	if err != nil {
+		return err
+	}
+
 	// Initialize database.
 	database, err := db.NewDatabase(ctx, 30*time.Second)
 	if err != nil {
@@ -65,6 +92,16 @@ func run() error {
 	// Apply migrations.
 	if err := database.Migrate(ctx); err != nil {
 		return fmt.Errorf("migrating database: %w", err)
+	}
+
+	// Seed after migrations and before /ready is registered, so a pod only
+	// becomes ready once its catalog is in the database.
+	if catalog != nil {
+		stats, err := seed.Seed(ctx, database.PgxPool, catalog)
+		if err != nil {
+			return err
+		}
+		log.Printf("Seeded catalog: %s", stats)
 	}
 
 	// Register readiness endpoint.

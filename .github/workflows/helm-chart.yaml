@@ -42,3 +42,30 @@ jobs:
             helm template airbd . -f "$f" > /dev/null
             echo "::endgroup::"
           done
+
+      # Each file in ci/invalid/ must be rejected, with an error containing the
+      # text of its "# expect: ..." header line.
+      - name: Check invalid values are rejected
+        working-directory: deployment/helm
+        run: |
+          shopt -s nullglob
+          status=0
+          for f in ci/invalid/*-values.yaml; do
+            expected=$(sed -n 's/^# expect: //p' "$f")
+            if [ -z "$expected" ]; then
+              echo "::error file=deployment/helm/$f::missing '# expect: ...' header"
+              status=1
+              continue
+            fi
+            if out=$(helm template airbd . -f "$f" 2>&1); then
+              echo "::error file=deployment/helm/$f::rendered, but should have failed"
+              status=1
+            elif ! grep -qF -- "$expected" <<<"$out"; then
+              echo "::error file=deployment/helm/$f::failed without the expected error '$expected':"
+              echo "$out"
+              status=1
+            else
+              echo "ok: $f"
+            fi
+          done
+          exit $status

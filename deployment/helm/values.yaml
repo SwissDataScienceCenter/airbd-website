@@ -67,6 +67,27 @@ backend:
   tolerations: []
   affinity: {}
 
+  # Seed the dataset catalog into the database when the backend starts (after
+  # migrations, before the pod reports ready). Seeding upserts: datasets are
+  # matched on `slug`, nothing is ever deleted. Changing the catalog rolls the
+  # backend pods, which re-seeds. Validated by values.schema.json and the chart.
+  seed:
+    enabled: false
+    # -- Catalog in the same format as seed/catalog.json (JSON is valid YAML, so
+    # it can be pasted as is). Rendered into a ConfigMap, so keep it under ~1 MiB.
+    catalog:
+      records: []
+      # - slug: ecog-overt-speech          # required, unique, <= 255 chars
+      #   Name: ECoG during overt speech   # required, <= 255 chars
+      #   Description: High-density ...
+      #   Custodians: [Geneva University Hospitals]
+      #   Modalities: [ECoG]
+      #   Stimulation: []
+      #   Tasks: [Reading aloud]
+      #   Conditions: [Epilepsy]
+      #   Participants: 9                  # integer >= 0
+      #   AgeRange: {Min: 15, Max: 55}     # inclusive, Min <= Max
+
 ingress:
   enabled: true
   # -- IngressClass name (e.g. traefik, nginx, haproxy).
