@@ -7,7 +7,7 @@ export const datasets: DatasetRecord[] = [
     title: "Rest EEG and EMG on and off medication in Parkinson's disease",
     description:
       "Resting-state electroencephalography (EEG) with surface electromyography (EMG) of the forearms, from people with Parkinson's disease recorded both on and off their usual dopaminergic medication, and from healthy adults of a similar age. Each session pairs a few minutes of rest with the eyes open and closed with the motor examination of the Unified Parkinson's Disease Rating Scale, so that changes in cortical rhythms and tremor can be related to the motor state.",
-    organizations: ["Geneva University Hospitals"],
+    organizations: ["Gondor University Hospitals"],
     participants: 96,
     modalities: ["EEG", "EMG"],
     conditions: ["Parkinson's disease"],
@@ -23,7 +23,7 @@ export const datasets: DatasetRecord[] = [
     title: "Sleep EEG in depression and insomnia",
     description:
       "High-density electroencephalography (EEG) over a full night in the sleep laboratory, with the electrocardiogram, chin and leg electromyography and respiration, from adults with major depressive disorder, adults with insomnia and healthy adults. Sleep stages are scored by trained scorers for the nights scored so far, and each participant completed the PHQ-9 depression questionnaire on the evening of the recording.",
-    organizations: ["University of Geneva"],
+    organizations: ["University of Gondor"],
     participants: 180,
     modalities: ["EEG", "ECG", "EMG", "RESP"],
     conditions: ["Major depressive disorder", "Insomnia"],
@@ -39,7 +39,7 @@ export const datasets: DatasetRecord[] = [
     title: "Local field potentials during deep brain stimulation programming",
     description:
       "Local field potentials recorded from deep brain stimulation electrodes during programming visits for a person with Parkinson's disease. Contacts and stimulation amplitudes are stepped through during the visit, alongside a motor examination.",
-    organizations: ["Geneva University Hospitals"],
+    organizations: ["Gondor University Hospitals"],
     participants: 1,
     modalities: ["Stereo-EEG"],
     conditions: ["Parkinson's disease"],
@@ -55,7 +55,7 @@ export const datasets: DatasetRecord[] = [
     title: "Stereo-EEG in presurgical epilepsy monitoring",
     description:
       "Stereo-electroencephalography (stereo-EEG) from depth electrodes implanted to locate the seizure onset zone before epilepsy surgery. Participants carry between 80 and 180 contacts, recorded continuously for days of monitoring, with seizure events annotated for recordings scored so far.",
-    organizations: ["Inselspital", "Bern University Hospital"],
+    organizations: ["Rivendell University Hospital"],
     participants: 22,
     modalities: ["Stereo-EEG"],
     conditions: ["Focal epilepsy"],
@@ -71,7 +71,7 @@ export const datasets: DatasetRecord[] = [
     title: "ECoG during overt speech",
     description:
       "High-density electrocorticography (ECoG) from grids placed for clinical epilepsy monitoring, recorded while participants read words and sentences aloud, with audio captured on the same clock. Each recording marks when each utterance is spoken.",
-    organizations: ["Geneva University Hospitals"],
+    organizations: ["Gondor University Hospitals"],
     participants: 9,
     modalities: ["Stereo-EEG", "Audio"],
     conditions: ["Epilepsy"],
@@ -87,7 +87,7 @@ export const datasets: DatasetRecord[] = [
     title: "Resting-state MEG across healthy ageing",
     description:
       "Magnetoencephalography (MEG) at rest with the eyes closed, with simultaneous EEG and a T1-weighted structural MRI, from healthy adults between their twenties and late eighties, recruited to cover each decade of the adult lifespan.",
-    organizations: ["Charité – Universitätsmedizin Berlin"],
+    organizations: ["Numenor University Hospital"],
     participants: 540,
     modalities: ["MEG", "EEG", "MRI"],
     conditions: ["Healthy adults"],
@@ -103,7 +103,7 @@ export const datasets: DatasetRecord[] = [
     title: "Motor imagery EEG in stroke rehabilitation",
     description:
       "EEG and forearm EMG from people in rehabilitation after a stroke, recorded while they imagine grasping with the affected hand on a cue. The dataset supports research into brain-computer interfaces for motor recovery, with imagery periods marked in every recording.",
-    organizations: ["Wyss Center for Bio and Neuroengineering"],
+    organizations: ["Center for Bioengineering"],
     participants: 48,
     modalities: ["EEG", "EMG"],
     conditions: ["Stroke"],
@@ -119,7 +119,7 @@ export const datasets: DatasetRecord[] = [
     title: "TMS-EEG excitability in major depression",
     description:
       "EEG responses to transcranial magnetic stimulation (TMS) of the left dorsolateral prefrontal cortex in adults with major depressive disorder, recorded before and after treatment as markers of cortical excitability. Recordings mark each pulse and include PHQ-9 assessments at each session.",
-    organizations: ["Geneva University Hospitals"],
+    organizations: ["Gondor University Hospitals"],
     participants: 40,
     modalities: ["EEG"],
     conditions: ["Major depressive disorder"],
@@ -135,7 +135,7 @@ export const datasets: DatasetRecord[] = [
     title: "Surface EMG after spinal cord injury",
     description:
       "Surface electromyography (EMG) from sixteen forearm and hand muscles of people with a cervical spinal cord injury, recorded while they attempt to grasp with functional electrical stimulation to detect residual movement intent.",
-    organizations: ["University of Bern"],
+    organizations: ["University of Erebor"],
     participants: 31,
     modalities: ["EMG"],
     conditions: ["Spinal cord injury"],
@@ -151,7 +151,7 @@ export const datasets: DatasetRecord[] = [
     title: "Paediatric polysomnography",
     description:
       "Clinical overnight polysomnography of children and adolescents referred to a paediatric sleep laboratory, with EEG, ECG, EMG and respiration. Sleep stages have been scored by the clinical team for every night.",
-    organizations: ["Geneva University Hospitals"],
+    organizations: ["Gondor University Hospitals"],
     participants: 210,
     modalities: ["EEG", "ECG", "EMG", "RESP"],
     conditions: ["Sleep disorders"],
