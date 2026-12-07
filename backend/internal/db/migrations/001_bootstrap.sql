@@ -201,8 +201,8 @@ $$;
 
 -- +goose Down
 
-DROP FUNCTION IF EXISTS filtered_dataset_ids_by_age_group(uuid[], uuid[], uuid[], uuid[], uuid[], uuid[]);
-DROP FUNCTION IF EXISTS filtered_dataset_ids(uuid[], uuid[], uuid[], uuid[], uuid[], int4range[]);
+DROP FUNCTION IF EXISTS filtered_dataset_ids_by_age_group(uuid[], uuid[], uuid[], uuid[], uuid[]);
+DROP FUNCTION IF EXISTS filtered_dataset_ids(uuid[], uuid[], uuid[], uuid[], int4range[]);
 
 DROP TABLE IF EXISTS dataset_organizations;
 DROP TABLE IF EXISTS dataset_tasks;
