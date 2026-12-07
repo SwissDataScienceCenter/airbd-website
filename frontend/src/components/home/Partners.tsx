@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import Link from "@/components/Link";
 import wyssLogo from "/logo/wyss-center-black.svg";
 import cantonLogo from "/logo/canton-of-geneva.svg";
 import hugLogo from "/logo/hug.svg";
@@ -20,7 +20,7 @@ const partners: partnerType[] = [
     logoWidth: 208,
     description: (
       <>
-        The <b>Wyss Center</b> develops and runs AIR.BD.
+        The <b>Wyss Center</b> designs, develops, and runs AIR.BD.
       </>
     ),
   },

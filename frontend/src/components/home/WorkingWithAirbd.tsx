@@ -18,13 +18,11 @@ type stepsCardProps = {
 function StepsCard({ title, content, className }: stepsCardProps) {
   return (
     <Card
-      className={cn(
-        "rounded-none border-x-0 border-t border-b-0 border-t-brand bg-transparent ring-0",
-        className,
-      )}
+      className={cn("rounded-none border-x-0 bg-transparent ring-0", className)}
     >
-      <CardContent className="flex gap-2 type-body">
-        <span className="type-h3 text-emphasis">{title}</span>
+      <span className="type-h3 text-emphasis max-lg:hidden">{title}</span>
+      <CardContent className="flex gap-2 border-t border-b-0 border-t-brand px-0 pt-2 type-body">
+        <span className="type-h3 text-emphasis lg:hidden">{title}</span>
         <span className="wrap-anywhere">{content}</span>
       </CardContent>
     </Card>
@@ -68,7 +66,7 @@ const steps: stepsType[] = [
 
 export default function WorkingWithAirbd() {
   return (
-    <div className="flex flex-col gap-8 sm:flex-row">
+    <div className="flex flex-col gap-6 sm:flex-row">
       <div className="flex flex-col gap-4 sm:w-1/3 lg:w-1/4">
         <p>
           <b>Planning a new study?</b>

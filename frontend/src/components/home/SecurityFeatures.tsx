@@ -58,7 +58,7 @@ const features: featuresType[] = [
 export default function SecurityFeatures() {
   return (
     <div className="flex flex-col gap-8 sm:flex-row sm:items-center">
-      <div className="flex min-w-0 flex-col gap-4 rounded-2xl bg-highlight px-4 py-8 sm:w-fit">
+      <div className="flex min-w-95 flex-col gap-4 rounded-2xl bg-highlight px-4 py-8 sm:w-fit">
         <p className="flex flex-row items-center gap-1 text-emphasis">
           <Lock />
           <span className="font-semibold uppercase">On Leonhard Med</span>
@@ -89,7 +89,7 @@ export default function SecurityFeatures() {
         </Badge>
       </div>
       <div className="flex flex-col gap-4 text-white">
-        <p className="type-label font-semibold">Built-in security</p>
+        <p className="font-bold">Built-in security</p>
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {features.map((e, index) => (
             <FeaturesCard key={index} {...e} />

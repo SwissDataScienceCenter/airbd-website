@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import Link from "@/components/Link";
 import { ageRangeLabel } from "@/components/datasets/utils";
 import type { DatasetRecord } from "@/api/api.types";
 

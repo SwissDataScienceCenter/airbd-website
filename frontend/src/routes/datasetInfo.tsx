@@ -1,5 +1,4 @@
 import type { Route } from "./+types/datasetInfo";
-import { Link } from "react-router";
 import { cn } from "@/lib/utils";
 import { ChevronLeft, LucideHospital } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
@@ -8,6 +7,7 @@ import { getDataset } from "@/api/client";
 import { Container } from "@/components/Container";
 import ButtonMailto from "@/components/ButtonMailto";
 import DatasetCard from "@/components/datasets/DatasetCard";
+import Link from "@/components/Link";
 
 export function meta(_args: Route.MetaArgs) {
   return [
@@ -79,7 +79,7 @@ export default function DatasetInfo({ loaderData }: Route.ComponentProps) {
               to="/#contact"
               className={cn(
                 buttonVariants({ variant: "outline" }),
-                "h-auto min-h-10 w-fit px-4 type-button wrap-break-word whitespace-normal",
+                "h-auto min-h-10 w-fit px-4 type-button wrap-break-word whitespace-normal no-underline",
               )}
             >
               How working with AIR.BD starts

@@ -129,20 +129,14 @@
   }
 
   h1 {
-    font: var(--type-display);
-    color: var(--color-text-heading);
-  }
-
-  @media screen and (width < 40rem) {
-    h1 {
-      font: var(--type-h2);
-    }
+    font: var(--type-h2);
+    color: var(--color-emphasis);
   }
 
   h2 {
     font: var(--type-h3);
     font-weight: var(--weight-medium);
-    color: var(--color-text-heading);
+    color: var(--color-emphasis);
   }
 
   h3 {

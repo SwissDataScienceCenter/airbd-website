@@ -32,15 +32,15 @@ export type NavigationSection = {
 
 const navigationData: NavigationSection[] = [
   {
-    title: "Datasets",
-    href: "/datasets",
-  },
-  {
     title: "Overview",
     href: "/#overview",
   },
   {
-    title: "Get in touch",
+    title: "Datasets",
+    href: "/datasets",
+  },
+  {
+    title: "Contact",
     href: "/#contact",
   },
 ];
@@ -91,7 +91,7 @@ export default function Navbar() {
                       render={<NavLink to={item.href} />}
                       className={cn(
                         "px-5 py-0 type-body underline hover:bg-transparent hover:text-link-hover focus:bg-transparent",
-                        item.href != "/#contact" &&
+                        !item.href.includes("/#") &&
                           "aria-[current=page]:font-bold aria-[current=page]:text-link-hover",
                       )}
                     >
@@ -148,7 +148,7 @@ export default function Navbar() {
                           to={item.href}
                           className={cn(
                             "px-5 py-0 type-body underline hover:bg-transparent hover:text-link-hover focus:bg-transparent",
-                            item.href != "/#contact" &&
+                            !item.href.includes("/#") &&
                               "aria-[current=page]:font-bold aria-[current=page]:text-link-hover",
                           )}
                         >

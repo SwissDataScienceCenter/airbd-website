@@ -1,7 +1,7 @@
 "use client";
 import { createColumnHelper } from "@tanstack/react-table";
 import type { DatasetRecord } from "@/api/api.types";
-import { Link } from "react-router";
+import Link from "@/components/Link";
 import { type DataTableFeatures } from "@/components/data-table/data-table-features";
 import { ageRangeLabel } from "@/components/datasets/utils";
 
