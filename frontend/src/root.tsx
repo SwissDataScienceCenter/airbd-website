@@ -7,7 +7,10 @@ import {
   ScrollRestoration,
 } from "react-router";
 import type { Route } from "./+types/root";
+import { cn } from "@/lib/utils";
+import { buttonVariants } from "@/components/ui/button";
 import { Container } from "@/components/Container";
+import Link from "@/components/Link";
 
 import "./app.css";
 
@@ -43,12 +46,12 @@ export default function App() {
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-  let message = "Oops!";
+  let message = "Error";
   let details = "An unexpected error occurred.";
   let stack: string | undefined;
 
   if (isRouteErrorResponse(error)) {
-    message = error.status === 404 ? "404" : "Error";
+    message = `Error ${error.status}`;
     details =
       error.status === 404
         ? "The requested page could not be found."
@@ -70,6 +73,12 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
             <code>{stack}</code>
           </pre>
         )}
+        <Link
+          to="/"
+          className={cn(buttonVariants(), "mt-4 h-10 type-button no-underline")}
+        >
+          &larr; Back to home page
+        </Link>
       </Container>
     </main>
   );

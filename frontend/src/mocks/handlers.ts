@@ -6,6 +6,7 @@ import {
   type getDatasetsFacetsResponse,
   facetsKeys,
 } from "@/api/api.types";
+import { ApiError } from "@/api/errors";
 
 export const fakeDatasets = {
   records: {} as Record<string, DatasetRecord>,
@@ -16,8 +17,9 @@ export const fakeDatasets = {
       .sort((a, b) => (a.updated_at < b.updated_at ? 1 : -1));
   },
 
-  async get(id: string): Promise<DatasetRecord | null> {
-    return fakeDatasets.records[id] || null;
+  async get(id: string): Promise<DatasetRecord> {
+    if (!fakeDatasets.records[id]) throw new ApiError("Dataset not found", 404);
+    return fakeDatasets.records[id];
   },
 
   // @ts-expect-error: any is used here to allow for flexible input values

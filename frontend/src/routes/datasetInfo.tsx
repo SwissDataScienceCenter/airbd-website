@@ -8,6 +8,7 @@ import { Container } from "@/components/Container";
 import ButtonMailto from "@/components/ButtonMailto";
 import DatasetCard from "@/components/datasets/DatasetCard";
 import Link from "@/components/Link";
+import { toRouteError } from "@/api/errors";
 
 export function meta(_args: Route.MetaArgs) {
   return [
@@ -21,14 +22,9 @@ export function meta(_args: Route.MetaArgs) {
 
 export async function clientLoader({ params }: Route.ClientLoaderArgs) {
   try {
-    const datasetInfo = await getDataset(params.datasetId);
-    if (!datasetInfo) {
-      throw new Response("Not Found", { status: 404 });
-    }
-    return { datasetInfo };
+    return { datasetInfo: await getDataset(params.datasetId) };
   } catch (e) {
-    if (e instanceof Response) throw e;
-    throw new Response("Fetching dataset error", { status: 400 });
+    toRouteError(e, "The dataset could not be loaded.");
   }
 }
 

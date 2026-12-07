@@ -4,10 +4,23 @@ import type {
   getDatasetsFacetsResponse,
   DatasetRecord,
 } from "./api.types";
+import { ApiError } from "./errors";
+
 const baseUrl = (import.meta.env.VITE_API_URL || "/api/v1").replace(/\/+$/, "");
 
 function apiUrl(path: string) {
   return new URL(`${baseUrl}${path}`, window.location.origin);
+}
+
+async function fetchJson<T>(url: URL, what: string): Promise<T> {
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new ApiError(
+      `Failed to fetch ${what} (${response.status})`,
+      response.status,
+    );
+  }
+  return await response.json();
 }
 
 export async function getDatasets(
@@ -25,30 +38,17 @@ export async function getDatasets(
     url.searchParams.set("filter", JSON.stringify(filter));
   }
 
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(
-      `Failed to fetch datasets: ${response.status} ${response.statusText}`,
-    );
-  }
-  return await response.json();
+  return fetchJson(url, "datasets");
 }
 
-export async function getDataset(id: string): Promise<DatasetRecord | null> {
+export async function getDataset(id: string): Promise<DatasetRecord> {
   if (process.env.NODE_ENV === "development") {
     const { fakeDatasets } = await import("@/mocks/handlers");
     return fakeDatasets.get(id);
   }
 
-  const url = apiUrl(`/datasets/${id}`);
-  const response = await fetch(url);
-  if (!response.ok) {
-    if (response.status === 404) return null;
-    throw new Error(
-      `Failed to fetch dataset: ${response.status} ${response.statusText}`,
-    );
-  }
-  return await response.json();
+  const url = apiUrl(`/datasets/${encodeURIComponent(id)}`);
+  return fetchJson(url, "dataset");
 }
 
 export async function getDatasetsFacets(
@@ -66,11 +66,5 @@ export async function getDatasetsFacets(
     url.searchParams.set("filter", JSON.stringify(filter));
   }
 
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(
-      `Failed to fetch datasets facets: ${response.status} ${response.statusText}`,
-    );
-  }
-  return await response.json();
+  return fetchJson(url, "datasets facets");
 }

@@ -60,7 +60,7 @@ export default function DatasetCard({
         {tableView && (
           <>
             <Link
-              to={`/datasets/${dataset.id}`}
+              to={`/datasets/${encodeURIComponent(dataset.id)}`}
               className="type-body font-bold"
             >
               {dataset.title}

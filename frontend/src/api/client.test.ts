@@ -3,7 +3,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 async function loadClient(apiUrl = "") {
   vi.stubEnv("VITE_API_URL", apiUrl);
   vi.resetModules();
-  return await import("./client");
+  // Import errors after resetModules so ApiError is the same class the client throws.
+  const { ApiError } = await import("./errors");
+  return { ...(await import("./client")), ApiError };
 }
 
 function stubBrowser(response: () => Response) {
@@ -61,12 +63,42 @@ describe("API client", () => {
     ]);
   });
 
-  it("returns fallbacks when the API fails", async () => {
-    stubBrowser(() => new Response(null, { status: 500 }));
-    const { getDatasets, getDataset, getDatasetsFacets } = await loadClient();
+  it("encodes the dataset id in the URL path", async () => {
+    const fetchMock = stubBrowser(() => Response.json({}));
+    const { getDataset } = await loadClient();
 
-    await expect(getDatasets()).rejects.toThrow(Error);
-    await expect(getDataset("123")).rejects.toThrow(Error);
-    await expect(getDatasetsFacets()).rejects.toThrow(Error);
+    await getDataset("a/b?c");
+
+    expect(calledUrls(fetchMock)).toEqual([
+      "https://app.example/api/v1/datasets/a%2Fb%3Fc",
+    ]);
+  });
+
+  it("throws an ApiError with the status when the API fails", async () => {
+    stubBrowser(() => new Response(null, { status: 500 }));
+    const { getDatasets, getDataset, getDatasetsFacets, ApiError } =
+      await loadClient();
+
+    for (const call of [
+      getDatasets,
+      () => getDataset("123"),
+      getDatasetsFacets,
+    ]) {
+      const error = await call().catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(ApiError);
+      expect(error).toMatchObject({ status: 500 });
+    }
+    await expect(getDatasets()).rejects.toThrow(
+      "Failed to fetch datasets (500)",
+    );
+  });
+
+  it("throws an ApiError with status 404 for a missing dataset", async () => {
+    stubBrowser(() => new Response(null, { status: 404 }));
+    const { getDataset, ApiError } = await loadClient();
+
+    const error = await getDataset("missing").catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({ status: 404 });
   });
 });

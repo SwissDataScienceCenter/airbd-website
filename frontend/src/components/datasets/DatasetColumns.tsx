@@ -17,7 +17,7 @@ export const columns = columnHelper.columns([
       cell: ({ row }) => (
         <div className="flex flex-col items-start gap-2">
           <Link
-            to={`/datasets/${row.original.id}`}
+            to={`/datasets/${encodeURIComponent(row.original.id)}`}
             className="type-body font-bold"
           >
             {row.original.title}

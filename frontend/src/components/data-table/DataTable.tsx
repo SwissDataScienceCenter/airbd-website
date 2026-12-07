@@ -67,7 +67,7 @@ export default function DataTable<TData extends RowData>({
   if (rows.length === 0)
     return (
       <p className="lg:text-center">
-        No results. You should update or reset filters.
+        No results. You should try to update or reset filters.
       </p>
     );
 
