@@ -64,7 +64,12 @@ export default function DataTable<TData extends RowData>({
   });
   const rows = table.getRowModel().rows;
 
-  if (rows.length === 0) return <p>No results.</p>;
+  if (rows.length === 0)
+    return (
+      <p className="lg:text-center">
+        No results. You should update or reset filters.
+      </p>
+    );
 
   return (
     <div className="overflow-hidden">
@@ -72,7 +77,7 @@ export default function DataTable<TData extends RowData>({
         Results: <b>{rows.length} datasets</b>
       </p>
       {renderMobileRow && (
-        <div className="sm:hidden">
+        <div className="md:hidden">
           <ul className="wrap-anywhere">
             {rows.map((row) => (
               <li key={row.id}>{renderMobileRow(row.original)}</li>
@@ -80,9 +85,9 @@ export default function DataTable<TData extends RowData>({
           </ul>
         </div>
       )}
-      <div className={renderMobileRow ? "hidden sm:block" : undefined}>
+      <div className={renderMobileRow ? "hidden md:block" : undefined}>
         <Table className="table-fixed border-separate border-spacing-y-2">
-          <TableHeader className="max-sm:hidden">
+          <TableHeader className="max-md:hidden">
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map((header) => {

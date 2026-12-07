@@ -56,7 +56,7 @@ export default function DatasetCard({
 }) {
   return (
     <div className="mt-2 w-full rounded-2xl border-none bg-(--color-bg-surface) p-6 ring-0">
-      <div className="flex grid-cols-4 flex-col gap-2 sm:grid sm:gap-4">
+      <div className="flex grid-cols-4 flex-col gap-2 md:grid md:gap-4">
         {tableView && (
           <>
             <Link

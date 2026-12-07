@@ -24,8 +24,8 @@ describe("DataTable mobile rows", () => {
 
     const mobile = html.match(/<ul[^>]*>.*?<\/ul>/)?.[0];
     const desktop = html.match(/<table[^>]*>.*?<\/table>/)?.[0];
-    expect(html).toContain('class="sm:hidden"');
-    expect(html).toContain('class="hidden sm:block"');
+    expect(html).toContain('class="md:hidden"');
+    expect(html).toContain('class="hidden md:block"');
     expect(mobile).toContain("Card: Apple");
     expect(mobile).toContain("Card: Zebra");
     expect(desktop).toContain("Apple");

@@ -46,6 +46,7 @@ export default function Datasets() {
   const [facets, setFacets] = useState<getDatasetsFacetsResponse>({});
   const [filter, setFilter] = useState<filterParams>({});
   const [facetsError, setFacetsError] = useState<string | null>(null);
+  const [isSmallDevice, setIsSmallDevice] = useState<boolean>(false);
 
   const onFilterChange = (newFilter: filterParams) => {
     setFilter(newFilter);
@@ -103,10 +104,23 @@ export default function Datasets() {
   }, [filter]);
 
   useEffect(() => {
-    const mediaWatcher = window.matchMedia("(min-width: 640px)");
+    const mediaWatcher = window.matchMedia("(min-width: 1024px)");
 
     function handleResize(e: MediaQueryListEvent) {
       if (e.matches) setIsOpen(false);
+    }
+    mediaWatcher.addEventListener("change", handleResize);
+
+    return function cleanup() {
+      mediaWatcher.removeEventListener("change", handleResize);
+    };
+  }, []);
+
+  useEffect(() => {
+    const mediaWatcher = window.matchMedia("(max-width: 640px)");
+
+    function handleResize(e: MediaQueryListEvent) {
+      setIsSmallDevice(e.matches);
     }
     mediaWatcher.addEventListener("change", handleResize);
 
@@ -124,11 +138,16 @@ export default function Datasets() {
       {!datasetsError && (
         <SearchBar onSearchFilterChange={onSearchFilterChange} />
       )}
-      <div className="flex flex-col gap-8 sm:flex-row">
+      <div className="flex flex-col gap-6 lg:flex-row">
         {!facetsError && (
           <>
-            <div className="flex flex-row gap-2 sm:hidden">
-              <Drawer open={isOpen} onOpenChange={setIsOpen} showSwipeHandle>
+            <div className="flex flex-row gap-2 lg:hidden">
+              <Drawer
+                open={isOpen}
+                onOpenChange={setIsOpen}
+                showSwipeHandle
+                swipeDirection={isSmallDevice ? "down" : "left"}
+              >
                 <DrawerTrigger render={<Button />}>Open filters</DrawerTrigger>
                 <DrawerContent>
                   <DrawerHeader className="flex flex-row items-center justify-between">
@@ -145,7 +164,7 @@ export default function Datasets() {
                       }
                     />
                   </DrawerHeader>
-                  <div className="overflow-y-scroll p-4">
+                  <div className="overflow-y-auto p-4">
                     <DatasetFilter
                       facets={facets}
                       filter={filter}
@@ -175,7 +194,7 @@ export default function Datasets() {
                 Reset filters
               </Button>
             </div>
-            <div className="w-1/3 max-w-55 max-sm:hidden">
+            <div className="w-43.75 max-w-55 max-lg:hidden">
               <Button
                 onClick={() => onFilterChange({})}
                 className="mb-4 w-fit"
@@ -192,7 +211,7 @@ export default function Datasets() {
           </>
         )}
         {!datasetsError && (
-          <div className="min-w-0 sm:flex-1">
+          <div className="min-w-0 lg:flex-1">
             {loading ? (
               <p>Loading datasets ...</p>
             ) : (
