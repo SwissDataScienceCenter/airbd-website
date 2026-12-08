@@ -1,0 +1,136 @@
+# -- Override the chart name used in resource names.
+nameOverride: ""
+# -- Override the full resource name prefix.
+fullnameOverride: ""
+
+# -- Pull secrets for the (private) GHCR images. These must already exist, e.g.:
+#   kubectl create secret docker-registry ghcr-pull --docker-server=ghcr.io \
+#     --docker-username=<user> --docker-password=<PAT with read:packages>
+imagePullSecrets: []
+#  - name: ghcr-pull
+
+# Security defaults applied to the frontend and backend pods.
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]
+
+frontend:
+  replicaCount: 1
+  image:
+    repository: ghcr.io/swissdatasciencecenter/airbd-website-frontend
+    # -- Defaults to .Chart.AppVersion when empty.
+    tag: ""
+    pullPolicy: IfNotPresent
+  port: 3000
+  service:
+    type: ClusterIP
+    port: 3000
+  env: []
+  resources: {}
+  #  requests: { cpu: 50m, memory: 128Mi }
+  #  limits: { memory: 256Mi }
+  podAnnotations: {}
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+
+backend:
+  replicaCount: 1
+  image:
+    repository: ghcr.io/swissdatasciencecenter/airbd-website-backend
+    # -- Defaults to .Chart.AppVersion when empty.
+    tag: ""
+    pullPolicy: IfNotPresent
+  # -- Public API port. Routes are served under /api/v1.
+  port: 8080
+  # -- Internal port serving /health and /ready (not exposed via the Service).
+  internalPort: 8081
+  service:
+    type: ClusterIP
+    port: 8080
+  env: []
+  resources: {}
+  #  requests: { cpu: 50m, memory: 64Mi }
+  #  limits: { memory: 256Mi }
+  podAnnotations: {}
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+
+  # Seed the dataset catalog into the database when the backend starts (after
+  # migrations, before the pod reports ready). Seeding upserts: datasets are
+  # matched on `slug`, nothing is ever deleted. Changing the catalog rolls the
+  # backend pods, which re-seeds. Validated by values.schema.json and the chart.
+  seed:
+    enabled: false
+    # -- Catalog in the same format as seed/catalog.json (JSON is valid YAML, so
+    # it can be pasted as is). Rendered into a ConfigMap, so keep it under ~1 MiB.
+    catalog:
+      records: []
+      # - slug: ecog-overt-speech          # required, unique, <= 255 chars
+      #   Name: ECoG during overt speech   # required, <= 255 chars
+      #   Description: High-density ...
+      #   Custodians: [Gondor University Hospitals]
+      #   Modalities: [ECoG]
+      #   Stimulation: []
+      #   Tasks: [Reading aloud]
+      #   Conditions: [Epilepsy]
+      #   Participants: 9                  # integer >= 0
+      #   AgeRange: {Min: 15, Max: 55}     # inclusive, Min <= Max
+
+ingress:
+  enabled: true
+  # -- IngressClass name (e.g. traefik, nginx, haproxy).
+  className: ""
+  annotations: {}
+  # -- Hostname for the site. `/api/v1` goes to the backend, `/` to the frontend.
+  host: airbd.example.org
+  tls: []
+  #  - secretName: airbd-tls
+  #    hosts:
+  #      - airbd.example.org
+
+postgres:
+  # Connection settings shared by the bundled and external database.
+  database: airbd
+  user: metastore
+
+  auth:
+    # -- Existing Secret holding the DB password for `postgres.user`.
+    # Required for an external database. For the bundled database, leave empty
+    # to have the chart generate a random password once (kept across upgrades).
+    # Passwords cannot be set in values.
+    existingSecret: ""
+    # -- Key in existingSecret that holds the password.
+    secretKey: password
+
+  # External database (used when bundled.enabled is false).
+  external:
+    host: ""
+    port: 5432
+
+  # Bundled single-instance PostgreSQL StatefulSet (dev/test).
+  bundled:
+    enabled: false
+    image:
+      repository: postgres
+      tag: 18.6-alpine
+      pullPolicy: IfNotPresent
+    persistence:
+      size: 8Gi
+      storageClass: ""
+      accessModes: ["ReadWriteOnce"]
+    resources: {}
+    nodeSelector: {}
+    tolerations: []
+    affinity: {}

@@ -2,17 +2,23 @@
 
 usage() {
 	cat <<-EOF
-	Usage: stack-up.sh [--config]
+	Usage: stack-up.sh [--config|--pull]
 
     Deploy the Air.bd swarm stack. 
 
-    Option: --config generate and print the generated compose file without deploying.
+    Option:
+    --config generate and print the generated compose file without deploying.
+    --pull fetch images used in the generated compose file
 
     Prerequisites:
     - Required environment variables must be configured in .env.
     - Required secrets and certificates must be generated (gen-secrets.sh, gen-certs.sh)
     - Docker Swarm must be initialized, and the current node must be an active manager (swarm-up.sh).
 	EOF
+}
+
+_docker() {
+  "${DOCKER_PREFIX[@]+"${DOCKER_PREFIX[@]}"}" "$(command -v docker)" "$@"
 }
 
 compose() {
@@ -41,7 +47,7 @@ generate_templates() {
 }
 
 check_swarm() {
-    [[ "$(docker info --format '{{.Swarm.ControlAvailable}}')" == 'true' ]]
+	[[ "$(_docker info --format '{{.Swarm.ControlAvailable}}')" == 'true' ]]
 }
 
 main() {
@@ -56,6 +62,8 @@ main() {
   local -r root_dir="$(realpath "$(dirname "${BASH_SOURCE[0]}")/..")"
   cd -- "${root_dir}"
 
+  DOCKER_PREFIX=()
+
   # shellcheck disable=SC1091
   source .env
 
@@ -64,12 +72,17 @@ main() {
     return
   fi
 
+  if [[ "${1:-}" == "--pull" ]]; then
+    compose | _docker compose --file - pull --policy always
+    return
+  fi
+
   generate_templates
 
   if check_swarm; then
-    compose | docker stack deploy --detach --prune --compose-file - airbd
+    compose | _docker stack deploy --detach --prune --compose-file - airbd
   else
-    compose | docker compose --project-name airbd --file - up --detach
+    compose | _docker compose --project-name airbd --file - up --detach
   fi
 
 }

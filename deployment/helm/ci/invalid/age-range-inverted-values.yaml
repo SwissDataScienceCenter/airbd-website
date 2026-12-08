@@ -1,0 +1,8 @@
+# expect: Min (10) cannot exceed Max (5)
+postgres: {bundled: {enabled: true}}
+backend:
+  seed:
+    enabled: true
+    catalog:
+      records:
+        - {slug: a, Name: A, AgeRange: {Min: 10, Max: 5}}

@@ -6,15 +6,7 @@ http:
       rule: "Host(`{{ $domain }}`) && PathPrefix(`/api/v1/`)"
       entryPoints:
         - websecure
-      middlewares:
-        - backend-strip
       service: backend
-
-  middlewares:
-    backend-strip:
-      stripPrefix:
-        prefixes:
-          - /api/v1
 
   services:
     backend:

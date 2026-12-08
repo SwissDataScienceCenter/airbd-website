@@ -1,0 +1,9 @@
+# expect: duplicate slug "a"
+postgres: {bundled: {enabled: true}}
+backend:
+  seed:
+    enabled: true
+    catalog:
+      records:
+        - {slug: a, Name: A}
+        - {slug: a, Name: B}

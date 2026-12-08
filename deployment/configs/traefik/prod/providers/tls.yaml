@@ -1,5 +1,15 @@
 tls:
+  stores:
+    default:
+      defaultCertificate:
+        certFile: /certs/traefik.crt
+        keyFile: /certs/traefik.key
+
+  certificates:
+    - certFile: /certs/traefik.crt
+      keyFile: /certs/traefik.key
+
   options:
     default:
       minVersion: VersionTLS12
-      sniStrict: true
+      sniStrict: false

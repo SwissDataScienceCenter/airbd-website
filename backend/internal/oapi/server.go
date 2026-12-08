@@ -4,6 +4,7 @@
 package oapi
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"time"
@@ -13,40 +14,28 @@ import (
 	openapi_types "github.com/oapi-codegen/runtime/types"
 )
 
-// Defines values for GetDatasetsParamsSort.
-const (
-	UpdatedAtAsc  GetDatasetsParamsSort = "updated_at:asc"
-	UpdatedAtDesc GetDatasetsParamsSort = "updated_at:desc"
-)
+// AgeRange defines model for AgeRange.
+type AgeRange struct {
+	Max *int `json:"max,omitempty"`
+	Min *int `json:"min,omitempty"`
+}
 
 // DatasetFacets defines model for DatasetFacets.
 type DatasetFacets struct {
 	// AgeGroups List of age groups represented in the datasets.
-	AgeGroups *[]DatasetFacetsItem `json:"age_groups,omitempty"`
+	AgeGroups *[]FacetsAgeGroup `json:"age_groups,omitempty"`
 
 	// Conditions List of conditions represented in the datasets.
-	Conditions *[]DatasetFacetsItem `json:"conditions,omitempty"`
+	Conditions *[]FacetsItem `json:"conditions,omitempty"`
 
 	// Modalities List of available modalities across datasets.
-	Modalities *[]DatasetFacetsItem `json:"modalities,omitempty"`
+	Modalities *[]FacetsItem `json:"modalities,omitempty"`
 
 	// Stimulations List of stimuli used in the datasets.
-	Stimulations *[]DatasetFacetsItem `json:"stimulations,omitempty"`
+	Stimulations *[]FacetsItem `json:"stimulations,omitempty"`
 
 	// Tasks List of tasks associated with the datasets.
-	Tasks *[]DatasetFacetsItem `json:"tasks,omitempty"`
-}
-
-// DatasetFacetsItem defines model for DatasetFacetsItem.
-type DatasetFacetsItem struct {
-	// Count Number of datasets associated with this facet.
-	Count int `json:"count"`
-
-	// Id Unique identifier of the facet.
-	Id UUID `json:"id"`
-
-	// Name Name of the facet.
-	Name string `json:"name"`
+	Tasks *[]FacetsItem `json:"tasks,omitempty"`
 }
 
 // DatasetFilter defines model for DatasetFilter.
@@ -63,17 +52,18 @@ type DatasetId = UUID
 
 // DatasetRecord defines model for DatasetRecord.
 type DatasetRecord struct {
-	AgeRange *struct {
-		Max *int `json:"max,omitempty"`
-		Min *int `json:"min,omitempty"`
-	} `json:"age_range,omitempty"`
-	Conditions *[]string `json:"conditions,omitempty"`
+	AgeRange    *AgeRange `json:"age_range,omitempty"`
+	Conditions  *[]string `json:"conditions,omitempty"`
+	Description *string   `json:"description,omitempty"`
 
 	// Id Unique identifier of a dataset.
-	Id            *DatasetId `json:"id,omitempty"`
-	Modalities    *[]string  `json:"modalities,omitempty"`
-	Organizations *[]string  `json:"organizations,omitempty"`
-	Participants  *int       `json:"participants,omitempty"`
+	Id *DatasetId `json:"id,omitempty"`
+
+	// Metadata Additional metadata specific to the dataset.
+	Metadata      *map[string]interface{} `json:"metadata,omitempty"`
+	Modalities    *[]string               `json:"modalities,omitempty"`
+	Organizations *[]string               `json:"organizations,omitempty"`
+	Participants  *int                    `json:"participants,omitempty"`
 
 	// Slug Identifier used in URLs and file systems for a dataset.
 	Slug         *Slug      `json:"slug,omitempty"`
@@ -90,10 +80,7 @@ type DatasetResponse struct {
 
 // DatasetSummary defines model for DatasetSummary.
 type DatasetSummary struct {
-	AgeRange *struct {
-		Max *int `json:"max,omitempty"`
-		Min *int `json:"min,omitempty"`
-	} `json:"age_range,omitempty"`
+	AgeRange   *AgeRange `json:"age_range,omitempty"`
 	Conditions *[]string `json:"conditions,omitempty"`
 
 	// Id Unique identifier of a dataset.
@@ -110,6 +97,32 @@ type DatasetSummary struct {
 	UpdatedAt    *time.Time `json:"updated_at,omitempty"`
 }
 
+// FacetsAgeGroup defines model for FacetsAgeGroup.
+type FacetsAgeGroup struct {
+	AgeRange AgeRange `json:"age_range"`
+
+	// Count Number of datasets associated with this facet.
+	Count int `json:"count"`
+
+	// Id Unique identifier of the facet.
+	Id UUID `json:"id"`
+
+	// Name Name of the facet.
+	Name string `json:"name"`
+}
+
+// FacetsItem defines model for FacetsItem.
+type FacetsItem struct {
+	// Count Number of datasets associated with this facet.
+	Count int `json:"count"`
+
+	// Id Unique identifier of the facet.
+	Id UUID `json:"id"`
+
+	// Name Name of the facet.
+	Name string `json:"name"`
+}
+
 // Slug Identifier used in URLs and file systems for a dataset.
 type Slug = string
 
@@ -118,21 +131,17 @@ type UUID = openapi_types.UUID
 
 // GetDatasetsParams defines parameters for GetDatasets.
 type GetDatasetsParams struct {
-	// Sort Ordered list of sorting criteria.
-	// Each criterion consists of a field and an optional direction,
-	// separated by a colon.
-	// Multiple criteria are comma-separated.
-	// The default direction is ascending.
-	// The order of criteria defines sorting priority.
-	Sort *[]GetDatasetsParamsSort `form:"sort,omitempty" json:"sort,omitempty"`
-
-	// Facets JSON-encoded object specifying filtering criteria.
-	// The structure of the filter object is defined by the DatasetFilter schema.
-	Facets *DatasetFilter `form:"facets,omitempty" json:"facets,omitempty"`
+	// Filter JSON-encoded object specifying filtering criteria.
+	Filter *DatasetFilter `form:"filter,omitempty" json:"filter,omitempty"`
 }
 
-// GetDatasetsParamsSort defines parameters for GetDatasets.
-type GetDatasetsParamsSort string
+// GetDatasetFacetsParams defines parameters for GetDatasetFacets.
+type GetDatasetFacetsParams struct {
+	// Filter JSON-encoded object specifying filtering criteria for facet count aggregations.
+	// The available facets remain unchanged, but counts are computed only for
+	// datasets matching the specified filter.
+	Filter *DatasetFilter `form:"filter,omitempty" json:"filter,omitempty"`
+}
 
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
@@ -141,7 +150,7 @@ type ServerInterface interface {
 	GetDatasets(ctx echo.Context, params GetDatasetsParams) error
 	// Retrieve dataset facets
 	// (GET /datasets/facets)
-	GetDatasetFacets(ctx echo.Context) error
+	GetDatasetFacets(ctx echo.Context, params GetDatasetFacetsParams) error
 	// Retrieve a specific dataset
 	// (GET /datasets/{dataset_id})
 	GetDataset(ctx echo.Context, datasetId DatasetId) error
@@ -158,18 +167,17 @@ func (w *ServerInterfaceWrapper) GetDatasets(ctx echo.Context) error {
 
 	// Parameter object where we will unmarshal all parameters from the context
 	var params GetDatasetsParams
-	// ------------- Optional query parameter "sort" -------------
+	// ------------- Optional query parameter "filter" -------------
 
-	err = runtime.BindQueryParameter("form", false, false, "sort", ctx.QueryParams(), &params.Sort)
-	if err != nil {
-		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
-	}
+	if paramValue := ctx.QueryParam("filter"); paramValue != "" {
 
-	// ------------- Optional query parameter "facets" -------------
+		var value DatasetFilter
+		err = json.Unmarshal([]byte(paramValue), &value)
+		if err != nil {
+			return echo.NewHTTPError(http.StatusBadRequest, "Error unmarshaling parameter 'filter' as JSON")
+		}
+		params.Filter = &value
 
-	err = runtime.BindQueryParameter("form", true, false, "facets", ctx.QueryParams(), &params.Facets)
-	if err != nil {
-		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter facets: %s", err))
 	}
 
 	// Invoke the callback with all the unmarshaled arguments
@@ -181,8 +189,23 @@ func (w *ServerInterfaceWrapper) GetDatasets(ctx echo.Context) error {
 func (w *ServerInterfaceWrapper) GetDatasetFacets(ctx echo.Context) error {
 	var err error
 
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetDatasetFacetsParams
+	// ------------- Optional query parameter "filter" -------------
+
+	if paramValue := ctx.QueryParam("filter"); paramValue != "" {
+
+		var value DatasetFilter
+		err = json.Unmarshal([]byte(paramValue), &value)
+		if err != nil {
+			return echo.NewHTTPError(http.StatusBadRequest, "Error unmarshaling parameter 'filter' as JSON")
+		}
+		params.Filter = &value
+
+	}
+
 	// Invoke the callback with all the unmarshaled arguments
-	err = w.Handler.GetDatasetFacets(ctx)
+	err = w.Handler.GetDatasetFacets(ctx, params)
 	return err
 }
 

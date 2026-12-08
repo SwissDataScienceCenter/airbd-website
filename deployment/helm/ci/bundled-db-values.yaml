@@ -1,0 +1,4 @@
+# Used by CI (helm lint / helm template): bundled PostgreSQL, generated password.
+postgres:
+  bundled:
+    enabled: true
