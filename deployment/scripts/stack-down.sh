@@ -1,5 +1,17 @@
 #!/bin/bash
 
+usage() {
+	cat <<-EOF
+	Usage: stack-down.sh
+
+    Stop the containers and remove runtime files generated from templates.
+	EOF
+}
+
+_docker() {
+  "${DOCKER_PREFIX[@]+"${DOCKER_PREFIX[@]}"}" "$(command -v docker)" "$@"
+}
+
 prune_generated() {
   while IFS= read -r -d '' template; do
     printf 'rm %s\n' "${template%.template}"
@@ -8,20 +20,32 @@ prune_generated() {
 }
 
 check_swarm() {
-  [[ "$(docker info --format '{{.Swarm.ControlAvailable}}')" == 'true' ]]
+  [[ "$(_docker info --format '{{.Swarm.ControlAvailable}}')" == 'true' ]]
 }
 
 main() {
-  set -euC
+  set -aeuC
+  set -o pipefail
+
+  if [[ "${1:-}" == "--help" ]]; then
+    usage;
+    return
+  fi
+
   local -r root_dir=$(realpath "$(dirname "${BASH_SOURCE[0]}")/..")
   cd -- "${root_dir}"
+
+  DOCKER_PREFIX=()
+
+  # shellcheck disable=SC1091
+  source .env
 
   prune_generated
 
   if check_swarm; then
-    docker stack rm airbd
+    _docker stack rm airbd
   else
-    docker compose --project-name airbd down
+    _docker compose --project-name airbd down
   fi
 }
 

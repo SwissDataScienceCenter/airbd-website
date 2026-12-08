@@ -1,37 +1,156 @@
 package api
 
 import (
+	"catalog/internal/db"
 	"catalog/internal/oapi"
+	"catalog/internal/seed"
 	"context"
+	"errors"
 	"fmt"
+	"log"
+	"net/http"
+	"sync/atomic"
 	"time"
 
-	"catalog/internal/db"
+	"catalog/internal/db/sqlc"
 
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/labstack/echo/v4"
 )
 
 type DatasetsHandler struct {
-	Pool *db.Pool
+	database atomic.Pointer[db.Database]
 }
 
-func NewDatasetsHandler(ctx context.Context) (*DatasetsHandler, error) {
+type FacetItem struct {
+	Id    string `json:"id"`
+	Name  string `json:"name"`
+	Count *int64 `json:"count,omitempty"`
+}
+
+type IntRange struct {
+	Min *int32 `json:"min"`
+	Max *int32 `json:"max,omitempty"`
+}
+
+type FacetAgeGroup struct {
+	Id       string   `json:"id"`
+	Name     string   `json:"name"`
+	Count    *int64   `json:"count,omitempty"`
+	AgeRange IntRange `json:"age_range"`
+}
+
+type FacetsResponse struct {
+	AgeGroups    []FacetAgeGroup `json:"age_groups"`
+	Conditions   []FacetItem     `json:"conditions"`
+	Modalities   []FacetItem     `json:"modalities"`
+	Stimulations []FacetItem     `json:"stimulations"`
+	Tasks        []FacetItem     `json:"tasks"`
+}
+
+type DatasetSummary struct {
+	Id            string    `json:"id"`
+	Slug          string    `json:"slug"`
+	Title         string    `json:"title"`
+	Participants  *int32    `json:"participants"`
+	AgeRange      IntRange  `json:"age_range"`
+	Modalities    []string  `json:"modalities"`
+	Conditions    []string  `json:"conditions"`
+	Tasks         []string  `json:"tasks"`
+	Stimulations  []string  `json:"stimulations"`
+	Organizations []string  `json:"organizations"`
+	UpdatedAt     time.Time `json:"updated_at"`
+}
+
+type DatasetRecord struct {
+	Id            string    `json:"id"`
+	Slug          string    `json:"slug"`
+	Title         string    `json:"title"`
+	Description   *string   `json:"description,omitempty"`
+	Participants  *int32    `json:"participants"`
+	AgeRange      IntRange  `json:"age_range"`
+	Organizations []string  `json:"organizations"`
+	Modalities    []string  `json:"modalities"`
+	Conditions    []string  `json:"conditions"`
+	Tasks         []string  `json:"tasks"`
+	Stimulations  []string  `json:"stimulations"`
+	UpdatedAt     time.Time `json:"updated_at"`
+}
+
+func nullableString(v pgtype.Text) *string {
+	if !v.Valid {
+		return nil
+	}
+	return &v.String
+}
+
+func nullableInt32(v pgtype.Int4) *int32 {
+	if !v.Valid {
+		return nil
+	}
+	return &v.Int32
+}
+
+func toValidPgUUIDs(ids *[]oapi.UUID) []pgtype.UUID {
+	result := make([]pgtype.UUID, 0)
+
+	if ids == nil {
+		return result
+	}
+
+	for _, id := range *ids {
+		var pgID pgtype.UUID
+
+		if err := pgID.Scan(id.String()); err == nil {
+			result = append(result, pgID)
+		}
+	}
+
+	return result
+}
+
+func NewDatasetsHandler() *DatasetsHandler {
 	handler := &DatasetsHandler{}
-	handler.Pool = &db.Pool{}
-	if err := handler.Pool.Open(ctx, 30*time.Second); err != nil {
-		return nil, fmt.Errorf("initializing datasets handler: %w", err)
-	}
 
-	if err := handler.Pool.Up(ctx); err != nil {
-		return nil, fmt.Errorf("migrating database: %w", err)
-	}
-	return handler, nil
+	return handler
 }
 
-func (h *DatasetsHandler) Close() {
-	if h.Pool != nil {
-		h.Pool.Close()
+func (h *DatasetsHandler) Initialize(ctx context.Context, catalog *seed.Catalog) error {
+	// Initialize database.
+	database_, err := db.NewDatabase(ctx, 30*time.Second)
+
+	if err != nil {
+		return fmt.Errorf("initializing database: %w", err)
 	}
+
+	// Apply migrations.
+	if err := database_.Migrate(ctx); err != nil {
+		database_.Close()
+		return fmt.Errorf("migrating database: %w", err)
+	}
+
+	// Seed catalog during initialization if one is provided, so a pod only
+	// becomes /ready once its catalog is in the database.
+	if catalog != nil {
+		stats, err := seed.Seed(ctx, database_.PgxPool, catalog)
+		if err != nil {
+			return err
+		}
+		log.Printf("Seeded catalog: %s", stats)
+	}
+
+	h.database.Store(database_)
+	return nil
+}
+
+func (h *DatasetsHandler) GetDatabaseHandle() (*db.Database, error) {
+	db := h.database.Load()
+	if db == nil {
+		return nil, fmt.Errorf("service is not ready")
+	}
+
+	return db, nil
 }
 
 func (h *DatasetsHandler) GetDatasets(
@@ -39,113 +158,234 @@ func (h *DatasetsHandler) GetDatasets(
 	params oapi.GetDatasetsParams,
 ) error {
 
-	// Implementation.
+	filter := sqlc.FilterDatasetsParams{}
 
-	return ctx.JSON(200, map[string]interface{}{
-		"total":  2,
-		"limit":  20,
-		"offset": 0,
-		"results": []map[string]interface{}{
-			{
-				"id":            "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-				"slug":          "motor-imagery-eeg-stroke",
-				"title":         "Motor imagery EEG in stroke rehabilitation",
-				"organizations": []string{"Center for Bioengineering"},
-				"participants":  48,
-				"modalities":    []string{"EEG", "EMG"},
-				"conditions":    []string{"Stroke"},
-				"tasks":         []string{"Motor imagery"},
-				"stimulations":  []string{"Visual", "Auditory"},
-				"age_range":     map[string]interface{}{"min": 31, "max": 64},
-				"updated_at":    "2026-11-04T23:30:00Z",
+	dbh, err := h.GetDatabaseHandle()
+	if err != nil {
+		return ctx.JSON(http.StatusServiceUnavailable, map[string]string{
+			"error": "Service is not ready",
+		})
+	}
+
+	if params.Filter != nil {
+		filter.AgeRanges = toValidPgUUIDs(params.Filter.AgeGroups)
+		filter.Conditions = toValidPgUUIDs(params.Filter.Conditions)
+		filter.Modalities = toValidPgUUIDs(params.Filter.Modalities)
+		filter.Stimulations = toValidPgUUIDs(params.Filter.Stimulations)
+		filter.Tasks = toValidPgUUIDs(params.Filter.Tasks)
+	}
+
+	dbCtx := ctx.Request().Context()
+
+	datasets, err := dbh.Queries.FilterDatasets(dbCtx, filter)
+	if err != nil {
+		return ctx.JSON(http.StatusInternalServerError, map[string]string{
+			"error": "Failed to retrieve dataset",
+		})
+	}
+
+	results := make([]DatasetSummary, 0, len(datasets))
+
+	for _, dataset := range datasets {
+		results = append(results, DatasetSummary{
+			Id:            dataset.ID.String(),
+			Slug:          dataset.Slug,
+			Title:         dataset.Title,
+			Participants:  nullableInt32(dataset.Participants),
+			Organizations: dataset.Organizations,
+			Modalities:    dataset.Modalities,
+			Stimulations:  dataset.Stimulations,
+			Conditions:    dataset.Conditions,
+			Tasks:         dataset.Tasks,
+			AgeRange: IntRange{
+				Min: nullableInt32(dataset.AgeRange.Lower),
+				Max: nullableInt32(dataset.AgeRange.Upper),
 			},
-			{
-				"id":            "7b2e91a4-8c63-4d5f-a129-6e4f3b82c701",
-				"slug":          "resting-state-eeg-alzheimers",
-				"title":         "Resting-state EEG analysis in Alzheimer's disease",
-				"organizations": []string{"Human Brain Project"},
-				"participants":  72,
-				"modalities":    []string{"EEG", "MRI", "fMRI"},
-				"conditions":    []string{"Alzheimer's disease"},
-				"tasks":         []string{"Resting-state"},
-				"stimulations":  []string{"Visual", "Auditory"},
-				"age_range":     map[string]interface{}{"min": 55, "max": 80},
-				"updated_at":    "2025-10-28T14:20:00Z",
-			},
-		},
+			UpdatedAt: dataset.UpdatedAt.Time,
+		})
+	}
+
+	return ctx.JSON(http.StatusOK, map[string]interface{}{
+		"results": results,
 	})
 }
 
-func (h *DatasetsHandler) GetDataset(
-	ctx echo.Context,
-	datasetID oapi.DatasetId,
-) error {
+func (h *DatasetsHandler) GetDataset(ctx echo.Context, datasetId oapi.DatasetId) error {
+	dbCtx := ctx.Request().Context()
 
-	// Implementation.
-	switch datasetID.String() {
-	case "3fa85f64-5717-4562-b3fc-2c963f66afa6":
-		return ctx.JSON(200, map[string]interface{}{
-			"id":            datasetID,
-			"slug":          "motor-imagery-eeg-stroke",
-			"title":         "Motor imagery EEG in stroke rehabilitation",
-			"organizations": []string{"Center for Bioengineering"},
-			"participants":  48,
-			"modalities":    []string{"EEG", "EMG"},
-			"conditions":    []string{"Stroke"},
-			"tasks":         []string{"Motor imagery"},
-			"stimulations":  []string{"Visual", "Auditory"},
-			"age_range":     map[string]interface{}{"min": 31, "max": 64},
-			"updated_at":    "2026-11-04T23:30:00Z",
-			"description":   "This dataset contains EEG and EMG recordings from stroke patients performing motor imagery tasks.\nThe data was collected over multiple sessions and includes detailed annotations of the experimental conditions.\n",
-		})
-	case "7b2e91a4-8c63-4d5f-a129-6e4f3b82c701":
-		return ctx.JSON(200, map[string]interface{}{
-			"id":            "7b2e91a4-8c63-4d5f-a129-6e4f3b82c701",
-			"slug":          "resting-state-eeg-alzheimers",
-			"title":         "Resting-state EEG analysis in Alzheimer's disease",
-			"organizations": []string{"Human Brain Project"},
-			"participants":  72,
-			"modalities":    []string{"EEG", "MRI", "fMRI"},
-			"conditions":    []string{"Alzheimer's disease"},
-			"tasks":         []string{"Resting-state"},
-			"stimulations":  []string{"Visual", "Auditory"},
-			"age_range":     map[string]interface{}{"min": 55, "max": 80},
-			"description":   "This dataset contains resting-state EEG recordings from patients diagnosed with Alzheimer's disease.\nThe data includes multiple sessions and is accompanied by MRI and fMRI scans for comprehensive analysis.\n",
-			"updated_at":    "2025-10-28T14:20:00Z",
-		})
-	default:
-		return ctx.JSON(404, map[string]interface{}{
-			"error": "Dataset not found",
+	dbh, err := h.GetDatabaseHandle()
+	if err != nil {
+		return ctx.JSON(http.StatusServiceUnavailable, map[string]string{
+			"error": "Service is not ready",
 		})
 	}
+
+	// Convert to pgtype.UUID
+	var pgDatasetId pgtype.UUID
+	if err := pgDatasetId.Scan(datasetId.String()); err != nil {
+		return ctx.JSON(http.StatusBadRequest, map[string]string{
+			"error": "Invalid dataset ID",
+		})
+	}
+
+	dataset, err := dbh.Queries.GetDataset(dbCtx, pgDatasetId)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return ctx.JSON(http.StatusNotFound, map[string]string{
+				"error": "Dataset not found",
+			})
+		}
+
+		return ctx.JSON(http.StatusInternalServerError, map[string]string{
+			"error": "Failed to retrieve dataset",
+		})
+	}
+
+	response := DatasetRecord{
+		Id:            dataset.ID.String(),
+		Slug:          dataset.Slug,
+		Title:         dataset.Title,
+		Description:   nullableString(dataset.Description),
+		Participants:  nullableInt32(dataset.Participants),
+		Modalities:    dataset.Modalities,
+		Conditions:    dataset.Conditions,
+		Tasks:         dataset.Tasks,
+		Stimulations:  dataset.Stimulations,
+		Organizations: dataset.Organizations,
+		AgeRange: IntRange{
+			Min: nullableInt32(dataset.AgeRange.Lower),
+			Max: nullableInt32(dataset.AgeRange.Upper),
+		},
+		UpdatedAt: dataset.UpdatedAt.Time,
+	}
+
+	return ctx.JSON(http.StatusOK, response)
 }
 
 func (h *DatasetsHandler) GetDatasetFacets(
 	ctx echo.Context,
+	params oapi.GetDatasetFacetsParams,
 ) error {
-	return ctx.JSON(200, map[string]interface{}{
-		"modalities": []map[string]interface{}{
-			{"name": "EEG", "count": 2, "id": "abcd1234-5678-90ab-cdef-1234567890ab"},
-			{"name": "EMG", "count": 1, "id": "efab5678-9012-3456-7890-1234567890cd"},
-			{"name": "MRI", "count": 1, "id": "adef9012-3456-7890-1234-5678901234ef"},
-			{"name": "fMRI", "count": 1, "id": "abcd1234-5678-91ab-cdef-1234567890ab"},
-		},
-		"conditions": []map[string]interface{}{
-			{"name": "Stroke", "count": 1, "id": "abcd1234-5678-92ab-cdef-1234567890ab"},
-			{"name": "Alzheimer's disease", "count": 1, "id": "abcd1234-5678-93ab-cdef-1234567890ab"},
-		},
-		"tasks": []map[string]interface{}{
-			{"name": "Motor imagery", "count": 1, "id": "abcd1234-5678-94ab-cdef-1234567890ab"},
-			{"name": "Resting-state", "count": 1, "id": "abcd1234-5678-95ab-cdef-1234567890ab"},
-		},
-		"stimulations": []map[string]interface{}{
-			{"name": "Visual", "count": 1, "id": "abcd1234-5678-96ab-cdef-1234567890ab"},
-			{"name": "Auditory", "count": 1, "id": "abcd1234-5678-97ab-cdef-1234567890ab"},
-		},
-		"age_groups": []map[string]interface{}{
-			{"name": "Child 0-17", "count": 10, "id": "abcd1234-5678-98ab-cdef-1234567890ab"},
-			{"name": "Adult 31-64", "count": 89, "id": "abcd1234-5678-99ab-cdef-1234567890ab"},
-			{"name": "Senior 65+", "count": 5, "id": "abcd1234-5678-10ab-cdef-1234567890ab"},
-		},
-	})
+	dbh, err := h.GetDatabaseHandle()
+	if err != nil {
+		return ctx.JSON(http.StatusServiceUnavailable, map[string]string{
+			"error": "Service is not ready",
+		})
+	}
+
+	filter := sqlc.FilterDatasetsParams{}
+
+	if params.Filter != nil {
+		filter.Conditions = toValidPgUUIDs(params.Filter.Conditions)
+		filter.Modalities = toValidPgUUIDs(params.Filter.Modalities)
+		filter.Stimulations = toValidPgUUIDs(params.Filter.Stimulations)
+		filter.Tasks = toValidPgUUIDs(params.Filter.Tasks)
+		filter.AgeRanges = toValidPgUUIDs(params.Filter.AgeGroups)
+	}
+
+	dbCtx := ctx.Request().Context()
+
+	ageGroups, err := dbh.Queries.GetAgeRangeDatasets(
+		dbCtx,
+		sqlc.GetAgeRangeDatasetsParams(filter),
+	)
+	if err != nil {
+		return ctx.JSON(http.StatusInternalServerError, map[string]string{
+			"error": "Failed to retrieve age ranges",
+		})
+	}
+
+	conditions, err := dbh.Queries.CountConditionDatasets(
+		dbCtx,
+		sqlc.CountConditionDatasetsParams(filter),
+	)
+	if err != nil {
+		return ctx.JSON(http.StatusInternalServerError, map[string]string{
+			"error": "Failed to retrieve conditions",
+		})
+	}
+
+	modalities, err := dbh.Queries.CountModalityDatasets(
+		dbCtx,
+		sqlc.CountModalityDatasetsParams(filter),
+	)
+	if err != nil {
+		return ctx.JSON(http.StatusInternalServerError, map[string]string{
+			"error": "Failed to retrieve modalities",
+		})
+	}
+
+	stimulations, err := dbh.Queries.CountStimulationDatasets(
+		dbCtx,
+		sqlc.CountStimulationDatasetsParams(filter),
+	)
+	if err != nil {
+		return ctx.JSON(http.StatusInternalServerError, map[string]string{
+			"error": "Failed to retrieve stimulations",
+		})
+	}
+
+	tasks, err := dbh.Queries.CountTaskDatasets(
+		dbCtx,
+		sqlc.CountTaskDatasetsParams(filter),
+	)
+	if err != nil {
+		return ctx.JSON(http.StatusInternalServerError, map[string]string{
+			"error": "Failed to retrieve tasks",
+		})
+	}
+
+	response := FacetsResponse{
+		AgeGroups:    make([]FacetAgeGroup, 0, len(ageGroups)),
+		Conditions:   make([]FacetItem, 0, len(conditions)),
+		Modalities:   make([]FacetItem, 0, len(modalities)),
+		Stimulations: make([]FacetItem, 0, len(stimulations)),
+		Tasks:        make([]FacetItem, 0, len(tasks)),
+	}
+
+	for _, ageGroup := range ageGroups {
+		response.AgeGroups = append(response.AgeGroups, FacetAgeGroup{
+			Id:    ageGroup.ID.String(),
+			Name:  ageGroup.Name,
+			Count: &ageGroup.DatasetCount,
+			AgeRange: IntRange{
+				Min: nullableInt32(ageGroup.AgeRange.Lower),
+				Max: nullableInt32(ageGroup.AgeRange.Upper),
+			},
+		})
+	}
+
+	for _, c := range conditions {
+		response.Conditions = append(response.Conditions, FacetItem{
+			Id:    c.ID.String(),
+			Name:  c.Name,
+			Count: &c.DatasetCount,
+		})
+	}
+
+	for _, m := range modalities {
+		response.Modalities = append(response.Modalities, FacetItem{
+			Id:    m.ID.String(),
+			Name:  m.Name,
+			Count: &m.DatasetCount,
+		})
+	}
+
+	for _, t := range tasks {
+		response.Tasks = append(response.Tasks, FacetItem{
+			Id:    t.ID.String(),
+			Name:  t.Name,
+			Count: &t.DatasetCount,
+		})
+	}
+
+	for _, s := range stimulations {
+		response.Stimulations = append(response.Stimulations, FacetItem{
+			Id:    s.ID.String(),
+			Name:  s.Name,
+			Count: &s.DatasetCount,
+		})
+	}
+
+	return ctx.JSON(http.StatusOK, response)
 }

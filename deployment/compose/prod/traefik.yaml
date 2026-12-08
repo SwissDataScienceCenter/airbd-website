@@ -35,9 +35,19 @@ services:
         mode: 0o444
         uid: "0"
         gid: "0"
+      - source: traefik.crt
+        target: /certs/traefik.crt
+        mode: 0o444
+        uid: "0"
+        gid: "0"
     secrets:
       - source: admin.htpass
         target: /run/secrets/admin.htpass
+        mode: 0o400
+        uid: "0"
+        gid: "0"
+      - source: traefik.key
+        target: /certs/traefik.key
         mode: 0o400
         uid: "0"
         gid: "0"
@@ -61,15 +71,26 @@ services:
         max_attempts: 5
         window: 1h
 
+secrets:
+  traefik.key:
+    file: ../runtime/secrets/traefik.key
+
 configs:
+  traefik.crt:
+    file: ../runtime/certs/traefik.crt
+
   traefik_static:
     file: ../configs/traefik/prod/traefik.yaml
 
   traefik_tls:
-    file: ../configs/traefik/prod/providers/tls.yaml
+    file: ../configs/traefik/dev/providers/tls.yaml
 
   traefik_frontend:
     file: ../configs/traefik/common/providers/frontend.yaml
 
   traefik_backend:
     file: ../configs/traefik/common/providers/backend.yaml
+
+  traefik_swagger:
+    file: ../configs/traefik/dev/providers/swagger.yaml
+

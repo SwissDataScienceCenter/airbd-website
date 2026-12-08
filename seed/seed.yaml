@@ -1,0 +1,29 @@
+# version: "3.9"
+
+services:
+  seed:
+    image: ghcr.io/swissdatasciencecenter/airbd-website-seed:${IMAGE_TAG:-latest}
+    env_file:
+      - ../deployment/.env
+    secrets:
+      - source: metastore.pass
+        target: /run/secrets/db.pass
+        mode: 0o400
+    volumes:
+      - ${CATALOG:-./catalog.json}:/app/catalog.json
+    networks:
+      - airbd_net
+    deploy:
+      mode: replicated-job
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+
+secrets:
+  metastore.pass:
+    file: ../deployment/runtime/secrets/metastore.pass
+
+networks: 
+  airbd_net:
+    external: true
+    name: airbd_net

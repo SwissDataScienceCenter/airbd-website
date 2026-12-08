@@ -1,0 +1,77 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "airbd chart values",
+  "description": "Currently only constrains backend.seed. Checks the schema cannot express (unique slugs, AgeRange Min <= Max, non-empty catalog) live in the airbd.seed.validate template helper.",
+  "type": "object",
+  "properties": {
+    "backend": {
+      "type": "object",
+      "properties": {
+        "seed": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "catalog": { "$ref": "#/definitions/catalog" }
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "catalog": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["records"],
+      "properties": {
+        "records": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/record" }
+        }
+      }
+    },
+    "name": {
+      "description": "Non-blank string that fits a VARCHAR(255) column.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255,
+      "pattern": "\\S"
+    },
+    "names": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/definitions/name" }
+    },
+    "int32": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2147483647
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["slug", "Name"],
+      "properties": {
+        "slug": { "$ref": "#/definitions/name" },
+        "Name": { "$ref": "#/definitions/name" },
+        "Description": { "type": "string" },
+        "Custodians": { "$ref": "#/definitions/names" },
+        "Modalities": { "$ref": "#/definitions/names" },
+        "Stimulation": { "$ref": "#/definitions/names" },
+        "Tasks": { "$ref": "#/definitions/names" },
+        "Conditions": { "$ref": "#/definitions/names" },
+        "Participants": { "$ref": "#/definitions/int32" },
+        "AgeRange": {
+          "description": "Inclusive age range in years.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["Min", "Max"],
+          "properties": {
+            "Min": { "$ref": "#/definitions/int32" },
+            "Max": { "$ref": "#/definitions/int32" }
+          }
+        }
+      }
+    }
+  }
+}

@@ -20,6 +20,19 @@ paths:
       tags:
         - Data Catalog
 
+      parameters:
+        - name: filter
+          in: query
+          description: |
+            JSON-encoded object specifying filtering criteria for facet count aggregations.
+            The available facets remain unchanged, but counts are computed only for
+            datasets matching the specified filter.
+          required: false
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatasetFilter'
+
       responses:
         '200':
           description: Successfully retrieved dataset facets.
@@ -41,35 +54,15 @@ paths:
         - Data Catalog
 
       parameters:
-        - name: sort
-          in: query
-          description: |
-            Ordered list of sorting criteria.
-            Each criterion consists of a field and an optional direction,
-            separated by a colon.
-            Multiple criteria are comma-separated.
-            The default direction is ascending.
-            The order of criteria defines sorting priority.
-          required: false
-          style: form
-          explode: false
-          schema:
-            type: array
-            items:
-              type: string
-              enum:
-                - updated_at:asc
-                - updated_at:desc
-          example:
-            - updated_at:asc
-        - name: facets
+        - name: filter
           in: query
           description: |
             JSON-encoded object specifying filtering criteria.
-            The structure of the filter object is defined by the DatasetFilter schema.
           required: false
-          schema:
-            $ref: '#/components/schemas/DatasetFilter'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatasetFilter'
 
       responses:
         '200':
@@ -200,16 +193,7 @@ components:
             example: Visual cues
           uniqueItems: true
         age_range:
-          type: object
-          properties:
-            min:
-              type: integer
-              minimum: 0
-              example: 18
-            max:
-              type: integer
-              minimum: 0
-              example: 65
+          $ref: '#/components/schemas/AgeRange'
         updated_at:
           type: string
           format: date-time
@@ -220,18 +204,32 @@ components:
       allOf:
         - $ref: '#/components/schemas/DatasetSummary'
         - type: object
-      properties:
-        description:
-          type: string
-          example: |
-            This dataset contains EEG and EMG recordings from stroke patients performing motor imagery tasks.
-            The data was collected over multiple sessions and includes detailed annotations of the experimental conditions.
-        metadata:
-          type: object
-          description: Additional metadata specific to the dataset.
-      additionalProperties: false
+          properties:
+            description:
+              type: string
+              example: |
+                This dataset contains EEG and EMG recordings from stroke patients performing
+                motor imagery tasks. The data was collected over multiple sessions and includes
+                detailed annotations of the experimental conditions.
+            metadata:
+              type: object
+              description: Additional metadata specific to the dataset.
+          additionalProperties: false
 
-    DatasetFacetsItem:
+    AgeRange:
+      type: object
+      properties:
+        min:
+          type: integer
+          minimum: 0
+          example: 18
+        max:
+          type: integer
+          minimum: 0
+          example: 65
+      
+
+    FacetsItem:
       type: object
       required:
         - id
@@ -250,37 +248,47 @@ components:
           description: Number of datasets associated with this facet.
       additionalProperties: false
 
+    FacetsAgeGroup:
+      allOf:
+        - $ref: '#/components/schemas/FacetsItem'
+        - type: object
+          required:
+            - age_range
+          properties:
+            age_range:
+              $ref: '#/components/schemas/AgeRange'
+
     DatasetFacets:
       type: object
       properties:
         modalities:
           type: array
           items:
-            $ref: '#/components/schemas/DatasetFacetsItem'
+            $ref: '#/components/schemas/FacetsItem'
           uniqueItems: true
           description: List of available modalities across datasets.
         conditions:
           type: array
           items:
-            $ref: '#/components/schemas/DatasetFacetsItem'
+            $ref: '#/components/schemas/FacetsItem'
           uniqueItems: true
           description: List of conditions represented in the datasets.
         tasks:
           type: array
           items:
-            $ref: '#/components/schemas/DatasetFacetsItem'
+            $ref: '#/components/schemas/FacetsItem'
           uniqueItems: true
           description: List of tasks associated with the datasets.
         stimulations:
           type: array
           items:
-            $ref: '#/components/schemas/DatasetFacetsItem'
+            $ref: '#/components/schemas/FacetsItem'
           uniqueItems: true
           description: List of stimuli used in the datasets.
         age_groups:
           type: array
           items:
-            $ref: '#/components/schemas/DatasetFacetsItem'
+            $ref: '#/components/schemas/FacetsAgeGroup'
           uniqueItems: true
           description: List of age groups represented in the datasets.
 
