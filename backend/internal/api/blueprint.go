@@ -9,7 +9,6 @@ import (
 	"net/http"
 	"sync/atomic"
 	"time"
-	"uuid"
 
 	"catalog/internal/db/sqlc"
 
@@ -306,24 +305,16 @@ func (h *DatasetsHandler) GetDataset(ctx echo.Context, datasetId oapi.DatasetId)
 		})
 	}
 
-	// Parse dataset UUID
-	id, err := uuid.Parse(ctx.Param("dataset_id"))
-	if err != nil {
-		return ctx.JSON(http.StatusBadRequest, map[string]string{
-			"error": "Invalid dataset ID",
-		})
-	}
-
 	// Convert to pgtype.UUID
-	var datasetID pgtype.UUID
-	if err := datasetID.Scan(id.String()); err != nil {
+	var pgDatasetId pgtype.UUID
+	if err := pgDatasetId.Scan(datasetId.String()); err != nil {
 		return ctx.JSON(http.StatusBadRequest, map[string]string{
 			"error": "Invalid dataset ID",
 		})
 	}
 
 	// Fetch dataset
-	dataset, err := dbh.Queries.GetDataset(dbCtx, datasetID)
+	dataset, err := dbh.Queries.GetDataset(dbCtx, pgDatasetId)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return ctx.JSON(http.StatusNotFound, map[string]string{
@@ -337,35 +328,35 @@ func (h *DatasetsHandler) GetDataset(ctx echo.Context, datasetId oapi.DatasetId)
 	}
 
 	// Fetch associations
-	conditions, err := dbh.Queries.GetDatasetConditions(dbCtx, datasetID)
+	conditions, err := dbh.Queries.GetDatasetConditions(dbCtx, pgDatasetId)
 	if err != nil {
 		return ctx.JSON(http.StatusInternalServerError, map[string]string{
 			"error": "Failed to retrieve conditions",
 		})
 	}
 
-	modalities, err := dbh.Queries.GetDatasetModalities(dbCtx, datasetID)
+	modalities, err := dbh.Queries.GetDatasetModalities(dbCtx, pgDatasetId)
 	if err != nil {
 		return ctx.JSON(http.StatusInternalServerError, map[string]string{
 			"error": "Failed to retrieve modalities",
 		})
 	}
 
-	organizations, err := dbh.Queries.GetDatasetOrganizations(dbCtx, datasetID)
+	organizations, err := dbh.Queries.GetDatasetOrganizations(dbCtx, pgDatasetId)
 	if err != nil {
 		return ctx.JSON(http.StatusInternalServerError, map[string]string{
 			"error": "Failed to retrieve organizations",
 		})
 	}
 
-	stimulations, err := dbh.Queries.GetDatasetStimulations(dbCtx, datasetID)
+	stimulations, err := dbh.Queries.GetDatasetStimulations(dbCtx, pgDatasetId)
 	if err != nil {
 		return ctx.JSON(http.StatusInternalServerError, map[string]string{
 			"error": "Failed to retrieve stimulations",
 		})
 	}
 
-	tasks, err := dbh.Queries.GetDatasetTasks(dbCtx, datasetID)
+	tasks, err := dbh.Queries.GetDatasetTasks(dbCtx, pgDatasetId)
 	if err != nil {
 		return ctx.JSON(http.StatusInternalServerError, map[string]string{
 			"error": "Failed to retrieve tasks",
