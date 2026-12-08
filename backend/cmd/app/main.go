@@ -2,7 +2,6 @@ package main
 
 import (
 	"catalog/internal/api"
-	"catalog/internal/db"
 	"catalog/internal/oapi"
 	"catalog/internal/seed"
 	"context"
@@ -50,93 +49,95 @@ func run() error {
 		syscall.SIGTERM,
 	)
 	defer stop()
-
-	serverErrors := make(chan error, 2)
-
-	// Create HTTP servers.
-	e := echo.New()
-	e.Server.ReadHeaderTimeout = 5 * time.Second
-	e.Server.IdleTimeout = 60 * time.Second
-
-	i := echo.New()
-	i.Server.ReadHeaderTimeout = 5 * time.Second
-	i.Server.IdleTimeout = 60 * time.Second
-
-	// Register internal health endpoint before starting.
-	i.GET("/health", func(c echo.Context) error {
-		return c.NoContent(http.StatusOK)
-	})
-
-	// Start internal server immediately.
-	go func() {
-		if err := i.Start(":8081"); err != nil &&
-			!errors.Is(err, http.ErrServerClosed) {
-			serverErrors <- fmt.Errorf("internal HTTP server: %w", err)
-		}
-	}()
-
-	// Load the seed catalog before touching the database so an invalid
+  
+  // Load the seed catalog before touching the database so an invalid
 	// catalog fails fast.
 	catalog, err := loadSeedCatalog()
 	if err != nil {
 		return err
 	}
 
-	// Initialize database.
-	database, err := db.NewDatabase(ctx, 30*time.Second)
+	// Configure HTTP server.
+	e := echo.New()
+	e.Server.ReadHeaderTimeout = 5 * time.Second
+	e.Server.IdleTimeout = 60 * time.Second
+
+	// Create API handler.
+	datasetsHandler := api.NewDatasetsHandler()
+
+	// API v1 endpoint.
+	oapi.RegisterHandlersWithBaseURL(e, datasetsHandler, "/api/v1")
+
+	// Health endpoint: the HTTP server is alive.
+	e.GET("/health", func(c echo.Context) error {
+		return c.NoContent(http.StatusOK)
+	})
+
+	// Readiness endpoint: the application is initialized and ready.
+	e.GET("/ready", func(c echo.Context) error {
+		dbh, err := datasetsHandler.GetDatabaseHandle()
+
+		if err != nil {
+			return c.NoContent(http.StatusServiceUnavailable)
+		}
+
+		return c.JSON(http.StatusOK, map[string]int64{
+			"databaseVersion": dbh.DbVersion,
+		})
+	})
+
+	serverErrors := make(chan error, 1)
+
+	// Note: server startup errors are checked after initialization, which may delay error
+	// reporting. We prefer this simpler approach to avoid additional synchronization;
+	// initialization is expected to be bounded, and server startup errors are unlikely
+	// in a dedicated container.
+	go func() {
+		if err := e.Start(":8080"); err != nil &&
+			!errors.Is(err, http.ErrServerClosed) {
+			serverErrors <- fmt.Errorf("HTTP server: %w", err)
+		}
+	}()
+
+	// Initialize API.
+	if err := datasetsHandler.Initialize(ctx); err != nil {
+		if ctx.Err() != nil {
+			e.Logger.Info("shutdown signal received during initialization")
+		}
+
+		shutdownCtx, cancel := context.WithTimeout(
+			context.Background(),
+			10*time.Second,
+		)
+		defer cancel()
+
+		if shutdownErr := e.Shutdown(shutdownCtx); shutdownErr != nil {
+			return errors.Join(
+				fmt.Errorf("initializing API: %w", err),
+				fmt.Errorf("HTTP server shutdown: %w", shutdownErr),
+			)
+		}
+
+		return fmt.Errorf("initializing API: %w", err)
+	}
+
+	dbh, err := datasetsHandler.GetDatabaseHandle()
 	if err != nil {
-		return fmt.Errorf("initializing database: %w", err)
+		return fmt.Errorf("getting database handle: %w", err)
 	}
-	defer database.Close()
-
-	// Apply migrations.
-	if err := database.Migrate(ctx); err != nil {
-		return fmt.Errorf("migrating database: %w", err)
-	}
-
-	// Seed after migrations and before /ready is registered, so a pod only
-	// becomes ready once its catalog is in the database.
+	defer dbh.Close()
+  
+  
+	// Seed catalog.
+  // TODO: seed during initialization, so a pod only
+	// becomes /ready once its catalog is in the database.
 	if catalog != nil {
-		stats, err := seed.Seed(ctx, database.PgxPool, catalog)
+		stats, err := seed.Seed(ctx, dbh.PgxPool, catalog)
 		if err != nil {
 			return err
 		}
 		log.Printf("Seeded catalog: %s", stats)
 	}
-
-	// Register readiness endpoint.
-	i.GET("/ready", func(c echo.Context) error {
-		ctx := c.Request().Context()
-
-		if err := database.PgxPool.Ping(ctx); err != nil {
-			return c.NoContent(http.StatusServiceUnavailable)
-		}
-
-		return c.JSON(http.StatusOK, map[string]int64{
-			"databaseVersion": database.DbVersion,
-		})
-	})
-
-	// Initialize public handler.
-	datasetsHandler, err := api.NewDatasetsHandler(
-		ctx,
-		database.Queries,
-	)
-	if err != nil {
-		return fmt.Errorf("initializing datasets handler: %w", err)
-	}
-
-	// Public API is served under /api/v1 (matches servers.url in apispec.yaml)
-	// so that ingresses/proxies can route without rewriting paths.
-	oapi.RegisterHandlersWithBaseURL(e, datasetsHandler, "/api/v1")
-
-	// Start public server.
-	go func() {
-		if err := e.Start(":8080"); err != nil &&
-			!errors.Is(err, http.ErrServerClosed) {
-			serverErrors <- fmt.Errorf("public HTTP server: %w", err)
-		}
-	}()
 
 	// Wait for termination or server failure.
 	select {
@@ -145,10 +146,9 @@ func run() error {
 
 	case err := <-serverErrors:
 		e.Logger.Error(err)
-		stop()
 	}
 
-	// Shutdown both HTTP servers.
+	// Graceful shutdown.
 	shutdownCtx, cancel := context.WithTimeout(
 		context.Background(),
 		10*time.Second,
@@ -156,11 +156,7 @@ func run() error {
 	defer cancel()
 
 	if err := e.Shutdown(shutdownCtx); err != nil {
-		e.Logger.Error("public server shutdown failed", "error", err)
-	}
-
-	if err := i.Shutdown(shutdownCtx); err != nil {
-		i.Logger.Error("internal server shutdown failed", "error", err)
+		return fmt.Errorf("HTTP server shutdown failed: %w", err)
 	}
 
 	return nil

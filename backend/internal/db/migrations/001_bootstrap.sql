@@ -195,14 +195,20 @@ AS $$
             FROM age_groups ag
             WHERE ag.id = ANY(p_age_group_ids)
         )
-    );
+    )
+    WHERE COALESCE(cardinality(p_age_group_ids), 0) = 0
+       OR EXISTS (
+            SELECT 1
+            FROM age_groups ag
+            WHERE ag.id = ANY(p_age_group_ids)
+       );
 $$;
 -- +goose StatementEnd
 
 -- +goose Down
 
-DROP FUNCTION IF EXISTS filtered_dataset_ids_by_age_group(uuid[], uuid[], uuid[], uuid[], uuid[], uuid[]);
-DROP FUNCTION IF EXISTS filtered_dataset_ids(uuid[], uuid[], uuid[], uuid[], uuid[], int4range[]);
+DROP FUNCTION IF EXISTS filtered_dataset_ids_by_age_group(uuid[], uuid[], uuid[], uuid[], uuid[]);
+DROP FUNCTION IF EXISTS filtered_dataset_ids(uuid[], uuid[], uuid[], uuid[], int4range[]);
 
 DROP TABLE IF EXISTS dataset_organizations;
 DROP TABLE IF EXISTS dataset_tasks;

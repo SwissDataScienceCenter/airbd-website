@@ -139,26 +139,15 @@ func NewDatabase(ctx context.Context, maxWait time.Duration) (*Database, error) 
 			return h, nil
 		}
 
-		if ctx.Err() != nil {
-			pool.Close()
-			return nil, fmt.Errorf("db not ready after %s: %w", maxWait, ctx.Err())
-		}
-
-		timer := time.NewTimer(delay)
-
 		select {
 		case <-ctx.Done():
-			timer.Stop()
 			pool.Close()
 			return nil, fmt.Errorf("db not ready after %s: %w", maxWait, ctx.Err())
 
-		case <-timer.C:
+		case <-time.After(delay):
 		}
 
-		delay *= 2
-		if delay > 5*time.Second {
-			delay = 5 * time.Second
-		}
+		delay = min(delay*2, 5*time.Second)
 	}
 }
 

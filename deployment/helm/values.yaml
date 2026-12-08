@@ -80,7 +80,7 @@ backend:
       # - slug: ecog-overt-speech          # required, unique, <= 255 chars
       #   Name: ECoG during overt speech   # required, <= 255 chars
       #   Description: High-density ...
-      #   Custodians: [Geneva University Hospitals]
+      #   Custodians: [Gondor University Hospitals]
       #   Modalities: [ECoG]
       #   Stimulation: []
       #   Tasks: [Reading aloud]

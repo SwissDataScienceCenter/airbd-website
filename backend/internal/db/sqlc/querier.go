@@ -27,7 +27,7 @@ type Querier interface {
 	// Returns all age groups, including those with zero matching datasets.
 	// Counts only datasets matching the selected filters.
 	GetAgeRangeDatasets(ctx context.Context, arg GetAgeRangeDatasetsParams) ([]GetAgeRangeDatasetsRow, error)
-	GetDataset(ctx context.Context, id pgtype.UUID) (Dataset, error)
+	GetDataset(ctx context.Context, id pgtype.UUID) (GetDatasetRow, error)
 	GetDatasetConditions(ctx context.Context, datasetID pgtype.UUID) ([]Condition, error)
 	GetDatasetModalities(ctx context.Context, datasetID pgtype.UUID) ([]Modality, error)
 	GetDatasetOrganizations(ctx context.Context, datasetID pgtype.UUID) ([]Organization, error)

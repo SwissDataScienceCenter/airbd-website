@@ -23,15 +23,55 @@ WITH filtered_datasets AS (
     ) AS f(dataset_id)
 )
 SELECT
-    id,
-    slug,
-    title,
-    participants,
-    age_range,
-    updated_at
+    d.id,
+    d.slug,
+    d.title,
+    d.participants,
+    d.age_range,
+    d.updated_at,
+
+    ARRAY(
+        SELECT m.name
+        FROM dataset_modalities dm
+        JOIN modalities m ON m.id = dm.modality_id
+        WHERE dm.dataset_id = d.id
+        ORDER BY m.name
+    )::text[] AS modalities,
+
+    ARRAY(
+        SELECT c.name
+        FROM dataset_conditions dc
+        JOIN conditions c ON c.id = dc.condition_id
+        WHERE dc.dataset_id = d.id
+        ORDER BY c.name
+    )::text[] AS conditions,
+
+    ARRAY(
+        SELECT t.name
+        FROM dataset_tasks dt
+        JOIN tasks t ON t.id = dt.task_id
+        WHERE dt.dataset_id = d.id
+        ORDER BY t.name
+    )::text[] AS tasks,
+
+    ARRAY(
+        SELECT s.name
+        FROM dataset_stimulations ds
+        JOIN stimulations s ON s.id = ds.stimulation_id
+        WHERE ds.dataset_id = d.id
+        ORDER BY s.name
+    )::text[] AS stimulations,
+
+    ARRAY(
+        SELECT o.name
+        FROM dataset_organizations dorg
+        JOIN organizations o ON o.id = dorg.organization_id
+        WHERE dorg.dataset_id = d.id
+        ORDER BY o.name
+    )::text[] AS organizations
+
 FROM datasets d
-JOIN filtered_datasets fd
-    ON fd.dataset_id = d.id
+JOIN filtered_datasets fd ON fd.dataset_id = d.id
 ORDER BY d.title
 `
 
@@ -44,12 +84,17 @@ type FilterDatasetsParams struct {
 }
 
 type FilterDatasetsRow struct {
-	ID           pgtype.UUID               `json:"id"`
-	Slug         string                    `json:"slug"`
-	Title        string                    `json:"title"`
-	Participants pgtype.Int4               `json:"participants"`
-	AgeRange     pgtype.Range[pgtype.Int4] `json:"age_range"`
-	UpdatedAt    pgtype.Timestamptz        `json:"updated_at"`
+	ID            pgtype.UUID               `json:"id"`
+	Slug          string                    `json:"slug"`
+	Title         string                    `json:"title"`
+	Participants  pgtype.Int4               `json:"participants"`
+	AgeRange      pgtype.Range[pgtype.Int4] `json:"age_range"`
+	UpdatedAt     pgtype.Timestamptz        `json:"updated_at"`
+	Modalities    []string                  `json:"modalities"`
+	Conditions    []string                  `json:"conditions"`
+	Tasks         []string                  `json:"tasks"`
+	Stimulations  []string                  `json:"stimulations"`
+	Organizations []string                  `json:"organizations"`
 }
 
 func (q *Queries) FilterDatasets(ctx context.Context, arg FilterDatasetsParams) ([]FilterDatasetsRow, error) {
@@ -74,6 +119,11 @@ func (q *Queries) FilterDatasets(ctx context.Context, arg FilterDatasetsParams) 
 			&i.Participants,
 			&i.AgeRange,
 			&i.UpdatedAt,
+			&i.Modalities,
+			&i.Conditions,
+			&i.Tasks,
+			&i.Stimulations,
+			&i.Organizations,
 		); err != nil {
 			return nil, err
 		}
@@ -87,26 +137,89 @@ func (q *Queries) FilterDatasets(ctx context.Context, arg FilterDatasetsParams) 
 
 const getDataset = `-- name: GetDataset :one
 SELECT
-    datasets.id, datasets.bids_version, datasets.type, datasets.slug, datasets.title, datasets.description, datasets.age_range, datasets.participants, datasets.created_at, datasets.updated_at
-FROM datasets
-WHERE id = $1
-ORDER BY datasets.title ASC
+    d.id,
+    d.slug,
+    d.title,
+    d.description,
+    d.participants,
+    d.age_range,
+    d.updated_at,
+
+    ARRAY(
+        SELECT m.name
+        FROM dataset_modalities dm
+        JOIN modalities m ON m.id = dm.modality_id
+        WHERE dm.dataset_id = d.id
+        ORDER BY m.name
+    )::text[] AS modalities,
+
+    ARRAY(
+        SELECT c.name
+        FROM dataset_conditions dc
+        JOIN conditions c ON c.id = dc.condition_id
+        WHERE dc.dataset_id = d.id
+        ORDER BY c.name
+    )::text[] AS conditions,
+
+    ARRAY(
+        SELECT t.name
+        FROM dataset_tasks dt
+        JOIN tasks t ON t.id = dt.task_id
+        WHERE dt.dataset_id = d.id
+        ORDER BY t.name
+    )::text[] AS tasks,
+
+    ARRAY(
+        SELECT s.name
+        FROM dataset_stimulations ds
+        JOIN stimulations s ON s.id = ds.stimulation_id
+        WHERE ds.dataset_id = d.id
+        ORDER BY s.name
+    )::text[] AS stimulations,
+
+    ARRAY(
+        SELECT o.name
+        FROM dataset_organizations dorg
+        JOIN organizations o ON o.id = dorg.organization_id
+        WHERE dorg.dataset_id = d.id
+        ORDER BY o.name
+    )::text[] AS organizations
+
+FROM datasets d
+WHERE d.id = $1::uuid
 `
 
-func (q *Queries) GetDataset(ctx context.Context, id pgtype.UUID) (Dataset, error) {
+type GetDatasetRow struct {
+	ID            pgtype.UUID               `json:"id"`
+	Slug          string                    `json:"slug"`
+	Title         string                    `json:"title"`
+	Description   pgtype.Text               `json:"description"`
+	Participants  pgtype.Int4               `json:"participants"`
+	AgeRange      pgtype.Range[pgtype.Int4] `json:"age_range"`
+	UpdatedAt     pgtype.Timestamptz        `json:"updated_at"`
+	Modalities    []string                  `json:"modalities"`
+	Conditions    []string                  `json:"conditions"`
+	Tasks         []string                  `json:"tasks"`
+	Stimulations  []string                  `json:"stimulations"`
+	Organizations []string                  `json:"organizations"`
+}
+
+func (q *Queries) GetDataset(ctx context.Context, id pgtype.UUID) (GetDatasetRow, error) {
 	row := q.db.QueryRow(ctx, getDataset, id)
-	var i Dataset
+	var i GetDatasetRow
 	err := row.Scan(
 		&i.ID,
-		&i.BidsVersion,
-		&i.Type,
 		&i.Slug,
 		&i.Title,
 		&i.Description,
-		&i.AgeRange,
 		&i.Participants,
-		&i.CreatedAt,
+		&i.AgeRange,
 		&i.UpdatedAt,
+		&i.Modalities,
+		&i.Conditions,
+		&i.Tasks,
+		&i.Stimulations,
+		&i.Organizations,
 	)
 	return i, err
 }
