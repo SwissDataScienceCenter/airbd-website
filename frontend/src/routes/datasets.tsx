@@ -96,12 +96,12 @@ export default function Datasets() {
       }
     };
 
-    fetchDatasets();
+    if (!isOpen) fetchDatasets();
 
     return () => {
       ignore = true;
     };
-  }, [filter]);
+  }, [filter, isOpen]);
 
   useEffect(() => {
     const mediaWatcher = window.matchMedia("(min-width: 1024px)");
@@ -212,20 +212,15 @@ export default function Datasets() {
         )}
         {!datasetsError && (
           <div className="min-w-0 lg:flex-1">
-            {loading ? (
-              <p>Loading datasets ...</p>
-            ) : (
-              <>
-                <DataTable
-                  columns={columns}
-                  data={datasets.results}
-                  globalFilterAtom={globalFilterAtom}
-                  renderMobileRow={(dataset) => (
-                    <DatasetCard dataset={dataset} tableView />
-                  )}
-                />
-              </>
-            )}
+            <DataTable
+              columns={columns}
+              data={datasets.results}
+              globalFilterAtom={globalFilterAtom}
+              renderMobileRow={(dataset) => (
+                <DatasetCard dataset={dataset} tableView />
+              )}
+              loading={loading}
+            />
           </div>
         )}
       </div>

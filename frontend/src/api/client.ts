@@ -57,7 +57,7 @@ export async function getDatasetsFacets(
   const { filter = {} } = params;
   if (process.env.NODE_ENV === "development") {
     const { getFakeDatasetsFacets } = await import("@/mocks/handlers");
-    return await getFakeDatasetsFacets();
+    return await getFakeDatasetsFacets(params);
   }
 
   const url = apiUrl("/datasets/facets");

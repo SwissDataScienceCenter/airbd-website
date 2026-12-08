@@ -4,17 +4,33 @@ import {
   type getDatasetsParams,
   type getDatasetsResponse,
   type getDatasetsFacetsResponse,
+  type facets,
   facetsKeys,
+  type filterParams,
 } from "@/api/api.types";
 import { ApiError } from "@/api/errors";
 
 export const fakeDatasets = {
   records: {} as Record<string, DatasetRecord>,
 
-  async getAll(): Promise<DatasetRecord[]> {
+  async getAll(filter: filterParams = {}): Promise<DatasetRecord[]> {
     return Object.keys(fakeDatasets.records)
       .map((key) => fakeDatasets.records[key])
-      .sort((a, b) => (a.updated_at < b.updated_at ? 1 : -1));
+      .sort((a, b) => (a.updated_at < b.updated_at ? 1 : -1))
+      .filter((e) => {
+        let res = true;
+        facetsKeys.map((key) => {
+          if (filter[key] && filter[key].length > 0) {
+            const elArray = e[key]?.map((e) => e.toLowerCase());
+            res =
+              res &&
+              filter[key].filter((value) =>
+                elArray?.includes(value.toLowerCase()),
+              ).length > 0;
+          }
+        });
+        return res;
+      });
   },
 
   async get(id: string): Promise<DatasetRecord> {
@@ -34,20 +50,8 @@ export async function getFakeDatasets(
   const { filter = {} } = params;
   // Simulate a network delay for demonstration purposes
   await new Promise((resolve) => setTimeout(resolve, 500));
-  const datasets = await fakeDatasets.getAll();
-  const results = datasets.filter((e) => {
-    let res = true;
-    facetsKeys.map((key) => {
-      if (filter[key] && filter[key].length > 0) {
-        const elArray = e[key]?.map((e) => e.toLowerCase());
-        res =
-          res &&
-          filter[key].filter((value) => elArray?.includes(value)).length > 0;
-      }
-    });
-    return res;
-  });
-  return { results: results };
+  const datasets = await fakeDatasets.getAll(filter);
+  return { results: datasets };
 }
 
 // Pre-populate the fake datasets with some initial data from seeds.ts
@@ -55,98 +59,63 @@ datasets.forEach((dataset) => {
   fakeDatasets.create(dataset);
 });
 
-export async function getFakeDatasetsFacets(): Promise<getDatasetsFacetsResponse> {
-  return {
-    age_groups: [
-      {
-        id: "child",
-        name: "Child (0-17)",
-        count: 4,
-        age_range: {
-          min: 0,
-          max: 18,
-        },
-      },
-      {
-        id: "adult",
-        name: "Adult (18-64)",
-        count: 8,
-        age_range: {
-          min: 18,
-          max: 65,
-        },
-      },
-      {
-        id: "senior",
-        name: "Senior (65+)",
-        count: 5,
-        age_range: {
-          min: 65,
-        },
-      },
-    ],
-    conditions: [
-      {
-        id: "epilepsy",
-        name: "Epilepsy",
-        count: 2,
-      },
-      {
-        id: "healthy",
-        name: "Healthy",
-        count: 3,
-      },
-      {
-        id: "insomnia",
-        name: "Insomnia",
-        count: 1,
-      },
-    ],
-    modalities: [
-      {
-        id: "ecog",
-        name: "ECoG",
-        count: 1,
-      },
-      {
-        id: "eeg",
-        name: "EEG",
-        count: 6,
-      },
-      {
-        id: "emg",
-        name: "EMG",
-        count: 5,
-      },
-    ],
-    stimulations: [
-      {
-        id: "fes",
-        name: "FES",
-        count: 1,
-      },
-      {
-        id: "tms",
-        name: "TMS",
-        count: 1,
-      },
-    ],
-    tasks: [
-      {
-        id: "monitoring",
-        name: "Clinical monitoring",
-        count: 1,
-      },
-      {
-        id: "grasping",
-        name: "Grasping",
-        count: 1,
-      },
-      {
-        id: "movement",
-        name: "Imagined movement",
-        count: 1,
-      },
-    ],
+interface Dictionary<T> {
+  [Key: string]: T;
+}
+
+type facetsComputeType = {
+  modalities: Dictionary<facets>;
+  conditions: Dictionary<facets>;
+  tasks: Dictionary<facets>;
+  stimulations: Dictionary<facets>;
+};
+
+export async function getFakeDatasetsFacets(
+  params: getDatasetsParams = {},
+): Promise<getDatasetsFacetsResponse> {
+  const { filter = {} } = params;
+  const allDatasets = await fakeDatasets.getAll();
+  const facets: facetsComputeType = {
+    conditions: {},
+    modalities: {},
+    stimulations: {},
+    tasks: {},
   };
+
+  // Initialize facets
+  for (const dataset of allDatasets) {
+    for (const key of facetsKeys) {
+      for (const el of dataset[key] || []) {
+        const id = el.toLowerCase();
+        if (!facets[key][id]) {
+          facets[key][id] = {
+            id: id,
+            name: el,
+            count: 0,
+          };
+        }
+      }
+    }
+  }
+
+  // Perform count for each facet
+  for (const key of facetsKeys) {
+    const datasets = await fakeDatasets.getAll({ ...filter, [key]: [] });
+    for (const dataset of datasets) {
+      for (const el of dataset[key] || []) {
+        facets[key][el.toLowerCase()]["count"] += 1;
+      }
+    }
+  }
+
+  // Format output
+  const output: getDatasetsFacetsResponse = {};
+  for (const key of facetsKeys) {
+    output[key] = [];
+    for (const el in facets[key]) {
+      output[key].push(facets[key][el]);
+    }
+    output[key].sort((a, b) => (a.name.localeCompare(b.name) ? 1 : -1));
+  }
+  return output;
 }

@@ -42,7 +42,7 @@ export function DatasetInfoLine({ title, content }: DatasetInfoLineProps) {
   return (
     <>
       <p className="font-bold text-(--color-text-secondary)">{title}</p>
-      <p className="col-span-3 max-sm:pb-2">{content}</p>
+      <p className="col-span-3 max-md:pb-2">{content}</p>
     </>
   );
 }
