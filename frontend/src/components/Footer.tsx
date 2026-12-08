@@ -31,7 +31,7 @@ export default function Footer() {
             </div>
           </div>
         </div>
-        <div className="mt-6 flex h-fit flex-col justify-between gap-4 rounded-lg border-transparent bg-highlight px-2 py-4 sm:flex-row lg:gap-6">
+        <div className="mt-6 flex h-fit flex-col justify-between gap-4 rounded-lg border-transparent bg-highlight px-6 py-4 sm:flex-row lg:gap-6">
           <img src={wyssLogo} alt="Wyss Center" width={162} />
           <Link
             to="https://wysscenter.ch/contact-us/"

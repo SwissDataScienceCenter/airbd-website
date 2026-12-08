@@ -23,17 +23,17 @@ export default function Home() {
   return (
     <>
       <Section>
-        <Container className="flex flex-col items-center gap-4">
-          <h1 className="mb-2.5 text-center font-bold">
+        <Container className="flex flex-col gap-4">
+          <h1 className="mb-2.5 font-bold">
             Need to analyze clinical brain data with partners, or build AI on
             it?
           </h1>
-          <p className="text-center type-body-lg sm:type-h3 sm:font-medium">
+          <p className="type-body-lg sm:type-h3 sm:font-medium">
             Multicenter projects stall when data, compute, and governance stay
             separate at each site. AIR.BD brings them together in one secure
             virtual research environment built for joint analysis and AI.
           </p>
-          <div className="mt-3 flex flex-col items-center gap-3 sm:flex-row">
+          <div className="mt-3">
             <Link
               to="/#contact"
               className={cn(
@@ -93,9 +93,9 @@ export default function Home() {
           </p>
         </Container>
       </Section>
-      <Section id="security" className="bg-emphasis">
+      <Section id="security" className="bg-highlight">
         <Container className="flex flex-col gap-4">
-          <h2 className="text-white">Security</h2>
+          <h2>Security</h2>
           <SecurityFeatures />
           {/* <p>
             <Link to="/security" className="text-white">

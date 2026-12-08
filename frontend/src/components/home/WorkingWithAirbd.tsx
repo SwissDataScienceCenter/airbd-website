@@ -23,7 +23,7 @@ function StepsCard({ title, content, className }: stepsCardProps) {
       <span className="type-h3 text-emphasis max-lg:hidden">{title}</span>
       <CardContent className="flex gap-2 border-t border-b-0 border-t-brand px-0 pt-2 type-body">
         <span className="type-h3 text-emphasis lg:hidden">{title}</span>
-        <span className="wrap-anywhere">{content}</span>
+        <span className="min-w-0 wrap-anywhere">{content}</span>
       </CardContent>
     </Card>
   );
@@ -33,8 +33,12 @@ const steps: stepsType[] = [
   {
     content: (
       <>
-        <b>Write to us</b> at <ButtonMailto email="airbd@wysscenter.ch" /> with
-        the project you have in mind.
+        <b>Write to us</b> at{" "}
+        <ButtonMailto
+          email="airbd@wysscenter.ch"
+          className="inline-block max-w-full truncate align-bottom underline"
+        />{" "}
+        with the project you have in mind.
       </>
     ),
   },
