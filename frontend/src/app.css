@@ -163,16 +163,6 @@
     rgba(75, 0, 79, 0.45) 62%,
     rgba(75, 0, 79, 0.25) 100%
   );
-  --header-vertical-gradient: linear-gradient(
-    180deg,
-    rgb(75, 0, 79) 0%,
-    rgba(75, 0, 79, 0.97) 17%,
-    rgba(75, 0, 79, 0.45) 31%,
-    rgba(75, 0, 79, 0.25) 50%,
-    rgba(75, 0, 79, 0.45) 69%,
-    rgba(75, 0, 79, 0.97) 83%,
-    rgb(75, 0, 79) 100%
-  );
   --footer-vertical-gradient: linear-gradient(
     180deg,
     rgb(75, 0, 79) 0%,
@@ -180,4 +170,46 @@
     rgba(75, 0, 79, 0.45) 62%,
     rgba(75, 0, 79, 0.25) 100%
   );
+  .home-header {
+    --header-bg: url(/header/ai-hub-header-320.svg);
+    background-image: var(--header-bg);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+  @media (width > 640px) {
+    .home-header {
+      --header-bg: url(/header/ai-hub-header-640.svg);
+    }
+  }
+  @media (width > 768px) {
+    .home-header {
+      --header-bg: url(/header/ai-hub-header-768.svg);
+    }
+  }
+  @media (width > 1024px) {
+    .home-header {
+      --header-bg: url(/header/ai-hub-header-1024.svg);
+    }
+  }
+  @media (width > 1512px) {
+    .home-header {
+      --header-bg: url(/header/ai-hub-header-1512.svg);
+    }
+  }
+  @media (width > 1920px) {
+    .home-header {
+      --header-bg: url(/header/ai-hub-header-1920.svg);
+    }
+  }
+  @media (width > 2560px) {
+    .home-header {
+      --header-bg: url(/header/ai-hub-header-2560.svg);
+    }
+  }
+  @media (width > 3000px) {
+    .home-header {
+      --header-bg: url(/header/ai-hub-header-3000.svg);
+    }
+  }
 }

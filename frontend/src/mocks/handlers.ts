@@ -115,7 +115,7 @@ export async function getFakeDatasetsFacets(
     for (const el in facets[key]) {
       output[key].push(facets[key][el]);
     }
-    output[key].sort((a, b) => (a.name.localeCompare(b.name) ? 1 : -1));
+    output[key].sort((a, b) => a.name.localeCompare(b.name));
   }
   return output;
 }

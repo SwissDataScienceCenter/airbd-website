@@ -65,9 +65,9 @@ export default function Navbar() {
   return (
     <header
       className={cn(
-        "h-fit bg-emphasis bg-size-[100%_100%,1200px_auto] bg-center bg-no-repeat sm:bg-cover",
+        "h-fit",
         location.pathname == "/"
-          ? "rounded-b-2xl bg-[image:var(--header-vertical-gradient),url(/ai-hub-header.jpg)] sm:bg-[image:var(--horizontal-gradient),url(/ai-hub-header.jpg)]"
+          ? "home-header rounded-b-2xl"
           : "bg-(--fuchsia-950)",
       )}
     >

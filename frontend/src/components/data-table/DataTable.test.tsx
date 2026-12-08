@@ -58,7 +58,7 @@ describe("DataTable mobile rows", () => {
 
     expect(html).toContain("<table");
     expect(html).toContain("Zebra");
-    expect(html).not.toContain('class="hidden sm:block"');
+    expect(html).not.toContain('class="hidden md:block"');
     expect(html).not.toContain("<ul");
   });
 });
