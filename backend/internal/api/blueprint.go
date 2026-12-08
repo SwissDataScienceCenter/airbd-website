@@ -167,127 +167,30 @@ func (h *DatasetsHandler) GetDatasets(
 
 	datasets, err := dbh.Queries.FilterDatasets(dbCtx, filter)
 	if err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
-			return ctx.JSON(http.StatusNotFound, map[string]string{
-				"error": "Dataset not found",
-			})
-		}
-
 		return ctx.JSON(http.StatusInternalServerError, map[string]string{
 			"error": "Failed to retrieve dataset",
 		})
 	}
 
-	dataset_ids := make([]pgtype.UUID, 0)
-	for _, d := range datasets {
-		dataset_ids = append(dataset_ids, d.ID)
-	}
-
-	conditions, err := dbh.Queries.GetDatasetsConditions(dbCtx, dataset_ids)
-	if err != nil {
-		return ctx.JSON(http.StatusInternalServerError, map[string]string{
-			"error": "Failed to retrieve conditions",
-		})
-	}
-
-	modalities, err := dbh.Queries.GetDatasetsModalities(dbCtx, dataset_ids)
-	if err != nil {
-		return ctx.JSON(http.StatusInternalServerError, map[string]string{
-			"error": "Failed to retrieve modalities",
-		})
-	}
-
-	organizations, err := dbh.Queries.GetDatasetsOrganizations(dbCtx, dataset_ids)
-	if err != nil {
-		return ctx.JSON(http.StatusInternalServerError, map[string]string{
-			"error": "Failed to retrieve organizations",
-		})
-	}
-
-	stimulations, err := dbh.Queries.GetDatasetsStimulations(dbCtx, dataset_ids)
-	if err != nil {
-		return ctx.JSON(http.StatusInternalServerError, map[string]string{
-			"error": "Failed to retrieve stimulations",
-		})
-	}
-
-	tasks, err := dbh.Queries.GetDatasetsTasks(dbCtx, dataset_ids)
-	if err != nil {
-		return ctx.JSON(http.StatusInternalServerError, map[string]string{
-			"error": "Failed to retrieve tasks",
-		})
-	}
-
 	results := make([]DatasetSummary, 0, len(datasets))
-	datasetIndex := make(map[pgtype.UUID]int, len(datasets))
 
 	for _, dataset := range datasets {
-		// map dataset pgtype.UUID to positional index
-		datasetIndex[dataset.ID] = len(results)
-
-		id := dataset.ID.String()
-
 		results = append(results, DatasetSummary{
-			Id:            id,
+			Id:            dataset.ID.String(),
 			Slug:          dataset.Slug,
 			Title:         dataset.Title,
 			Participants:  nullableInt32(dataset.Participants),
-			Organizations: []string{},
-			Modalities:    []string{},
-			Stimulations:  []string{},
-			Conditions:    []string{},
-			Tasks:         []string{},
+			Organizations: dataset.Organizations,
+			Modalities:    dataset.Modalities,
+			Stimulations:  dataset.Stimulations,
+			Conditions:    dataset.Conditions,
+			Tasks:         dataset.Tasks,
 			AgeRange: IntRange{
 				Min: nullableInt32(dataset.AgeRange.Lower),
 				Max: nullableInt32(dataset.AgeRange.Upper),
 			},
 			UpdatedAt: dataset.UpdatedAt.Time,
 		})
-	}
-
-	for _, c := range conditions {
-		if i, ok := datasetIndex[c.DatasetID]; ok {
-			results[i].Conditions = append(
-				results[i].Conditions,
-				c.Name,
-			)
-		}
-	}
-
-	for _, m := range modalities {
-		if i, ok := datasetIndex[m.DatasetID]; ok {
-			results[i].Modalities = append(
-				results[i].Modalities,
-				m.Name,
-			)
-		}
-	}
-
-	for _, o := range organizations {
-		if i, ok := datasetIndex[o.DatasetID]; ok {
-			results[i].Organizations = append(
-				results[i].Organizations,
-				o.Name,
-			)
-		}
-	}
-
-	for _, s := range stimulations {
-		if i, ok := datasetIndex[s.DatasetID]; ok {
-			results[i].Stimulations = append(
-				results[i].Stimulations,
-				s.Name,
-			)
-		}
-	}
-
-	for _, t := range tasks {
-		if i, ok := datasetIndex[t.DatasetID]; ok {
-			results[i].Tasks = append(
-				results[i].Tasks,
-				t.Name,
-			)
-		}
 	}
 
 	return ctx.JSON(http.StatusOK, map[string]interface{}{
