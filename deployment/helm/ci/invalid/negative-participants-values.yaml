@@ -1,0 +1,8 @@
+# expect: Participants
+postgres: {bundled: {enabled: true}}
+backend:
+  seed:
+    enabled: true
+    catalog:
+      records:
+        - {slug: a, Name: A, Participants: -1}

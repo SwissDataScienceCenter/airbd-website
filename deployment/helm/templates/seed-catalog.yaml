@@ -1,0 +1,12 @@
+{{- if .Values.backend.seed.enabled }}
+{{- include "airbd.seed.validate" . }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "airbd.fullname" . }}-seed-catalog
+  labels:
+    {{- include "airbd.componentLabels" (list . "backend") | nindent 4 }}
+data:
+  catalog.yaml: |
+    {{- .Values.backend.seed.catalog | toYaml | nindent 4 }}
+{{- end }}

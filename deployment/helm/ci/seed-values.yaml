@@ -1,0 +1,21 @@
+# Used by CI (helm lint / helm template): bundled PostgreSQL with catalog seeding.
+postgres:
+  bundled:
+    enabled: true
+backend:
+  seed:
+    enabled: true
+    catalog:
+      records:
+        - slug: ecog-overt-speech
+          Name: ECoG during overt speech
+          Description: High-density ECoG recorded while participants read aloud.
+          Custodians: [Geneva University Hospitals]
+          Modalities: [ECoG]
+          Stimulation: []
+          Tasks: [Reading aloud]
+          Conditions: [Epilepsy]
+          Participants: 9
+          AgeRange: {Min: 15, Max: 55}
+        - slug: minimal-record
+          Name: Only the required fields

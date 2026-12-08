@@ -66,3 +66,28 @@ app.kubernetes.io/component: {{ index . 1 }}
 {{- define "airbd.postgres.secretKey" -}}
 {{- if .Values.postgres.auth.existingSecret }}{{ .Values.postgres.auth.secretKey }}{{ else }}password{{ end }}
 {{- end }}
+
+{{/*
+Seed catalog checks that values.schema.json cannot express: at least one
+record, unique slugs, and AgeRange.Min <= Max. Types, required fields, lengths
+and unknown keys are covered by the schema. The backend validates again on
+startup.
+*/}}
+{{- define "airbd.seed.validate" -}}
+{{- $records := .Values.backend.seed.catalog.records | default list }}
+{{- if not $records }}
+{{- fail "backend.seed.enabled=true but backend.seed.catalog.records is empty" }}
+{{- end }}
+{{- $seen := dict }}
+{{- range $i, $r := $records }}
+{{- if hasKey $seen $r.slug }}
+{{- fail (printf "backend.seed.catalog.records[%d].slug: duplicate slug %q (also used by records[%v])" $i $r.slug (get $seen $r.slug)) }}
+{{- end }}
+{{- $_ := set $seen $r.slug $i }}
+{{- with $r.AgeRange }}
+{{- if gt (float64 .Min) (float64 .Max) }}
+{{- fail (printf "backend.seed.catalog.records[%d].AgeRange: Min (%v) cannot exceed Max (%v)" $i .Min .Max) }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- end }}

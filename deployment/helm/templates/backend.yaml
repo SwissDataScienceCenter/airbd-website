@@ -16,6 +16,9 @@ spec:
         {{- include "airbd.componentLabels" (list . "backend") | nindent 8 }}
       annotations:
         checksum/db-secret: {{ include (print $.Template.BasePath "/db-secret.yaml") . | sha256sum }}
+        {{- if $c.seed.enabled }}
+        checksum/seed-catalog: {{ include (print $.Template.BasePath "/seed-catalog.yaml") . | sha256sum }}
+        {{- end }}
         {{- with $c.podAnnotations }}
         {{- toYaml . | nindent 8 }}
         {{- end }}
@@ -44,6 +47,10 @@ spec:
               value: {{ .Values.postgres.user | quote }}
             - name: POSTGRES_PASSWORD_FILE
               value: /run/secrets/db/password
+            {{- if $c.seed.enabled }}
+            - name: SEED_CATALOG_FILE
+              value: /etc/airbd/seed/catalog.yaml
+            {{- end }}
             {{- with $c.env }}
             {{- toYaml . | nindent 12 }}
             {{- end }}
@@ -78,6 +85,11 @@ spec:
             - name: db-password
               mountPath: /run/secrets/db
               readOnly: true
+            {{- if $c.seed.enabled }}
+            - name: seed-catalog
+              mountPath: /etc/airbd/seed
+              readOnly: true
+            {{- end }}
           {{- with $c.resources }}
           resources:
             {{- toYaml . | nindent 12 }}
@@ -90,6 +102,11 @@ spec:
             items:
               - key: {{ include "airbd.postgres.secretKey" . }}
                 path: password
+        {{- if $c.seed.enabled }}
+        - name: seed-catalog
+          configMap:
+            name: {{ include "airbd.fullname" . }}-seed-catalog
+        {{- end }}
       {{- with $c.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}

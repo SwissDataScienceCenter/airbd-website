@@ -3,9 +3,11 @@ package main
 import (
 	"catalog/internal/api"
 	"catalog/internal/oapi"
+	"catalog/internal/seed"
 	"context"
 	"errors"
 	"fmt"
+	"log"
 	"net/http"
 	"os"
 	"os/signal"
@@ -22,6 +24,24 @@ func main() {
 	}
 }
 
+// seedCatalogEnv names the catalog file (YAML or JSON) to seed on startup. Unset or
+// empty disables seeding.
+const seedCatalogEnv = "SEED_CATALOG_FILE"
+
+func loadSeedCatalog() (*seed.Catalog, error) {
+	path := os.Getenv(seedCatalogEnv)
+	if path == "" {
+		return nil, nil
+	}
+
+	catalog, err := seed.LoadFile(path)
+	if err != nil {
+		return nil, fmt.Errorf("loading seed catalog %s (from %s): %w", path, seedCatalogEnv, err)
+	}
+
+	return catalog, nil
+}
+
 func run() error {
 	ctx, stop := signal.NotifyContext(
 		context.Background(),
@@ -29,6 +49,13 @@ func run() error {
 		syscall.SIGTERM,
 	)
 	defer stop()
+  
+  // Load the seed catalog before touching the database so an invalid
+	// catalog fails fast.
+	catalog, err := loadSeedCatalog()
+	if err != nil {
+		return err
+	}
 
 	// Configure HTTP server.
 	e := echo.New()
@@ -99,6 +126,18 @@ func run() error {
 		return fmt.Errorf("getting database handle: %w", err)
 	}
 	defer dbh.Close()
+  
+  
+	// Seed catalog.
+  // TODO: seed during initialization, so a pod only
+	// becomes /ready once its catalog is in the database.
+	if catalog != nil {
+		stats, err := seed.Seed(ctx, dbh.PgxPool, catalog)
+		if err != nil {
+			return err
+		}
+		log.Printf("Seeded catalog: %s", stats)
+	}
 
 	// Wait for termination or server failure.
 	select {

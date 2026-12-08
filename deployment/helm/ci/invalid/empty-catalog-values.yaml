@@ -1,0 +1,7 @@
+# expect: backend.seed.catalog.records is empty
+postgres: {bundled: {enabled: true}}
+backend:
+  seed:
+    enabled: true
+    catalog:
+      records: []

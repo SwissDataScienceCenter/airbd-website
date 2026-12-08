@@ -1,0 +1,8 @@
+# expect: Name
+postgres: {bundled: {enabled: true}}
+backend:
+  seed:
+    enabled: true
+    catalog:
+      records:
+        - {slug: a}
