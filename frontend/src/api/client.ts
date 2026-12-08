@@ -1,22 +1,79 @@
-import { fakeDatasets } from "../mocks/handlers";
+import {
+  fakeDatasets,
+  getFakeDatasets,
+  getFakeDatasetsFacets,
+} from "@/mocks/handlers";
+import type {
+  getDatasetsParams,
+  getDatasetsResponse,
+  getDatasetsFacetsResponse,
+} from "./api.types";
 
-export async function getDatasets(query?: string | null) {
-  // Simulate a network delay for demonstration purposes
-  await new Promise((resolve) => setTimeout(resolve, 500));
-  let datasets = await fakeDatasets.getAll();
-  if (query) {
-    datasets = datasets.filter((dataset) =>
-      dataset.title?.toLowerCase().includes(query.toLowerCase()),
-    );
+const baseUrl = import.meta.env.VITE_API_URL || "https://localhost/api/v1";
+
+export async function getDatasets(
+  params: getDatasetsParams = {},
+): Promise<getDatasetsResponse> {
+  const { filter = {} } = params;
+  if (process.env.NODE_ENV === "development") {
+    return await getFakeDatasets(params);
   }
-  return datasets;
-}
 
-export async function getLatestDatasets(limit: number = 4) {
-  const datasets = await fakeDatasets.getAll();
-  return datasets.slice(0, limit);
+  const url = new URL(`${baseUrl}/datasets`);
+
+  if (Object.keys(filter).length > 0) {
+    url.searchParams.set("filter", JSON.stringify(filter));
+  }
+
+  try {
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(`Failed to fetch data: ${response.statusText}`);
+    }
+    return await response.json();
+  } catch {
+    return { results: [] };
+  }
 }
 
 export async function getDataset(id: string) {
-  return fakeDatasets.get(id);
+  if (process.env.NODE_ENV === "development") {
+    return fakeDatasets.get(id);
+  }
+
+  const url = new URL(`${baseUrl}/datasets/${id}`);
+  try {
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(`Failed to fetch data: ${response.statusText}`);
+    }
+    return await response.json();
+  } catch {
+    return null;
+  }
+}
+
+export async function getDatasetsFacets(
+  params: getDatasetsParams = {},
+): Promise<getDatasetsFacetsResponse> {
+  const { filter = {} } = params;
+  if (process.env.NODE_ENV === "development") {
+    return await getFakeDatasetsFacets();
+  }
+
+  const url = new URL(`${baseUrl}/datasets/facets`);
+
+  if (Object.keys(filter).length > 0) {
+    url.searchParams.set("filter", JSON.stringify(filter));
+  }
+
+  try {
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(`Failed to fetch data: ${response.statusText}`);
+    }
+    return await response.json();
+  } catch {
+    return {};
+  }
 }

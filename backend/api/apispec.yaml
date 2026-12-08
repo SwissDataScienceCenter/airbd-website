@@ -162,7 +162,7 @@ components:
           type: array
           items:
             type: string
-            example: Wyss Center for Bio and Neuroengineering
+            example: Center for Bioengineering
           uniqueItems: true
         participants:
           type: integer
