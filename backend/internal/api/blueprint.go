@@ -3,9 +3,11 @@ package api
 import (
 	"catalog/internal/db"
 	"catalog/internal/oapi"
+	"catalog/internal/seed"
 	"context"
 	"errors"
 	"fmt"
+	"log"
 	"net/http"
 	"sync/atomic"
 	"time"
@@ -114,7 +116,7 @@ func NewDatasetsHandler() *DatasetsHandler {
 	return handler
 }
 
-func (h *DatasetsHandler) Initialize(ctx context.Context) error {
+func (h *DatasetsHandler) Initialize(ctx context.Context, catalog *seed.Catalog) error {
 	// Initialize database.
 	database_, err := db.NewDatabase(ctx, 30*time.Second)
 
@@ -126,6 +128,16 @@ func (h *DatasetsHandler) Initialize(ctx context.Context) error {
 	if err := database_.Migrate(ctx); err != nil {
 		database_.Close()
 		return fmt.Errorf("migrating database: %w", err)
+	}
+
+	// Seed catalog during initialization if one is provided, so a pod only
+	// becomes /ready once its catalog is in the database.
+	if catalog != nil {
+		stats, err := seed.Seed(ctx, database_.PgxPool, catalog)
+		if err != nil {
+			return err
+		}
+		log.Printf("Seeded catalog: %s", stats)
 	}
 
 	h.database.Store(database_)

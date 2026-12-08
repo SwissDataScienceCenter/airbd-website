@@ -9,12 +9,19 @@ services:
       POSTGRES_HOST: metastore
       POSTGRES_PORT: 5432
       POSTGRES_DB: airbd
+      SEED_CATALOG_FILE: ${SEED_CATALOG_FILE:-}
     healthcheck:
       test: ["CMD", "wget", "-T", "1", "-q", "--spider", "http://127.0.0.1:8080/health"]
       interval: 30s
       timeout: 5s
       retries: 5
       start_period: 20s
+    configs:
+      - source: seed.json
+        target: ${SEED_CATALOG_FILE:-/app/catalog.json}
+        uid: "1000"
+        gid: "1000"
+        mode: 0o444
     secrets:
       - source: metastore.pass
         target: /run/secrets/db.pass
@@ -30,3 +37,9 @@ services:
         window: 1h
     networks:
       - airbd_net
+
+configs:
+  # !config size is limited to 500kb
+  # use volume mounts for larger catalog sizes
+  seed.json:
+    file: ../../seed/catalog.json
