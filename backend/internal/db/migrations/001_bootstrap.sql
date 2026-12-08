@@ -195,7 +195,13 @@ AS $$
             FROM age_groups ag
             WHERE ag.id = ANY(p_age_group_ids)
         )
-    );
+    )
+    WHERE COALESCE(cardinality(p_age_group_ids), 0) = 0
+       OR EXISTS (
+            SELECT 1
+            FROM age_groups ag
+            WHERE ag.id = ANY(p_age_group_ids)
+       );
 $$;
 -- +goose StatementEnd
 
