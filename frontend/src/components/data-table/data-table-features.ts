@@ -14,6 +14,7 @@ import {
   sortFn_datetime,
   filterFn_arrIncludes,
   tableFeatures,
+  columnSizingFeature,
 } from "@tanstack/react-table";
 
 // New in v9: declare the features this table uses — anything you don't
@@ -22,6 +23,7 @@ export const features = tableFeatures({
   columnFilteringFeature,
   globalFilteringFeature,
   columnVisibilityFeature,
+  columnSizingFeature,
   // rowPaginationFeature,
   rowSelectionFeature,
   rowSortingFeature,

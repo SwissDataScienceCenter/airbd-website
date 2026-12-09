@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import Link from "@/components/Link";
 import { Container } from "@/components/Container";
 import wyssLogo from "/logo/wyss-center-black.svg";
 import ButtonMailto from "@/components/ButtonMailto";
@@ -6,9 +6,9 @@ import { Newspaper, User } from "lucide-react";
 
 export default function Footer() {
   return (
-    <footer className="h-fit bg-emphasis bg-[linear-gradient(180deg,#4B004F_0%,rgba(75,0,79,0.97)_34%,rgba(75,0,79,0.45)_62%,rgba(75,0,79,0.25)_100%)] sm:bg-[linear-gradient(90deg,#4B004F_0%,rgba(75,0,79,0.97)_34%,rgba(75,0,79,0.45)_62%,rgba(75,0,79,0.25)_100%)]">
+    <footer className="h-fit bg-emphasis bg-(image:--footer-vertical-gradient) sm:bg-(image:--horizontal-gradient)">
       <Container className="py-10">
-        <div className="flex flex-col gap-5 text-white sm:flex-row">
+        <div className="flex flex-col gap-5 text-white sm:flex-row md:gap-25">
           <div className="flex flex-col gap-5">
             <p className="font-bold uppercase">AIR.BD</p>
             <p>AI-Ready Brain Data Platform</p>
@@ -31,20 +31,17 @@ export default function Footer() {
             </div>
           </div>
         </div>
-        <div className="mt-6 flex h-fit flex-col justify-between gap-4 rounded-lg border-transparent bg-highlight px-2 py-4 sm:flex-row lg:gap-6">
+        <div className="mt-6 flex h-fit flex-col justify-between gap-4 rounded-lg border-transparent bg-highlight px-6 py-4 sm:flex-row lg:gap-6">
           <img src={wyssLogo} alt="Wyss Center" width={162} />
           <Link
             to="https://wysscenter.ch/contact-us/"
             target="_blank"
             rel="noopener noreferrer"
-            className="underline"
           >
             Published by the Wyss Center for Bio and Neuroengineering, a
             not-for-profit foundation, Geneva
           </Link>
-          <Link to="/privacy" className="underline">
-            Privacy notice
-          </Link>
+          <Link to="/privacy">Privacy notice</Link>
           <p>© {new Date().getFullYear()}</p>
         </div>
       </Container>

@@ -46,7 +46,7 @@ export const facetsKeys: facetsKeysType[] = [
   "tasks",
 ];
 
-type facets = {
+export type facets = {
   id: string;
   name: string;
   count: number;

@@ -1,4 +1,4 @@
-import { NavLink } from "react-router";
+import { NavLink, useLocation } from "react-router";
 import { cn } from "@/lib/utils";
 import {
   NavigationMenu,
@@ -32,25 +32,22 @@ export type NavigationSection = {
 
 const navigationData: NavigationSection[] = [
   {
-    title: "Datasets",
-    href: "/#datasets",
-  },
-  {
     title: "Overview",
     href: "/#overview",
   },
   {
-    title: "Security",
-    href: "/#security",
+    title: "Datasets",
+    href: "/datasets",
   },
   {
-    title: "Get in touch",
+    title: "Contact",
     href: "/#contact",
   },
 ];
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
+  const location = useLocation();
 
   useEffect(() => {
     const mediaWatcher = window.matchMedia("(min-width: 640px)");
@@ -68,12 +65,14 @@ export default function Navbar() {
   return (
     <header
       className={cn(
-        "h-fit rounded-b-2xl bg-emphasis bg-no-repeat sm:bg-[linear-gradient(90deg,#4B004F_0%,rgba(75,0,79,0.97)_34%,rgba(75,0,79,0.45)_62%,rgba(75,0,79,0.25)_100%),url(/ai-hub-header.jpg)] sm:bg-cover",
-        "bg-[linear-gradient(180deg,#4B004F_0%,rgba(75,0,79,0.97)_17%,rgba(75,0,79,0.45)_31%,rgba(75,0,79,0.25)_50%,rgba(75,0,79,0.45)_69%,rgba(75,0,79,0.97)_83%,#4B004F_100%),url(/ai-hub-header.jpg)] bg-size-[100%_100%,1200px_auto] bg-center",
+        "h-fit",
+        location.pathname == "/"
+          ? "home-header rounded-b-2xl"
+          : "bg-(--fuchsia-950)",
       )}
     >
       <Container>
-        <nav className="mt-6 flex h-12 items-center justify-between gap-4 rounded-lg border-transparent px-2 py-2 sm:bg-chrome">
+        <nav className="flex h-12 items-center justify-between gap-4 rounded-lg border-transparent px-2 py-2 sm:bg-chrome">
           <NavLink to="/" className="flex h-12 rounded-lg bg-chrome px-4 py-2">
             <img src={wyssLogo} alt="Wyss Center logo" className="w-32" />
           </NavLink>
@@ -90,7 +89,11 @@ export default function Navbar() {
                   >
                     <NavigationMenuLink
                       render={<NavLink to={item.href} />}
-                      className="px-5 py-0 type-body underline hover:bg-transparent hover:text-link-hover focus:bg-transparent"
+                      className={cn(
+                        "px-5 py-0 type-body underline hover:bg-transparent hover:text-link-hover focus:bg-transparent",
+                        !item.href.includes("/#") &&
+                          "aria-[current=page]:font-bold aria-[current=page]:text-link-hover",
+                      )}
                     >
                       {item.title}
                     </NavigationMenuLink>
@@ -143,7 +146,11 @@ export default function Navbar() {
                         <NavLink
                           key={item.title}
                           to={item.href}
-                          className="px-5 py-0 type-body underline hover:bg-transparent hover:text-link-hover focus:bg-transparent"
+                          className={cn(
+                            "px-5 py-0 type-body underline hover:bg-transparent hover:text-link-hover focus:bg-transparent",
+                            !item.href.includes("/#") &&
+                              "aria-[current=page]:font-bold aria-[current=page]:text-link-hover",
+                          )}
                         >
                           {item.title}
                         </NavLink>
@@ -155,29 +162,42 @@ export default function Navbar() {
             </Dialog>
           </div>
         </nav>
-        <div className="mt-20 mb-10 type-display-sm text-white sm:type-display">
-          <span className="font-bold">AI-R</span>eady{" "}
-          <span className="font-bold">B</span>rain <br />{" "}
-          <span className="font-bold">D</span>ata Platform
-        </div>
-        <div className="mb-1 flex flex-wrap items-center justify-center gap-10 border-x-0 border-t border-b-0 border-t-brand pt-2 ring-0 sm:justify-start">
-          <span className="type-h2 text-white">AI Hub</span>
-          <img
-            src={wyssLogoWhite}
-            alt="Wyss Center logo"
-            className="w-34 sm:w-52"
-          />
-          <picture className="flex basis-full justify-center sm:basis-auto">
-            <source media="(min-width: 40rem)" srcSet={sdscLogo} width={169} />
-            <img src={sdscLogoInline} alt="SDSC logo" width={254} />
-          </picture>
-          <img src={hugLogo} alt="HUG logo" className="w-28.75 sm:w-34.25" />
-          <img
-            src={cantonLogo}
-            alt="Canton of Geneva logo"
-            className="w-23.5 sm:w-30.25"
-          />
-        </div>
+        {location.pathname == "/" && (
+          <>
+            {" "}
+            <div className="mt-20 mb-10 type-display-sm text-white sm:type-display">
+              <span className="font-bold">AI-R</span>eady{" "}
+              <span className="font-bold">B</span>rain <br />{" "}
+              <span className="font-bold">D</span>ata Platform
+            </div>
+            <div className="mb-1 flex flex-wrap items-center gap-10 border-x-0 border-t border-b-0 border-t-brand pt-2 ring-0">
+              <span className="type-h2 text-white">AI Hub</span>
+              <img
+                src={wyssLogoWhite}
+                alt="Wyss Center logo"
+                className="w-34 sm:w-52"
+              />
+              <picture className="flex basis-full sm:basis-auto">
+                <source
+                  media="(min-width: 40rem)"
+                  srcSet={sdscLogo}
+                  width={169}
+                />
+                <img src={sdscLogoInline} alt="SDSC logo" width={254} />
+              </picture>
+              <img
+                src={hugLogo}
+                alt="HUG logo"
+                className="w-28.75 sm:w-34.25"
+              />
+              <img
+                src={cantonLogo}
+                alt="Canton of Geneva logo"
+                className="w-23.5 sm:w-30.25"
+              />
+            </div>
+          </>
+        )}
       </Container>
     </header>
   );

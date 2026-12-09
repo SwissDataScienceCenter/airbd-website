@@ -1,10 +1,14 @@
 import type { Route } from "./+types/datasetInfo";
-import { Link } from "react-router";
 import { cn } from "@/lib/utils";
-import { ArrowLeft } from "lucide-react";
+import { ChevronLeft, LucideHospital } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
+import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import { getDataset } from "@/api/client";
 import { Container } from "@/components/Container";
+import ButtonMailto from "@/components/ButtonMailto";
+import DatasetCard from "@/components/datasets/DatasetCard";
+import Link from "@/components/Link";
+import { toRouteError } from "@/api/errors";
 
 export function meta(_args: Route.MetaArgs) {
   return [
@@ -16,12 +20,12 @@ export function meta(_args: Route.MetaArgs) {
   ];
 }
 
-export async function clientLoader({ params }: Route.LoaderArgs) {
-  const datasetInfo = await getDataset(params.datasetSlug);
-  if (!datasetInfo) {
-    throw new Response("Not Found", { status: 404 });
+export async function clientLoader({ params }: Route.ClientLoaderArgs) {
+  try {
+    return { datasetInfo: await getDataset(params.datasetId) };
+  } catch (e) {
+    toRouteError(e, "The dataset could not be loaded.");
   }
-  return { datasetInfo };
 }
 
 export default function DatasetInfo({ loaderData }: Route.ComponentProps) {
@@ -32,17 +36,53 @@ export default function DatasetInfo({ loaderData }: Route.ComponentProps) {
         to="/datasets"
         className={cn(
           buttonVariants({ variant: "link" }),
-          "h-10 px-4 type-button",
+          "h-10 px-0 type-label",
         )}
       >
-        <ArrowLeft size={16} />
-        All Datasets
+        <ChevronLeft size={16} />
+        All datasets
       </Link>
-      <h1>{datasetInfo.title}</h1>
-      <p>
-        <b>Description:</b>{" "}
-        {datasetInfo.description || "No description available."}
-      </p>
+      <div className="flex flex-col items-start gap-4 lg:flex-row lg:gap-16">
+        <div className="flex flex-col items-start gap-4">
+          <h1 className="type-h2">{datasetInfo.title}</h1>
+          <p className="flex flex-row gap-2">
+            <LucideHospital />
+            {datasetInfo.organizations?.join(", ") ||
+              "No organization information available."}
+          </p>
+          <p>{datasetInfo.description || "No description available."}</p>
+          <DatasetCard dataset={datasetInfo} />
+        </div>
+        <Card className="mt-2 w-full border-none bg-chrome px-6 ring-0 lg:mt-6 lg:w-105 lg:shrink-0">
+          <CardTitle className="flex flex-row gap-2 type-h3">
+            Interested in this dataset?
+          </CardTitle>
+          <CardContent className="flex flex-col gap-4 px-0 type-body wrap-anywhere">
+            <p>
+              AIR.BD works with partner projects by invitation. Write to{" "}
+              <ButtonMailto email="airbd@wysscenter.ch" /> to ask about it.
+            </p>
+            <ButtonMailto
+              label="Ask about this dataset"
+              email="airbd@wysscenter.ch"
+              className={cn(
+                buttonVariants(),
+                "h-auto min-h-10 w-fit px-4 type-button wrap-break-word whitespace-normal",
+              )}
+              showIcon
+            />
+            <Link
+              to="/#contact"
+              className={cn(
+                buttonVariants({ variant: "outline" }),
+                "h-auto min-h-10 w-fit px-4 type-button wrap-break-word whitespace-normal no-underline",
+              )}
+            >
+              How working with AIR.BD starts
+            </Link>
+          </CardContent>
+        </Card>
+      </div>
     </Container>
   );
 }

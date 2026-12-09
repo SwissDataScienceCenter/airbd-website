@@ -12,7 +12,7 @@ import {
   FieldLegend,
   FieldSet,
 } from "@/components/ui/field";
-import { Button } from "@/components/ui/button";
+import { capitalizeFirstLetter } from "@/components/datasets/utils";
 
 interface FieldSetCustomProps {
   title: string;
@@ -36,7 +36,9 @@ function FieldSetCustom({
   return (
     facets[facetKey] && (
       <FieldSet>
-        <FieldLegend variant="label">{String(title).toUpperCase()}</FieldLegend>
+        <FieldLegend variant="label" className="text-emphasis">
+          {title}
+        </FieldLegend>
         <FieldGroup className="gap-3">
           {facets[facetKey].map((e) => (
             <Field orientation="horizontal" key={e.id}>
@@ -49,10 +51,10 @@ function FieldSetCustom({
               />
               <FieldLabel
                 htmlFor={`${facetKey}-${e.id}`}
-                className="font-normal"
-                defaultChecked
+                className="flex justify-between font-normal"
               >
-                {e.name} ({e.count})
+                <span>{e.name}</span>
+                <span>{e.count}</span>
               </FieldLabel>
             </Field>
           ))}
@@ -85,15 +87,12 @@ export default function DatasetFilter({
 
   return (
     <>
-      <Button onClick={() => onFilterChange({})} className="mb-4">
-        Reset Filters
-      </Button>
-      <FieldGroup className="w-full max-w-xs">
+      <FieldGroup className="w-full">
         {facetsKeys.map((key) => (
           <FieldSetCustom
             key={key}
             facetKey={key}
-            title={String(key).toUpperCase()}
+            title={capitalizeFirstLetter(key)}
             facets={facets}
             filter={filter}
             onCheckedChange={onCheckedChange}
@@ -101,7 +100,7 @@ export default function DatasetFilter({
         ))}
         <FieldSetCustom
           facetKey="age_groups"
-          title="AGE GROUPS"
+          title="Age groups"
           facets={facets}
           filter={filter}
           onCheckedChange={onCheckedChange}

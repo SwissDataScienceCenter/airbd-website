@@ -1,6 +1,7 @@
 import { Outlet } from "react-router";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
+import ScrollUpButton from "@/components/ScrollUpButton";
 
 export default function MainLayout() {
   return (
@@ -10,6 +11,7 @@ export default function MainLayout() {
         <Outlet />
       </main>
       <Footer />
+      <ScrollUpButton />
     </>
   );
 }

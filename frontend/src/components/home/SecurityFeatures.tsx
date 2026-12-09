@@ -24,7 +24,7 @@ function FeaturesCard({ icon, title, description, className }: featuresType) {
         className,
       )}
     >
-      {icon}
+      <span className="text-emphasis">{icon}</span>
       <p className="font-bold">{title}</p>
       <p>{description}</p>
     </div>
@@ -55,10 +55,22 @@ const features: featuresType[] = [
   },
 ];
 
+function FeatureBadge({ text }: { text: string }) {
+  return (
+    <Badge
+      variant="outline"
+      className="h-auto max-w-full border-none bg-emphasis px-3 py-1 type-body font-normal wrap-break-word whitespace-normal text-white [&>svg]:shrink-0"
+    >
+      <Check data-icon="inline-start" className="mr-1" />
+      {text}
+    </Badge>
+  );
+}
+
 export default function SecurityFeatures() {
   return (
-    <div className="flex flex-col gap-8 sm:flex-row sm:items-center">
-      <div className="flex min-w-0 flex-col gap-4 rounded-2xl bg-highlight px-4 py-8 sm:w-fit">
+    <div className="flex flex-col gap-8 md:flex-row md:items-center">
+      <div className="flex min-w-0 flex-col gap-4 rounded-2xl bg-white py-8 pr-2 pl-6 md:w-fit md:min-w-100">
         <p className="flex flex-row items-center gap-1 text-emphasis">
           <Lock />
           <span className="font-semibold uppercase">On Leonhard Med</span>
@@ -66,30 +78,12 @@ export default function SecurityFeatures() {
         <p className="font-bold">
           ETH Zurich&apos;s secure platform for sensitive research data
         </p>
-        <Badge
-          variant="outline"
-          className="h-auto max-w-full border-none bg-(--color-status-waiting-bg) p-3 type-body font-normal wrap-break-word whitespace-normal text-(--color-status-waiting-text) [&>svg]:shrink-0"
-        >
-          <Check data-icon="inline-start" />
-          ISO 27001 certified
-        </Badge>
-        <Badge
-          variant="outline"
-          className="h-auto max-w-full border-none bg-(--color-status-waiting-bg) p-3 type-body font-normal wrap-break-word whitespace-normal text-(--color-status-waiting-text) [&>svg]:shrink-0"
-        >
-          <Check data-icon="inline-start" />
-          Compliant with Swiss data protection law
-        </Badge>
-        <Badge
-          variant="outline"
-          className="h-auto max-w-full border-none bg-(--color-status-waiting-bg) p-3 type-body font-normal wrap-break-word whitespace-normal text-(--color-status-waiting-text) [&>svg]:shrink-0"
-        >
-          <Check data-icon="inline-start" />
-          BioMedIT node Zurich
-        </Badge>
+        <FeatureBadge text="Implements SPHN/BioMedIT security policy" />
+        <FeatureBadge text="ISO 27001 certified" />
+        <FeatureBadge text="BioMedIT node Zurich" />
       </div>
-      <div className="flex flex-col gap-4 text-white">
-        <p className="type-label font-semibold">Built-in security</p>
+      <div className="flex flex-col gap-4">
+        <p className="font-bold">Built-in security</p>
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {features.map((e, index) => (
             <FeaturesCard key={index} {...e} />

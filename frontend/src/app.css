@@ -110,6 +110,7 @@
   font-size: var(--type-button-size);
   line-height: var(--tw-leading, var(--type-button-leading));
   font-weight: var(--tw-font-weight, var(--type-button-weight));
+  text-transform: uppercase;
 }
 @utility type-chip {
   font-size: var(--type-chip-size);
@@ -124,28 +125,22 @@
 
   body {
     @apply bg-background font-sans text-foreground;
+    position: relative;
   }
 
   h1 {
-    font: var(--type-display);
-    color: var(--color-text-heading);
-  }
-
-  @media screen and (width < 40rem) {
-    h1 {
-      font: var(--type-h2);
-    }
+    font: var(--type-h2);
+    color: var(--color-emphasis);
   }
 
   h2 {
     font: var(--type-h3);
     font-weight: var(--weight-medium);
-    color: var(--color-text-heading);
+    color: var(--color-emphasis);
   }
 
   h3 {
     font: var(--type-h3);
-    color: var(--color-text-heading);
   }
 
   p {
@@ -156,5 +151,65 @@
   :focus-visible {
     outline: 2px solid transparent;
     box-shadow: var(--focus-ring);
+  }
+}
+
+/* Color gradients */
+:root {
+  --horizontal-gradient: linear-gradient(
+    90deg,
+    rgb(75, 0, 79) 0%,
+    rgba(75, 0, 79, 0.97) 34%,
+    rgba(75, 0, 79, 0.45) 62%,
+    rgba(75, 0, 79, 0.25) 100%
+  );
+  --footer-vertical-gradient: linear-gradient(
+    180deg,
+    rgb(75, 0, 79) 0%,
+    rgba(75, 0, 79, 0.97) 34%,
+    rgba(75, 0, 79, 0.45) 62%,
+    rgba(75, 0, 79, 0.25) 100%
+  );
+  .home-header {
+    --header-bg: url(/header/ai-hub-header-320.svg);
+    background-image: var(--header-bg);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+  @media (width > 640px) {
+    .home-header {
+      --header-bg: url(/header/ai-hub-header-640.svg);
+    }
+  }
+  @media (width > 768px) {
+    .home-header {
+      --header-bg: url(/header/ai-hub-header-768.svg);
+    }
+  }
+  @media (width > 1024px) {
+    .home-header {
+      --header-bg: url(/header/ai-hub-header-1024.svg);
+    }
+  }
+  @media (width > 1512px) {
+    .home-header {
+      --header-bg: url(/header/ai-hub-header-1512.svg);
+    }
+  }
+  @media (width > 1920px) {
+    .home-header {
+      --header-bg: url(/header/ai-hub-header-1920.svg);
+    }
+  }
+  @media (width > 2560px) {
+    .home-header {
+      --header-bg: url(/header/ai-hub-header-2560.svg);
+    }
+  }
+  @media (width > 3000px) {
+    .home-header {
+      --header-bg: url(/header/ai-hub-header-3000.svg);
+    }
   }
 }
