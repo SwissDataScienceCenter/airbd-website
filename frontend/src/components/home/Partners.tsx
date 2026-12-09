@@ -64,7 +64,7 @@ const partners: partnerType[] = [
 
 export default function Partners() {
   return (
-    <div className="mt-4 grid gap-10 sm:mt-0 sm:grid-cols-4 sm:gap-4">
+    <div className="mt-4 grid gap-14 sm:grid-cols-2 sm:gap-8 md:mt-0 md:grid-cols-4">
       {partners.map((p) => (
         <div
           className="flex flex-col gap-4 sm:row-span-2 sm:grid sm:grid-rows-subgrid"

@@ -69,8 +69,8 @@ function FeatureBadge({ text }: { text: string }) {
 
 export default function SecurityFeatures() {
   return (
-    <div className="flex flex-col gap-8 sm:flex-row sm:items-center">
-      <div className="flex min-w-0 flex-col gap-4 rounded-2xl bg-white py-8 pr-2 pl-6 sm:w-fit sm:min-w-100">
+    <div className="flex flex-col gap-8 md:flex-row md:items-center">
+      <div className="flex min-w-0 flex-col gap-4 rounded-2xl bg-white py-8 pr-2 pl-6 md:w-fit md:min-w-100">
         <p className="flex flex-row items-center gap-1 text-emphasis">
           <Lock />
           <span className="font-semibold uppercase">On Leonhard Med</span>

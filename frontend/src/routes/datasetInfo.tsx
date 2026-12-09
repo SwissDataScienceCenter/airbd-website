@@ -42,7 +42,7 @@ export default function DatasetInfo({ loaderData }: Route.ComponentProps) {
         <ChevronLeft size={16} />
         All datasets
       </Link>
-      <div className="flex flex-col items-start gap-4 lg:flex-row">
+      <div className="flex flex-col items-start gap-4 lg:flex-row lg:gap-16">
         <div className="flex flex-col items-start gap-4">
           <h1 className="type-h2">{datasetInfo.title}</h1>
           <p className="flex flex-row gap-2">
@@ -53,7 +53,7 @@ export default function DatasetInfo({ loaderData }: Route.ComponentProps) {
           <p>{datasetInfo.description || "No description available."}</p>
           <DatasetCard dataset={datasetInfo} />
         </div>
-        <Card className="mt-2 w-full border-none bg-chrome px-6 ring-0 lg:mx-10 lg:my-6">
+        <Card className="mt-2 w-full border-none bg-chrome px-6 ring-0 lg:mt-6 lg:w-105 lg:shrink-0">
           <CardTitle className="flex flex-row gap-2 type-h3">
             Interested in this dataset?
           </CardTitle>
