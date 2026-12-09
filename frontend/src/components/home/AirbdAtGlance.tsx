@@ -5,9 +5,9 @@ type statsType = {
 
 function StatsCard({ number, caption }: statsType) {
   return (
-    <div className="grow rounded-2xl bg-(--aihub-blue) px-4 py-4 text-center">
-      <div className="type-display wrap-anywhere text-white">{number}</div>
-      <p className="wrap-anywhere text-white">{caption}</p>
+    <div className="grow rounded-2xl bg-(--color-bg-surface) px-4 py-4 text-center">
+      <div className="type-display font-bold wrap-anywhere">{number}</div>
+      <p className="wrap-anywhere">{caption}</p>
     </div>
   );
 }
