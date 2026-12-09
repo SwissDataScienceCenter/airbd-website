@@ -1,6 +1,7 @@
 package db
 
 import (
+	"catalog/internal/db/sqlc"
 	"context"
 	"embed"
 	"errors"
@@ -21,44 +22,43 @@ import (
 	"github.com/pressly/goose/v3/lock"
 )
 
-type Pool struct {
+type Database struct {
 	PgxPool   *pgxpool.Pool
+	DbVersion int64
+	Queries   *sqlc.Queries
 	closeOnce sync.Once
 }
 
-func (h *Pool) Open(ctx context.Context, maxWait time.Duration) error {
-	if h.PgxPool != nil {
-		return nil // Pool is already open
-	}
-
+func NewDatabase(ctx context.Context, maxWait time.Duration) (*Database, error) {
+	h := &Database{}
 	ctx, cancel := context.WithTimeout(ctx, maxWait)
 	defer cancel()
 
 	database, ok := os.LookupEnv("POSTGRES_DB")
 	if !ok {
-		return fmt.Errorf("POSTGRES_DB environment variable not set")
+		return nil, fmt.Errorf("POSTGRES_DB environment variable not set")
 	}
 
 	username, ok := os.LookupEnv("POSTGRES_USER")
 	if !ok {
-		return fmt.Errorf("POSTGRES_USER environment variable not set")
+		return nil, fmt.Errorf("POSTGRES_USER environment variable not set")
 	}
 
 	passwordFile, ok := os.LookupEnv("POSTGRES_PASSWORD_FILE")
 	if !ok {
-		return fmt.Errorf("POSTGRES_PASSWORD_FILE environment variable not set")
+		return nil, fmt.Errorf("POSTGRES_PASSWORD_FILE environment variable not set")
 	}
 
 	password, err := os.ReadFile(passwordFile)
 	if err != nil {
-		return fmt.Errorf("error reading password file: %w", err)
+		return nil, fmt.Errorf("error reading password file: %w", err)
 	}
 
 	passwordStr := strings.TrimRight(string(password), "\r\n")
 
 	host, ok := os.LookupEnv("POSTGRES_HOST")
 	if !ok {
-		return fmt.Errorf("POSTGRES_HOST environment variable not set")
+		return nil, fmt.Errorf("POSTGRES_HOST environment variable not set")
 	}
 
 	portStr, ok := os.LookupEnv("POSTGRES_PORT")
@@ -69,7 +69,7 @@ func (h *Pool) Open(ctx context.Context, maxWait time.Duration) error {
 	var port uint64
 	port, err = strconv.ParseUint(portStr, 10, 16)
 	if err != nil || port == 0 {
-		return fmt.Errorf("invalid POSTGRES_PORT value: %q", portStr)
+		return nil, fmt.Errorf("invalid POSTGRES_PORT value: %q", portStr)
 	}
 
 	connURL := url.URL{
@@ -82,7 +82,7 @@ func (h *Pool) Open(ctx context.Context, maxWait time.Duration) error {
 	config, err := pgxpool.ParseConfig(connURL.String())
 
 	if err != nil {
-		return fmt.Errorf("error parsing DB config: %w", err)
+		return nil, fmt.Errorf("error parsing DB config: %w", err)
 	}
 
 	// Set connection pool parameters as needed
@@ -123,7 +123,7 @@ func (h *Pool) Open(ctx context.Context, maxWait time.Duration) error {
 
 	pool, err := pgxpool.NewWithConfig(ctx, config)
 	if err != nil {
-		return fmt.Errorf("error creating DB pool: %w", err)
+		return nil, fmt.Errorf("error creating DB pool: %w", err)
 	}
 
 	delay := 500 * time.Millisecond
@@ -135,33 +135,23 @@ func (h *Pool) Open(ctx context.Context, maxWait time.Duration) error {
 
 		if err == nil {
 			h.PgxPool = pool
-			return nil
+			h.Queries = sqlc.New(pool)
+			return h, nil
 		}
-
-		if ctx.Err() != nil {
-			pool.Close()
-			return fmt.Errorf("db not ready after %s: %w", maxWait, ctx.Err())
-		}
-
-		timer := time.NewTimer(delay)
 
 		select {
 		case <-ctx.Done():
-			timer.Stop()
 			pool.Close()
-			return fmt.Errorf("db not ready after %s: %w", maxWait, ctx.Err())
+			return nil, fmt.Errorf("db not ready after %s: %w", maxWait, ctx.Err())
 
-		case <-timer.C:
+		case <-time.After(delay):
 		}
 
-		delay *= 2
-		if delay > 5*time.Second {
-			delay = 5 * time.Second
-		}
+		delay = min(delay*2, 5*time.Second)
 	}
 }
 
-func (h *Pool) Close() {
+func (h *Database) Close() {
 	h.closeOnce.Do(func() {
 		if h.PgxPool != nil {
 			h.PgxPool.Close()
@@ -173,7 +163,7 @@ func (h *Pool) Close() {
 //go:embed migrations/*.sql
 var migrationFS embed.FS
 
-func (h *Pool) Up(ctx context.Context) (err error) {
+func (h *Database) Migrate(ctx context.Context) (err error) {
 	if h.PgxPool == nil {
 		return errors.New("cannot run migrations: database pool is not initialized")
 	}

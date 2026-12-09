@@ -1,0 +1,7 @@
+apiVersion: v2
+name: airbd
+description: AIR.BD website (frontend, backend API and optional bundled PostgreSQL)
+type: application
+version: 0.1.0
+# Default image tag for the frontend and backend images.
+appVersion: "latest"

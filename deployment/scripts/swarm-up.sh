@@ -9,23 +9,35 @@ usage() {
 }
 
 swarm_cluster_up() {
-    local -r cluster_nodes_file=$(realpath -q "./runtime/cluster/nodes.ini" || realpath "./configs/cluster/nodes.ini")
-    printf 'Swarm cluster: %s\n' "${cluster_nodes_file}"
-    awk '
-    # Build the command, including SSH and sudo.
-    function make_command(host, user, command, prefix) {
-        prefix = (user != "" ? "sudo -u " user " " : "")
+  local -r cluster_nodes_file=$(realpath -q "./runtime/cluster/nodes.ini" || realpath "./configs/cluster/nodes.ini")
+  local docker_prefix=""
+
+  if (( ${#DOCKER_PREFIX[@]} > 0 )); then
+    printf -v docker_prefix '%q ' "${DOCKER_PREFIX[@]}"
+  fi
+
+  printf 'Swarm cluster: %s\n' "${cluster_nodes_file}"
+  DOCKER_PREFIX_Q="${docker_prefix}" awk '
+    BEGIN {
+        docker_prefix = ENVIRON["DOCKER_PREFIX_Q"]
+    }
+
+    # Build the command, including SSH and the optional Docker prefix.
+    function make_command(host, command) {
+        if (docker_prefix != "")
+            command = docker_prefix command
 
         if (host == "localhost")
-            return prefix command
+            return command
 
-        return "ssh " host " \"" prefix command "\""
+        return "ssh " host " \"" command "\""
     }
 
     # Execute a command.
-    function execute(host, user, command, cmd, status) {
-        cmd = make_command(host, user, command)
+    function execute(host, command, cmd, status) {
+        cmd = make_command(host, command)
 
+        print(cmd)
         status = system(cmd)
 
         if (status != 0) {
@@ -35,8 +47,8 @@ swarm_cluster_up() {
     }
 
     # Execute a command and capture its output.
-    function capture(host, user, command, cmd, result, status) {
-        cmd = make_command(host, user, command)
+    function capture(host, command, cmd, result, status) {
+        cmd = make_command(host, command)
 
         if ((cmd | getline result) <= 0) {
             close(cmd)
@@ -65,7 +77,7 @@ swarm_cluster_up() {
             if (label !~ /=/)
                 label = label "=true"
 
-            execute(manager_host, manager_user,
+            execute(manager_host,
                 "docker node update --label-add " label " " node)
         }
     }
@@ -75,15 +87,11 @@ swarm_cluster_up() {
     {
         # Parse fields.
         host = $1
-        user = ""
         labels = ""
         role = ""
 
         for (i = 2; i <= NF; i++) {
-            if ($i ~ /^sudo:/) {
-                user = substr($i, 6)
-            }
-            else if ($i ~ /^labels:/) {
+            if ($i ~ /^labels:/) {
                 labels = substr($i, 8)
             }
             else if ($i ~ /^manager$/) {
@@ -97,7 +105,6 @@ swarm_cluster_up() {
 
         # Validate values used in shell commands.
         if (host !~ /^[a-zA-Z0-9_.-]+$/ ||
-            user !~ /^[a-zA-Z0-9_.-]*$/ ||
             labels ~ /[^a-zA-Z0-9_.,=\/-]/) {
             print "ERROR: invalid characters in configuration" > "/dev/stderr"
             exit 1
@@ -106,19 +113,18 @@ swarm_cluster_up() {
         if (!initialized) {
             # First node: join as manager.
             manager_host = host
-            manager_user = user
 
             print "Initializing Swarm on " host "..."
 
-            execute(host, user, "docker swarm init")
+            execute(host, "docker swarm init")
 
-            worker_token = capture(host, user,
+            worker_token = capture(host,
                 "docker swarm join-token -q worker")
 
-            manager_token = capture(host, user,
+            manager_token = capture(host,
                 "docker swarm join-token -q manager")
 
-            manager_addr = capture(host, user,
+            manager_addr = capture(host,
                 "docker info --format '\{\{.Swarm.NodeAddr\}\}'")
 
             initialized = 1
@@ -126,37 +132,44 @@ swarm_cluster_up() {
         else if (role == "manager") {
             print "Joining " role host "..."
 
-            execute(host, user,
+            execute(host,
                 "docker swarm join --token " manager_token " " manager_addr)
         }
         else {
             print "Joining " role host "..."
 
-            execute(host, user,
+            execute(host,
                 "docker swarm join --token " worker_token " " manager_addr)
         }
 
         if (labels != "") {
             # Retrieve the actual Swarm node name.
-            node = capture(host, user,
+            node = capture(host,
                 "docker info --format '\{\{.Name\}\}'")
 
             # Apply labels from the manager.
             apply_labels(node, labels)
         }
     }
-    ' "${cluster_nodes_file}"
+  ' "${cluster_nodes_file}"
 }
 
 main() {
   set -aeuC
-  local -r root_dir=$(realpath "$(dirname "${BASH_SOURCE[0]}")/..")
-  cd -- "${root_dir}"
+  set -o pipefail
 
   if [[ "${1:-null}" == "--help" ]]; then
     usage;
     return
   fi
+
+  local -r root_dir=$(realpath "$(dirname "${BASH_SOURCE[0]}")/..")
+  cd -- "${root_dir}"
+
+  DOCKER_PREFIX=()
+
+  # shellcheck disable=SC1091
+  source .env
 
   swarm_cluster_up
 }
