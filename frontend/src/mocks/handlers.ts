@@ -24,9 +24,9 @@ export const fakeDatasets = {
             const elArray = e[key]?.map((e) => e.toLowerCase());
             res =
               res &&
-              filter[key].filter((value) =>
+              filter[key].every((value) =>
                 elArray?.includes(value.toLowerCase()),
-              ).length > 0;
+              );
           }
         });
         return res;
@@ -70,10 +70,7 @@ type facetsComputeType = {
   stimulations: Dictionary<facets>;
 };
 
-export async function getFakeDatasetsFacets(
-  params: getDatasetsParams = {},
-): Promise<getDatasetsFacetsResponse> {
-  const { filter = {} } = params;
+export async function getFakeDatasetsFacets(): Promise<getDatasetsFacetsResponse> {
   const allDatasets = await fakeDatasets.getAll();
   const facets: facetsComputeType = {
     conditions: {},
@@ -82,7 +79,6 @@ export async function getFakeDatasetsFacets(
     tasks: {},
   };
 
-  // Initialize facets
   for (const dataset of allDatasets) {
     for (const key of facetsKeys) {
       for (const el of dataset[key] || []) {
@@ -91,19 +87,11 @@ export async function getFakeDatasetsFacets(
           facets[key][id] = {
             id: id,
             name: el,
-            count: 0,
+            count: 1,
           };
+        } else {
+          facets[key][id]["count"] += 1;
         }
-      }
-    }
-  }
-
-  // Perform count for each facet
-  for (const key of facetsKeys) {
-    const datasets = await fakeDatasets.getAll({ ...filter, [key]: [] });
-    for (const dataset of datasets) {
-      for (const el of dataset[key] || []) {
-        facets[key][el.toLowerCase()]["count"] += 1;
       }
     }
   }

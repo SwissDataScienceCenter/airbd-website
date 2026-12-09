@@ -82,7 +82,8 @@ export default function DataTable<TData extends RowData>({
           "Loading datasets..."
         ) : (
           <>
-            Results: <b>{rows.length} datasets</b>
+            Results:{" "}
+            <b>{rows.length > 1 ? `${rows.length} datasets` : "1 dataset"}</b>
           </>
         )}
       </p>

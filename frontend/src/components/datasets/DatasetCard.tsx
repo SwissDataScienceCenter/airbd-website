@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import Link from "@/components/Link";
 import { ageRangeLabel } from "@/components/datasets/utils";
 import type { DatasetRecord } from "@/api/api.types";
@@ -55,7 +56,12 @@ export default function DatasetCard({
   tableView?: boolean;
 }) {
   return (
-    <div className="mt-2 w-full rounded-2xl border-none bg-(--color-bg-surface) p-6 ring-0">
+    <div
+      className={cn(
+        "mt-2 w-full rounded-2xl border-none bg-(--color-bg-surface) p-6 ring-0",
+        tableView && "hover:bg-(--color-bg-hover)",
+      )}
+    >
       <div className="flex grid-cols-4 flex-col gap-2 md:grid md:gap-4">
         {tableView && (
           <>

@@ -1,6 +1,6 @@
 import { useState, useEffect, useSyncExternalStore } from "react";
 import type { Route } from "./+types/datasets";
-import { useCreateAtom } from "@tanstack/react-store";
+import { useCreateAtom, useSelector } from "@tanstack/react-store";
 import { X } from "lucide-react";
 import { getDatasets, getDatasetsFacets } from "@/api/client";
 import type {
@@ -78,8 +78,15 @@ export default function Datasets() {
   };
 
   const globalFilterAtom = useCreateAtom<string>("");
+  const searchValue = useSelector(globalFilterAtom);
+
   const onSearchFilterChange = (newValue: string) => {
     globalFilterAtom.set(newValue);
+  };
+
+  const onResetFilter = () => {
+    setFilter({});
+    globalFilterAtom.set("");
   };
 
   useEffect(() => {
@@ -88,7 +95,7 @@ export default function Datasets() {
     const fetchFacets = async () => {
       setFacetsError(null);
       try {
-        const response = await getDatasetsFacets({ filter });
+        const response = await getDatasetsFacets();
         if (!ignore) setFacets(response);
       } catch (e) {
         if (ignore) return;
@@ -101,7 +108,7 @@ export default function Datasets() {
     return () => {
       ignore = true;
     };
-  }, [filter]);
+  }, []);
 
   useEffect(() => {
     let ignore = false;
@@ -147,7 +154,10 @@ export default function Datasets() {
       <p>Every dataset partner projects work with on AIR.BD.</p>
       {datasetsError && <CustomAlert title={datasetsError} />}
       {facetsError && <CustomAlert title={facetsError} />}
-      <SearchBar onSearchFilterChange={onSearchFilterChange} />
+      <SearchBar
+        value={searchValue}
+        onSearchFilterChange={onSearchFilterChange}
+      />
       <div className="flex flex-col gap-6 lg:flex-row">
         <div className="flex flex-row gap-2 lg:hidden">
           <Drawer
@@ -180,29 +190,20 @@ export default function Datasets() {
               <DrawerFooter>
                 <DrawerClose render={<Button />}>Apply filters</DrawerClose>
                 <DrawerClose
-                  render={
-                    <Button
-                      onClick={() => onFilterChange({})}
-                      variant="outline"
-                    />
-                  }
+                  render={<Button onClick={onResetFilter} variant="outline" />}
                 >
                   Reset filters
                 </DrawerClose>
               </DrawerFooter>
             </DrawerContent>
           </Drawer>
-          <Button
-            onClick={() => onFilterChange({})}
-            className="w-fit"
-            variant="outline"
-          >
+          <Button onClick={onResetFilter} className="w-fit" variant="outline">
             Reset filters
           </Button>
         </div>
         <div className="w-43.75 max-w-55 max-lg:hidden">
           <Button
-            onClick={() => onFilterChange({})}
+            onClick={onResetFilter}
             className="mb-4 w-fit"
             variant="outline"
           >
