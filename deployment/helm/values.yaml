@@ -54,7 +54,7 @@ backend:
   # -- Public API port. Routes are served under /api/v1.
   port: 8080
   # -- Internal port serving /health and /ready (not exposed via the Service).
-  internalPort: 8081
+  internalPort: 8080
   service:
     type: ClusterIP
     port: 8080

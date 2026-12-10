@@ -29,22 +29,23 @@ The stack supports two modes:
 ### Development mode
 
 - Uses self-signed certificates
-- Allows `localhost` as a valid domain name
+- Allows `localhost` and IP addresses as a valid domain name
 - Exposes a Swagger UI at `/swagger`
 - Best suited for local testing and API exploration
+- Automatically seed a default catalog.
 
 ### Production mode
 
-- Uses Let's Encrypt for automatic TLS certificate management
 - Requires a publicly reachable domain name
 - Best suited for internet-facing deployments
 
 ## Configuration
 
-Deployment uses two main configuration layers:
+Deployment supports three main configuration layers:
 
 1. Docker Swarm cluster configuration
 2. Application stack environment configuration
+3. Kubernetes deployment, see [Kubernetes (Helm)](#kubernetes-helm)
 
 ### 1) Docker Swarm cluster configuration
 
@@ -55,7 +56,7 @@ The runtime configuration is loaded from `./runtime/cluster/nodes.ini`. If that 
 Each non-empty line follows this format:
 
 ```text
-hostname [manager] [sudo:user] [labels:label1,...]
+hostname [manager] [labels:label1,...]
 ```
 
 Rules:
@@ -63,7 +64,6 @@ Rules:
 - Empty lines and lines starting with `#` are ignored
 - The first node is always the manager
 - Additional nodes are workers unless marked with `manager`
-- `sudo:user` is optional and used for privileged commands
 - `labels` is optional and can constrain placement of services
 
 The stack requires these labels:
@@ -88,20 +88,25 @@ Then adjust the values to match your deployment environment.
 | Variable | Description | Example | Required |
 | --- | --- | --- | --- |
 | `ENVIRON` | Deployment mode: `dev` or `prod` | `dev` | Yes |
-| `ACME_EMAIL` | Email used by Let's Encrypt for certificate registration | `changeme@acme.com` | Yes in production |
 | `DOMAIN` | Primary domain name for the stack | `localhost` | Yes |
 | `IPv4` | Optional IPv4 SAN to include in the certificate | `127.0.0.1` | No |
 | `IPv6` | Optional IPv6 SAN to include in the certificate | `::1` | No |
 | `WS_PORT` | Published port for the web service | `443` | No, defaults to `443` |
+| `SEED_CATALOG_FILE` | Path to catalog file inside container | `/app/catalog.json` | No |
+| `VITE_API_URL` | API url for frontend  | `https://${DOMAIN}/api/v1` | No |
 | `IMAGE_TAG` | Tag used for deployed container images | `latest` | No, defaults to `latest` |
+| `DOCKER_PREFIX` | Command prefix used to deploy the stack | `(sudo)` | No |
+
 
 Notes:
 
-- `ENVIRON`, `DOMAIN`, and `ACME_EMAIL` must match the target environment.
-- `ACME_EMAIL` is only required when `ENVIRON=prod`.
+- `ENVIRON`, and `DOMAIN` must match the target environment.
 - `IPv4` and `IPv6` are optional if no extra IP addresses need to be included in the certificate.
+- If `SEED_CATALOG_FILE` is not set, the backend starts on an empty datasets catalog.
+- If unset, `VITE_API_URL` defaults to `https://localhost/api/v1`
+- `DOCKER_PREFIX` is typically used to run docker commands as sudo. If set, it must be an array, e.g. `(sudo -u "user name")`.
 
-## Deployment workflow
+## Deployment workflow (docker swarm or compose)
 
 Follow these steps in order.
 
@@ -123,7 +128,7 @@ If you are deploying in `dev` mode, generate the local CA and self-signed certif
 ./scripts/gen-certs.sh
 ```
 
-This step is not required in `prod` mode because Let's Encrypt handles TLS automatically.
+In `prod` mode, you should use certificates signed by a recognized Certificate Authority (CA), as self-signed certificates are not recommended for production deployments. Obtain a certificate from a trusted CA (such as Let's Encrypt or your organization's provider), and configure your deployment to use the CA-signed certificate and private key, by placing them in `./runtime/certs/traefik.crt` and `./runtime/certs/traefik.key`.
 
 ### 3. Initialize Docker Swarm (optional)
 
@@ -145,7 +150,7 @@ Start the application stack:
 
 This script also applies the database schema migrations automatically at startup if needed.
 
-## Removing the deployment
+### Removing the deployment
 
 To tear down the application stack:
 
@@ -158,6 +163,13 @@ To remove the Docker Swarm cluster configuration:
 ```bash
 ./scripts/swarm-down.sh
 ```
+
+### Useful notes
+
+- The deployment script automatically renders any `.template` files using environment variables before starting the stack.
+- `stack-up.sh` checks whether Docker Swarm is active. If it is, it uses `docker stack deploy`; otherwise it falls back to `docker compose up`.
+- For production deployments, make sure the target domain resolves correctly and is reachable from the internet before starting the stack.
+
 
 ## Kubernetes (Helm)
 
@@ -204,10 +216,5 @@ helm upgrade --install airbd oci://ghcr.io/swissdatasciencecenter/charts/airbd -
 
 See [./helm/values.yaml](./helm/values.yaml) for all options (image tags, TLS, resources, scheduling). Database migrations are applied by the backend on startup.
 
-## Useful notes
-
-- The deployment script automatically renders any `.template` files using environment variables before starting the stack.
-- `stack-up.sh` checks whether Docker Swarm is active. If it is, it uses `docker stack deploy`; otherwise it falls back to `docker compose up`.
-- For production deployments, make sure the target domain resolves correctly and is reachable from the internet before starting the stack.
 
 
