@@ -58,27 +58,24 @@ spec:
             - name: http
               containerPort: {{ $c.port }}
               protocol: TCP
-            - name: internal
-              containerPort: {{ $c.internalPort }}
-              protocol: TCP
           # The backend waits up to 30 s for the DB and then runs migrations
           # before serving; /ready only exists after that.
           startupProbe:
             httpGet:
               path: /health
-              port: internal
+              port: http
             periodSeconds: 5
             failureThreshold: 12
           livenessProbe:
             httpGet:
               path: /health
-              port: internal
+              port: http
             periodSeconds: 30
             timeoutSeconds: 5
           readinessProbe:
             httpGet:
               path: /ready
-              port: internal
+              port: http
             periodSeconds: 10
             timeoutSeconds: 5
           volumeMounts:
