@@ -74,7 +74,7 @@ IMAGE_TAG=v1.2.3 make image-build
 
 ## Pushing the image to GitHub Container Registry
 
-Because the repository is private, you must authenticate with `ghcr.io` before you can push or pull images.
+You must authenticate with `ghcr.io` before you can push images.
 
 You need a [GitHub PAT](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens) with `write:packages` permission.
 
