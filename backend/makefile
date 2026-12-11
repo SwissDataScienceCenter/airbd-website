@@ -25,7 +25,8 @@ help:
 	@echo "image-build:     build docker image"
 	@echo "gen-oapi:        regenerate ./internal/oapi code from openapi"
 	@echo "gen-sqlc:        regenerate ./internal/db/sqlc code from internal/db/queries"
-	@echo "test-api:        test backend API against test catalog data"
+	@echo "gen-test":       generate API expectations file for sample catalog (must be validated)"
+	@echo "test-api:        test backend API against expectations"
 	@echo "clean:           remove build"
 
 .PHONY: check-lint
@@ -87,4 +88,9 @@ gen-sqlc:
 
 .PHONY: test-api
 test-api:
-	cd ./test && ./test-api.sh
+	@cd ./test && ./test-api.sh
+
+.PHONY: gen-test
+gen-test: ../seed/catalog.json
+	@cd ./test && ./test-api.sh --create
+	@echo "Exptected values generated from $(<), please review ./test/expected.sh256 and ./test/snapshots."

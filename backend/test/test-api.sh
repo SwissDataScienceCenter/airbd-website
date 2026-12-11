@@ -71,6 +71,7 @@ normalize_maps() {
 
 # shellcheck disable=SC2329
 cleanup() {
+	rm -f hashes.tsv
 	"${COMPOSE[@]}" down -v --remove-orphans
 }
 
@@ -182,7 +183,7 @@ test_datasets_filter() (
 		}
 	')")
 
-	# Test - two non-mutually exclusive modalities
+	# Test - two mutually exclusive modalities
 	filter+=("$(jq -cnS --argjson modalities "${modalities}" '
 		{
 			modalities: [$modalities["ECoG"], $modalities["EEG"]]
@@ -423,10 +424,9 @@ main() {
 
 	if [[ "${1:-x}" == "--create" ]]; then
 		create=1
+		rm -f hashes.tsv
 		shift
 	fi
-
-	rm -f hashes.tsv
 
 	printf -- "-----------------------------------------------------\n"
 	run_test health  test_health
