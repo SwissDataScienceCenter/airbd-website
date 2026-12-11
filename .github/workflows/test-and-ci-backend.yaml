@@ -43,30 +43,27 @@ jobs:
             echo "backend=false" >> "$GITHUB_OUTPUT"
           fi
 
-test-and-ci-backend:
-  needs: changes
-  if: needs.changes.outputs.backend == 'true'
-  runs-on: ubuntu-latest
-  defaults:
-    run:
-      working-directory: ./backend
-  env:
-    IMAGE_TAG: ci-${{ github.sha }}
+  test-and-ci-backend:
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./backend
+    env:
+      IMAGE_TAG: ci-${{ github.sha }}
 
-  steps:
-    - name: Checkout repository
-      uses: actions/checkout@v7
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Run checks
+        run: make check-all
+      - name: Build Docker image
+        run: make image-build
+      - name: Run API tests
+        run: make test-api
 
-    - name: Run checks
-      run: make check-all
-
-    - name: Build Docker image
-      run: make image-build
-
-    - name: Run API tests
-      run: make test-api
-
-  # Required status check: passes when tests pass or are skipped (no frontend changes)
+  # Required status check: passes when tests pass or are skipped (no backend changes)
   backend-ci-result:
     name: backend-ci-result
     needs: [changes, test-and-ci-backend]
