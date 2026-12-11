@@ -25,7 +25,7 @@ help:
 	@echo "image-build:     build docker image"
 	@echo "gen-oapi:        regenerate ./internal/oapi code from openapi"
 	@echo "gen-sqlc:        regenerate ./internal/db/sqlc code from internal/db/queries"
-	@echo "gen-test":       generate API expectations file for sample catalog (must be validated)"
+	@echo "gen-test:        generate API expectations file for sample catalog (must be validated)"
 	@echo "test-api:        test backend API against expectations"
 	@echo "clean:           remove build"
 
