@@ -10,7 +10,7 @@ backend:
         - slug: ecog-overt-speech
           Name: ECoG during overt speech
           Description: High-density ECoG recorded while participants read aloud.
-          Custodians: [Geneva University Hospitals]
+          Custodians: [Gondor University Hospitals]
           Modalities: [ECoG]
           Stimulation: []
           Tasks: [Reading aloud]
