@@ -44,17 +44,21 @@ func NewDatabase(ctx context.Context, maxWait time.Duration) (*Database, error) 
 		return nil, fmt.Errorf("POSTGRES_USER environment variable not set")
 	}
 
-	passwordFile, ok := os.LookupEnv("POSTGRES_PASSWORD_FILE")
-	if !ok {
-		return nil, fmt.Errorf("POSTGRES_PASSWORD_FILE environment variable not set")
-	}
+	var passwordStr string
 
-	password, err := os.ReadFile(passwordFile)
-	if err != nil {
-		return nil, fmt.Errorf("error reading password file: %w", err)
+	if passwordFile, ok := os.LookupEnv("POSTGRES_PASSWORD_FILE"); ok {
+		password, err := os.ReadFile(passwordFile)
+		if err != nil {
+			return nil, fmt.Errorf("error reading password file: %w", err)
+		}
+		passwordStr = strings.TrimRight(string(password), "\r\n")
+	} else if password, ok := os.LookupEnv("POSTGRES_PASSWORD"); ok {
+		passwordStr = password
+	} else {
+		return nil, fmt.Errorf(
+			"neither POSTGRES_PASSWORD_FILE nor POSTGRES_PASSWORD environment variable is set",
+		)
 	}
-
-	passwordStr := strings.TrimRight(string(password), "\r\n")
 
 	host, ok := os.LookupEnv("POSTGRES_HOST")
 	if !ok {
@@ -67,7 +71,7 @@ func NewDatabase(ctx context.Context, maxWait time.Duration) (*Database, error) 
 	}
 
 	var port uint64
-	port, err = strconv.ParseUint(portStr, 10, 16)
+	port, err := strconv.ParseUint(portStr, 10, 16)
 	if err != nil || port == 0 {
 		return nil, fmt.Errorf("invalid POSTGRES_PORT value: %q", portStr)
 	}
@@ -198,6 +202,12 @@ func (h *Database) Migrate(ctx context.Context) (err error) {
 	if _, err := provider.Up(ctx); err != nil {
 		return fmt.Errorf("applying migrations: %w", err)
 	}
+
+	version, err := goose.GetDBVersionContext(ctx, sqlDB)
+	if err != nil {
+		return fmt.Errorf("getting migration version: %w", err)
+	}
+	h.DbVersion = version
 
 	return nil
 }

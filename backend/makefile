@@ -8,22 +8,34 @@ API_SPECS=./api/apispec.yaml
 GO_LICENSES=go run github.com/google/go-licenses/v2@v2.0.1
 ALLOWED_LICENSES=Apache-2.0,MIT,ISC,BSD-2-Clause,BSD-3-Clause,0BSD,MPL-2.0,Unlicense,CC0-1.0
 
+COMPOSE_PROJECT := catalog-test
+COMPOSE_FILE := catalog-test.yaml
+COMPOSE := docker compose -p $(COMPOSE_PROJECT) -f $(COMPOSE_FILE)
+SHELLCHECK := $(shell command -v shellcheck || echo 'printf ".... SKIP %s\\n"' )
+
 .PHONY: help
 help:
 	@echo "check-lint:      run golangci linter"
 	@echo "check-vuln:      check for vulnerabilities"
 	@echo "check-oapi:      check api conformance with openapi specs"
+	@echo "check-shell:     check shell conformance of .sh files"
 	@echo "check-licenses:  check dependency licenses are Apache-2.0 compatible"
 	@echo "report-licenses: list dependency licenses"
 	@echo "check-all:       run all checks"
 	@echo "image-build:     build docker image"
 	@echo "gen-oapi:        regenerate ./internal/oapi code from openapi"
 	@echo "gen-sqlc:        regenerate ./internal/db/sqlc code from internal/db/queries"
+	@echo "gen-test":       generate API expectations file for sample catalog (must be validated)"
+	@echo "test-api:        test backend API against expectations"
 	@echo "clean:           remove build"
 
 .PHONY: check-lint
 check-lint:
 	@golangci-lint run ./...
+
+.PHONY: check-shell
+check-shell:
+	@find . -name '*.sh' -print -exec $(SHELLCHECK) \{\} \;
 
 .PHONY: check-vuln
 check-vuln:
@@ -47,7 +59,7 @@ report-licenses:
 	@$(GO_LICENSES) report ./... --ignore $(BIN)
 
 .PHONY: check-all
-check-all: check-lint check-vuln check-licenses
+check-all: check-lint check-licenses check-shell check-vuln
 
 .PHONY: build
 build:
@@ -73,3 +85,12 @@ gen-oapi: ./internal/oapi/server.go
 .PHONY: gen-sqlc
 gen-sqlc:
 	@sqlc generate
+
+.PHONY: test-api
+test-api:
+	@cd ./test && ./test-api.sh
+
+.PHONY: gen-test
+gen-test: ../seed/catalog.json
+	@cd ./test && ./test-api.sh --create
+	@echo "Exptected values generated from $(<), please review ./test/expected.sh256 and ./test/snapshots."

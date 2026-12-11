@@ -23,7 +23,7 @@ providers:
 certificatesResolvers:
   letsencrypt:
     acme:
-      email: ${ACME_EMAIL}
+      email: ${ACME_EMAIL:-admin@example.org}
       storage: /letsencrypt/acme.json
       httpChallenge:
         entryPoint: websecure

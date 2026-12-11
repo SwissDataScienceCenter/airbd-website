@@ -117,56 +117,56 @@ CREATE OR REPLACE FUNCTION filtered_dataset_ids(
     p_stimulations uuid[],
     p_age_ranges int4range[]
 )
-  RETURNS SETOF uuid
-  LANGUAGE sql
-  STABLE
+RETURNS SETOF uuid
+LANGUAGE sql
+STABLE
 AS $$
     SELECT d.id
     FROM datasets d
     WHERE
         (
             COALESCE(cardinality(p_modalities), 0) = 0
-            OR EXISTS (
-                SELECT 1
+            OR (
+                SELECT COUNT(DISTINCT dm.modality_id)
                 FROM dataset_modalities dm
                 WHERE dm.dataset_id = d.id
                   AND dm.modality_id = ANY(p_modalities)
-            )
+            ) = cardinality(p_modalities)
         )
         AND (
             COALESCE(cardinality(p_conditions), 0) = 0
-            OR EXISTS (
-                SELECT 1
+            OR (
+                SELECT COUNT(DISTINCT dc.condition_id)
                 FROM dataset_conditions dc
                 WHERE dc.dataset_id = d.id
                   AND dc.condition_id = ANY(p_conditions)
-            )
+            ) = cardinality(p_conditions)
         )
         AND (
             COALESCE(cardinality(p_tasks), 0) = 0
-            OR EXISTS (
-                SELECT 1
+            OR (
+                SELECT COUNT(DISTINCT dt.task_id)
                 FROM dataset_tasks dt
                 WHERE dt.dataset_id = d.id
                   AND dt.task_id = ANY(p_tasks)
-            )
+            ) = cardinality(p_tasks)
         )
         AND (
             COALESCE(cardinality(p_stimulations), 0) = 0
-            OR EXISTS (
-                SELECT 1
+            OR (
+                SELECT COUNT(DISTINCT ds.stimulation_id)
                 FROM dataset_stimulations ds
                 WHERE ds.dataset_id = d.id
                   AND ds.stimulation_id = ANY(p_stimulations)
-            )
+            ) = cardinality(p_stimulations)
         )
         AND (
             COALESCE(cardinality(p_age_ranges), 0) = 0
-            OR EXISTS (
-                SELECT 1
+            OR (
+                SELECT COUNT(*)
                 FROM unnest(p_age_ranges) AS requested(age_range)
                 WHERE d.age_range && requested.age_range
-            )
+            ) = cardinality(p_age_ranges)
         );
 $$;
 -- +goose StatementEnd
