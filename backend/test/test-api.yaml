@@ -60,7 +60,7 @@ services:
 
 configs:
   seed.json:
-    file: ../seed/catalog.json
+    file: ../../seed/catalog.json
 
 networks:
   backend:

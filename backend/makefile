@@ -87,4 +87,4 @@ gen-sqlc:
 
 .PHONY: test-api
 test-api:
-	./test-api.sh
+	cd ./test && ./test-api.sh
