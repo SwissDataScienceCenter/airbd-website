@@ -11,13 +11,7 @@ Before deploying, make sure the following are available on the target machine:
 - Docker daemon running
 - Bash 3.3 or newer
 - `htpasswd` from the Apache tools package
-- A GitHub PAT with `read:packages` permission to access the private container registry
 
-Authenticate Docker with GitHub Container Registry before pulling any images:
-
-```bash
-cat "YOUR_GITHUB_TOKEN_FILE.PAT" | docker login ghcr.io -u "YOUR_GITHUB_USERNAME" --password-stdin
-```
 
 ## Deployment modes
 
@@ -163,18 +157,11 @@ To remove the Docker Swarm cluster configuration:
 
 A Helm chart lives in [./helm](./helm). It deploys the frontend, the backend and (optionally) a single-instance PostgreSQL. HTTP(S) terminates at the cluster's ingress controller, so Traefik is not part of the chart. The Ingress routes `/api/v1` to the backend (which serves the API under that prefix) and everything else to the frontend.
 
-Create a pull secret for the private GHCR images:
-
-```bash
-kubectl create secret docker-registry ghcr-pull --docker-server=ghcr.io \
-  --docker-username=YOUR_GITHUB_USERNAME --docker-password="$(cat YOUR_GITHUB_TOKEN_FILE.PAT)"
-```
 
 Install with the bundled database (dev/test):
 
 ```bash
 helm upgrade --install airbd ./helm \
-  --set 'imagePullSecrets[0].name=ghcr-pull' \
   --set ingress.className=traefik \
   --set ingress.host=airbd.example.org \
   --set postgres.bundled.enabled=true
@@ -187,7 +174,6 @@ Install against an external database:
 ```bash
 kubectl create secret generic airbd-db --from-literal=password='...'
 helm upgrade --install airbd ./helm \
-  --set 'imagePullSecrets[0].name=ghcr-pull' \
   --set ingress.host=airbd.example.org \
   --set postgres.external.host=db.example.org \
   --set postgres.auth.existingSecret=airbd-db
@@ -196,9 +182,7 @@ helm upgrade --install airbd ./helm \
 Released versions of the chart are published to GHCR on every `X.Y.Z` tag, with the chart version and image tags both set to the release version. To install a release instead of the local chart:
 
 ```bash
-cat "YOUR_GITHUB_TOKEN_FILE.PAT" | helm registry login ghcr.io -u "YOUR_GITHUB_USERNAME" --password-stdin
 helm upgrade --install airbd oci://ghcr.io/swissdatasciencecenter/charts/airbd --version X.Y.Z \
-  --set 'imagePullSecrets[0].name=ghcr-pull' \
   --set ingress.host=airbd.example.org
 ```
 

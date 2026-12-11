@@ -3,7 +3,7 @@ nameOverride: ""
 # -- Override the full resource name prefix.
 fullnameOverride: ""
 
-# -- Pull secrets for the (private) GHCR images. These must already exist, e.g.:
+# -- Pull secrets for the container images. These must already exist, e.g.:
 #   kubectl create secret docker-registry ghcr-pull --docker-server=ghcr.io \
 #     --docker-username=<user> --docker-password=<PAT with read:packages>
 imagePullSecrets: []
