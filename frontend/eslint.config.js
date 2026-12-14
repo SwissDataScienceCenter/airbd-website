@@ -36,7 +36,13 @@ const jsRules = {
 
 export default defineConfig(
   {
-    ignores: ["build/", ".react-router/", "node_modules/"],
+    ignores: [
+      "build/",
+      ".react-router/",
+      "node_modules/",
+      "playwright-report/",
+      "test-results/",
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,

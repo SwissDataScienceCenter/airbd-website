@@ -64,6 +64,7 @@ export default function Navbar() {
 
   return (
     <header
+      id="navbar"
       className={cn(
         "h-fit",
         location.pathname == "/"

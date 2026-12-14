@@ -1,9 +1,8 @@
 # Local, machine-specific instructions
 CLAUDE.local.md
 .claude/settings.local.json
-
-# Agent worktrees: checkouts of other branches, not content
 .claude/worktrees/
+*/.claude/skills/
 
 # Build output
 dist/
@@ -14,8 +13,11 @@ build/
 # Test artefacts
 test-results/
 playwright-report/
+.playwright
+.playwright-cli
 blob-report/
 playwright/.cache/
+playwright/.auth/
 coverage/
 .test-output/
 

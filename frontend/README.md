@@ -107,3 +107,24 @@ Routing uses React Router framework mode with routes declared in `src/routes.ts`
 4. **Link to it** (optional): add an entry to `navigationData` in `src/components/Navbar.tsx` for the top navigation, or add a `<Link to="/about">` in `src/components/Footer.tsx`. Use the project `Link` component (`@/components/Link`) or `NavLink` from `react-router` for internal links, not a raw `<a>`.
 
 5. Run `npm run check-all` before pushing.
+
+### Tests
+
+#### Unit tests
+
+We use [Vitest](https://vitest.dev/) for unit tests. Run all tests with: `npm run test`
+
+#### E2E tests
+
+We use [Playwright](https://playwright.dev/) for end-to-end tests: `npx playwright test` or `npm run e2e`.
+
+To generate tests with Playwright:
+
+```bash
+# Start a dev server:
+npm run dev -- --port 3000 --strictPort
+
+npx playwright codegen http://localhost:3000/
+# or to test on mobile devices
+npx playwright codegen http://localhost:3000/ --device="Pixel 5"
+```

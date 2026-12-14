@@ -22,7 +22,7 @@ export function meta(_args: Route.MetaArgs) {
 export default function Home() {
   return (
     <>
-      <Section>
+      <Section id="call-to-action">
         <Container className="flex flex-col gap-4">
           <h1 className="mb-2.5 font-bold">
             Need to analyze clinical brain data with partners, or build AI on
@@ -110,7 +110,7 @@ export default function Home() {
           <WorkingWithAirbd />
         </Container>
       </Section>
-      <Section className="bg-(--color-bg-surface)">
+      <Section id="airbd-partners" className="bg-(--color-bg-surface)">
         <Container className="flex flex-col gap-4">
           <h2>Who is behind AIR.BD</h2>
           <p className="type-body-lg">
