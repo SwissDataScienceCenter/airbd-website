@@ -1,0 +1,8 @@
+# expect: slug
+postgres: {bundled: {enabled: true}}
+backend:
+  seed:
+    enabled: true
+    catalog:
+      records:
+        - {slug: Not_A_Slug, Name: A}

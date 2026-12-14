@@ -37,6 +37,12 @@
       "maxLength": 255,
       "pattern": "\\S"
     },
+    "slug": {
+      "description": "URL-safe identifier: starts with a lowercase letter, then lowercase letters, digits or hyphens. Must match the datasets.slug CHECK constraint.",
+      "type": "string",
+      "maxLength": 255,
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
     "names": {
       "type": "array",
       "uniqueItems": true,
@@ -47,12 +53,18 @@
       "minimum": 0,
       "maximum": 2147483647
     },
+    "participants": {
+      "description": "Number of participants; must be positive. Omit when unknown. Must match the datasets.participants CHECK constraint.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483647
+    },
     "record": {
       "type": "object",
       "additionalProperties": false,
       "required": ["slug", "Name"],
       "properties": {
-        "slug": { "$ref": "#/definitions/name" },
+        "slug": { "$ref": "#/definitions/slug" },
         "Name": { "$ref": "#/definitions/name" },
         "Description": { "type": "string" },
         "Custodians": { "$ref": "#/definitions/names" },
@@ -60,7 +72,7 @@
         "Stimulation": { "$ref": "#/definitions/names" },
         "Tasks": { "$ref": "#/definitions/names" },
         "Conditions": { "$ref": "#/definitions/names" },
-        "Participants": { "$ref": "#/definitions/int32" },
+        "Participants": { "$ref": "#/definitions/participants" },
         "AgeRange": {
           "description": "Inclusive age range in years.",
           "type": "object",

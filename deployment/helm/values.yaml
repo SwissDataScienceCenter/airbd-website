@@ -85,7 +85,7 @@ backend:
       #   Stimulation: []
       #   Tasks: [Reading aloud]
       #   Conditions: [Epilepsy]
-      #   Participants: 9                  # integer >= 0
+      #   Participants: 9                  # integer > 0
       #   AgeRange: {Min: 15, Max: 55}     # inclusive, Min <= Max
 
 ingress:

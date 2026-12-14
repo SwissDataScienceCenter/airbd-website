@@ -9,13 +9,18 @@ CREATE TABLE datasets (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     bids_version VARCHAR(16),
     type VARCHAR(255),
-    slug VARCHAR(255) NOT NULL UNIQUE,
-    title VARCHAR(255) NOT NULL,
+    slug VARCHAR(255) NOT NULL UNIQUE
+        CHECK (slug ~ '^[a-z][a-z0-9-]*$'),
+    title VARCHAR(255) NOT NULL CHECK (btrim(title) <> ''),
     description TEXT,
-    age_range INT4RANGE,
-    participants INTEGER,
-    created_at TIMESTAMPTZ DEFAULT NOW(),
-    updated_at TIMESTAMPTZ DEFAULT NOW()
+    -- NULL means unknown; otherwise a non-empty range with a finite, non-negative lower bound.
+    age_range INT4RANGE CHECK (
+        age_range IS NULL
+        OR (NOT isempty(age_range) AND NOT lower_inf(age_range) AND lower(age_range) >= 0)
+    ),
+    participants INTEGER CHECK (participants IS NULL OR participants > 0),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 CREATE INDEX idx_datasets_slug
@@ -24,12 +29,12 @@ CREATE INDEX idx_datasets_slug
 -- Modalities
 CREATE TABLE modalities (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    name VARCHAR(255) NOT NULL
+    name VARCHAR(255) NOT NULL CHECK (btrim(name) <> '')
 );
 
 CREATE TABLE dataset_modalities (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    dataset_id UUID NOT NULL REFERENCES datasets(id),
+    dataset_id UUID NOT NULL REFERENCES datasets(id) ON DELETE CASCADE,
     modality_id UUID NOT NULL REFERENCES modalities(id)
 );
 
@@ -39,12 +44,12 @@ CREATE UNIQUE INDEX idx_dataset_modalities_unique
 -- Stimulations
 CREATE TABLE stimulations (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    name VARCHAR(255) NOT NULL
+    name VARCHAR(255) NOT NULL CHECK (btrim(name) <> '')
 );
 
 CREATE TABLE dataset_stimulations (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    dataset_id UUID NOT NULL REFERENCES datasets(id),
+    dataset_id UUID NOT NULL REFERENCES datasets(id) ON DELETE CASCADE,
     stimulation_id UUID NOT NULL REFERENCES stimulations(id)
 );
 
@@ -54,12 +59,12 @@ CREATE UNIQUE INDEX idx_dataset_stimulations_unique
 -- Conditions
 CREATE TABLE conditions (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    name VARCHAR(255) NOT NULL
+    name VARCHAR(255) NOT NULL CHECK (btrim(name) <> '')
 );
 
 CREATE TABLE dataset_conditions (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    dataset_id UUID NOT NULL REFERENCES datasets(id),
+    dataset_id UUID NOT NULL REFERENCES datasets(id) ON DELETE CASCADE,
     condition_id UUID NOT NULL REFERENCES conditions(id)
 );
 
@@ -69,12 +74,12 @@ CREATE UNIQUE INDEX idx_dataset_conditions_unique
 -- Tasks
 CREATE TABLE tasks (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    name VARCHAR(255) NOT NULL
+    name VARCHAR(255) NOT NULL CHECK (btrim(name) <> '')
 );
 
 CREATE TABLE dataset_tasks (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    dataset_id UUID NOT NULL REFERENCES datasets(id),
+    dataset_id UUID NOT NULL REFERENCES datasets(id) ON DELETE CASCADE,
     task_id UUID NOT NULL REFERENCES tasks(id)
 );
 
@@ -84,12 +89,12 @@ CREATE UNIQUE INDEX idx_dataset_tasks_unique
 -- Organizations
 CREATE TABLE organizations (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    name VARCHAR(255) NOT NULL
+    name VARCHAR(255) NOT NULL CHECK (btrim(name) <> '')
 );
 
 CREATE TABLE dataset_organizations (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    dataset_id UUID NOT NULL REFERENCES datasets(id),
+    dataset_id UUID NOT NULL REFERENCES datasets(id) ON DELETE CASCADE,
     organization_id UUID NOT NULL REFERENCES organizations(id)
 );
 
@@ -99,8 +104,10 @@ CREATE UNIQUE INDEX idx_dataset_organizations_unique
 -- Age groups for faceting
 CREATE TABLE age_groups (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    name VARCHAR(255) NOT NULL,
-    age_range INT4RANGE
+    name VARCHAR(255) NOT NULL UNIQUE CHECK (btrim(name) <> ''),
+    age_range INT4RANGE NOT NULL,
+    -- Groups must not overlap, so every age falls into at most one group.
+    EXCLUDE USING gist (age_range WITH &&)
 );
 
 INSERT INTO age_groups (name, age_range) VALUES
