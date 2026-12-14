@@ -189,7 +189,11 @@
       "Conditions": [
         "Spinal cord injury"
       ],
-      "Participants": 31
+      "Participants": 31,
+      "AgeRange": {
+        "Min": 25,
+        "Max": 65
+      }
     },
     {
       "slug": "tms-eeg-major-depression",

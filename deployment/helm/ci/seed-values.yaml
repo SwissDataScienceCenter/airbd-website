@@ -19,3 +19,4 @@ backend:
           AgeRange: {Min: 15, Max: 55}
         - slug: minimal-record
           Name: Only the required fields
+          AgeRange: {Min: 18, Max: 65}

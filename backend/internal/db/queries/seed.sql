@@ -16,10 +16,7 @@ VALUES (
     sqlc.arg(slug),
     sqlc.arg(title),
     sqlc.narg(description),
-    CASE
-        WHEN sqlc.narg(age_min)::integer IS NULL THEN NULL
-        ELSE int4range(sqlc.narg(age_min)::integer, sqlc.narg(age_max)::integer, '[]')
-    END,
+    int4range(sqlc.arg(age_min)::integer, sqlc.arg(age_max)::integer, '[]'),
     sqlc.narg(participants)
 )
 ON CONFLICT (slug) DO UPDATE SET

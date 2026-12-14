@@ -62,7 +62,7 @@
     "record": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["slug", "Name"],
+      "required": ["slug", "Name", "AgeRange"],
       "properties": {
         "slug": { "$ref": "#/definitions/slug" },
         "Name": { "$ref": "#/definitions/name" },

@@ -5,5 +5,5 @@ backend:
     enabled: true
     catalog:
       records:
-        - {slug: a, Name: A}
-        - {slug: a, Name: B}
+        - {slug: a, Name: A, AgeRange: {Min: 1, Max: 2}}
+        - {slug: a, Name: B, AgeRange: {Min: 1, Max: 2}}

@@ -5,4 +5,4 @@ backend:
     enabled: true
     catalog:
       records:
-        - {slug: a, Name: A, Modality: [EEG]}
+        - {slug: a, Name: A, Modality: [EEG], AgeRange: {Min: 1, Max: 2}}

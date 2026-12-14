@@ -81,9 +81,10 @@ func Parse(r io.Reader) (*Catalog, error) {
 
 // Validate checks what the database cannot: that there is something to seed,
 // that slugs are unique within the catalog (the upsert would otherwise let the
-// last record silently win) and that age ranges have both bounds (a missing
-// bound would silently become an open-ended range). Value constraints (blank
-// or too long names, negative numbers, Min > Max) are left to the database.
+// last record silently win) and that every record has an age range with both
+// bounds (a missing bound would otherwise reach the database as NULL). Value
+// constraints (blank or too long names, negative numbers, Min > Max) are left
+// to the database.
 func (c *Catalog) Validate() error {
 	if len(c.Records) == 0 {
 		return errors.New("invalid catalog: no records")
@@ -100,7 +101,10 @@ func (c *Catalog) Validate() error {
 			slugs[rec.Slug] = i
 		}
 
-		if ar := rec.AgeRange; ar != nil && (ar.Min == nil || ar.Max == nil) {
+		switch ar := rec.AgeRange; {
+		case ar == nil:
+			errs = append(errs, fmt.Errorf("records[%d].AgeRange: required", i))
+		case ar.Min == nil || ar.Max == nil:
 			errs = append(errs, fmt.Errorf("records[%d].AgeRange: both Min and Max are required", i))
 		}
 	}

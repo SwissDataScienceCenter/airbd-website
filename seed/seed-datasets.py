@@ -136,41 +136,43 @@ def load_catalog(path: Path) -> list[dict]:
             if (
                 isinstance(participants, bool)
                 or not isinstance(participants, int)
-                or participants < 0
+                or participants <= 0
             ):
                 raise ValueError(
                     f"{prefix}.Participants must be "
-                    "a non-negative integer."
+                    "a positive integer."
                 )
 
         age_range = record.get("AgeRange")
 
-        if age_range is not None:
-            if not isinstance(age_range, dict):
-                raise ValueError(
-                    f"{prefix}.AgeRange must be an object."
-                )
+        if age_range is None:
+            raise ValueError(f"{prefix}.AgeRange is required.")
 
-            minimum = age_range.get("Min")
-            maximum = age_range.get("Max")
+        if not isinstance(age_range, dict):
+            raise ValueError(
+                f"{prefix}.AgeRange must be an object."
+            )
 
-            for label, value in (
-                ("Min", minimum),
-                ("Max", maximum),
+        minimum = age_range.get("Min")
+        maximum = age_range.get("Max")
+
+        for label, value in (
+            ("Min", minimum),
+            ("Max", maximum),
+        ):
+            if (
+                isinstance(value, bool)
+                or not isinstance(value, int)
             ):
-                if (
-                    isinstance(value, bool)
-                    or not isinstance(value, int)
-                ):
-                    raise ValueError(
-                        f"{prefix}.AgeRange.{label} "
-                        "must be an integer."
-                    )
-
-            if minimum > maximum:
                 raise ValueError(
-                    f"{prefix}.AgeRange.Min cannot exceed Max."
+                    f"{prefix}.AgeRange.{label} "
+                    "must be an integer."
                 )
+
+        if minimum > maximum:
+            raise ValueError(
+                f"{prefix}.AgeRange.Min cannot exceed Max."
+            )
 
         for field in (
             "Modalities",
@@ -263,10 +265,8 @@ def create_datasets(cur, records: list[dict]):
         slug = record["slug"]
         dataset_id = stable_id("dataset", slug)
 
-        age_range = record.get("AgeRange")
-
-        minimum = age_range["Min"] if age_range else None
-        maximum = age_range["Max"] if age_range else None
+        minimum = record["AgeRange"]["Min"]
+        maximum = record["AgeRange"]["Max"]
 
         cur.execute(
             """

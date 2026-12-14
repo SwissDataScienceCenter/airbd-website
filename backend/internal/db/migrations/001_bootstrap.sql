@@ -13,10 +13,12 @@ CREATE TABLE datasets (
         CHECK (slug ~ '^[a-z][a-z0-9-]*$'),
     title VARCHAR(255) NOT NULL CHECK (btrim(title) <> ''),
     description TEXT,
-    -- NULL means unknown; otherwise a non-empty range with a finite, non-negative lower bound.
-    age_range INT4RANGE CHECK (
-        age_range IS NULL
-        OR (NOT isempty(age_range) AND NOT lower_inf(age_range) AND lower(age_range) >= 0)
+    -- A non-empty range with finite bounds and a non-negative lower bound.
+    age_range INT4RANGE NOT NULL CHECK (
+        NOT isempty(age_range)
+        AND NOT lower_inf(age_range)
+        AND NOT upper_inf(age_range)
+        AND lower(age_range) >= 0
     ),
     participants INTEGER CHECK (participants IS NULL OR participants > 0),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
