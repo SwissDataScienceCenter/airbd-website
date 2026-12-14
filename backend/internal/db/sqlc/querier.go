@@ -28,16 +28,6 @@ type Querier interface {
 	// Counts only datasets matching the selected filters.
 	GetAgeRangeDatasets(ctx context.Context, arg GetAgeRangeDatasetsParams) ([]GetAgeRangeDatasetsRow, error)
 	GetDataset(ctx context.Context, id pgtype.UUID) (GetDatasetRow, error)
-	GetDatasetConditions(ctx context.Context, datasetID pgtype.UUID) ([]Condition, error)
-	GetDatasetModalities(ctx context.Context, datasetID pgtype.UUID) ([]Modality, error)
-	GetDatasetOrganizations(ctx context.Context, datasetID pgtype.UUID) ([]Organization, error)
-	GetDatasetStimulations(ctx context.Context, datasetID pgtype.UUID) ([]Stimulation, error)
-	GetDatasetTasks(ctx context.Context, datasetID pgtype.UUID) ([]Task, error)
-	GetDatasetsConditions(ctx context.Context, datasetIds []pgtype.UUID) ([]GetDatasetsConditionsRow, error)
-	GetDatasetsModalities(ctx context.Context, datasetIds []pgtype.UUID) ([]GetDatasetsModalitiesRow, error)
-	GetDatasetsOrganizations(ctx context.Context, datasetIds []pgtype.UUID) ([]GetDatasetsOrganizationsRow, error)
-	GetDatasetsStimulations(ctx context.Context, datasetIds []pgtype.UUID) ([]GetDatasetsStimulationsRow, error)
-	GetDatasetsTasks(ctx context.Context, datasetIds []pgtype.UUID) ([]GetDatasetsTasksRow, error)
 	LinkDatasetCondition(ctx context.Context, arg LinkDatasetConditionParams) error
 	LinkDatasetModality(ctx context.Context, arg LinkDatasetModalityParams) error
 	LinkDatasetOrganization(ctx context.Context, arg LinkDatasetOrganizationParams) error
