@@ -34,7 +34,7 @@ function FieldSetCustom({
   filter,
   onCheckedChange,
 }: FieldSetCustomProps) {
-  const idPrefix = useId();
+  const id = useId();
   return (
     facets[facetKey] && (
       <FieldSet>
@@ -45,14 +45,14 @@ function FieldSetCustom({
           {facets[facetKey].map((e, index) => (
             <Field orientation="horizontal" key={e.id}>
               <Checkbox
-                id={`${idPrefix}-${index}`}
+                id={`${id}-${index}`}
                 checked={filter[facetKey]?.includes(e.id) || false}
                 onCheckedChange={(checked) =>
                   onCheckedChange(facetKey, e.id, checked)
                 }
               />
               <FieldLabel
-                htmlFor={`${idPrefix}-${index}`}
+                htmlFor={`${id}-${index}`}
                 className="flex justify-between font-normal"
               >
                 <span>{e.name}</span>
