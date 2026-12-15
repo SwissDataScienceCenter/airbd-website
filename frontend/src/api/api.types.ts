@@ -10,9 +10,16 @@ export type getDatasetsParams = {
   filter?: filterParams;
 };
 
+/** Inclusive age range in years. A missing max means no upper limit. */
 export type ageRangeType = {
-  min?: number | null;
-  max?: number | null;
+  min: number;
+  max?: number;
+};
+
+/** Inclusive age range in years of a dataset's participants. */
+export type datasetAgeRangeType = {
+  min: number;
+  max: number;
 };
 
 export type DatasetRecord = {
@@ -20,13 +27,13 @@ export type DatasetRecord = {
   slug: string;
   title: string;
   description?: string;
-  organizations?: string[];
-  participants?: number;
-  modalities?: string[];
-  conditions?: string[];
-  tasks?: string[];
-  stimulations?: string[];
-  age_range?: ageRangeType;
+  organizations: string[];
+  participants: number | null;
+  modalities: string[];
+  conditions: string[];
+  tasks: string[];
+  stimulations: string[];
+  age_range: datasetAgeRangeType;
   created_at: string;
   updated_at: string;
 };
@@ -56,7 +63,7 @@ type ageFacets = {
   id: string;
   name: string;
   count: number;
-  age_range: { min?: number; max?: number };
+  age_range: ageRangeType;
 };
 
 export type getDatasetsFacetsResponse = {

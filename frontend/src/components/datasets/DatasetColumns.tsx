@@ -41,7 +41,7 @@ export const columns = columnHelper.columns([
     id: "participants",
     header: "Participants",
   }),
-  columnHelper.accessor((row) => ageRangeLabel(row.age_range, true), {
+  columnHelper.accessor((row) => ageRangeLabel(row.age_range), {
     id: "age_range",
     header: "Ages",
   }),

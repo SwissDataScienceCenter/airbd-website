@@ -14,10 +14,16 @@ import (
 	openapi_types "github.com/oapi-codegen/runtime/types"
 )
 
-// AgeRange defines model for AgeRange.
+// AgeRange Inclusive age range in years. A missing max means no upper limit.
 type AgeRange struct {
 	Max *int `json:"max,omitempty"`
-	Min *int `json:"min,omitempty"`
+	Min int  `json:"min"`
+}
+
+// DatasetAgeRange Inclusive age range in years of a dataset's participants.
+type DatasetAgeRange struct {
+	Max int `json:"max"`
+	Min int `json:"min"`
 }
 
 // DatasetFacets defines model for DatasetFacets.
@@ -52,25 +58,29 @@ type DatasetId = UUID
 
 // DatasetRecord defines model for DatasetRecord.
 type DatasetRecord struct {
-	AgeRange    *AgeRange `json:"age_range,omitempty"`
-	Conditions  *[]string `json:"conditions,omitempty"`
-	Description *string   `json:"description,omitempty"`
+	// AgeRange Inclusive age range in years of a dataset's participants.
+	AgeRange    DatasetAgeRange `json:"age_range"`
+	Conditions  []string        `json:"conditions"`
+	Description *string         `json:"description,omitempty"`
 
 	// Id Unique identifier of a dataset.
-	Id *DatasetId `json:"id,omitempty"`
+	Id DatasetId `json:"id"`
 
 	// Metadata Additional metadata specific to the dataset.
 	Metadata      *map[string]interface{} `json:"metadata,omitempty"`
-	Modalities    *[]string               `json:"modalities,omitempty"`
-	Organizations *[]string               `json:"organizations,omitempty"`
-	Participants  *int                    `json:"participants,omitempty"`
+	Modalities    []string                `json:"modalities"`
+	Organizations []string                `json:"organizations"`
 
-	// Slug Identifier used in URLs and file systems for a dataset.
-	Slug         *Slug      `json:"slug,omitempty"`
-	Stimulations *[]string  `json:"stimulations,omitempty"`
-	Tasks        *[]string  `json:"tasks,omitempty"`
-	Title        *string    `json:"title,omitempty"`
-	UpdatedAt    *time.Time `json:"updated_at,omitempty"`
+	// Participants Number of participants, or null if unknown.
+	Participants *int `json:"participants"`
+
+	// Slug Identifier used in URLs and file systems for a dataset: a lowercase
+	// letter followed by lowercase letters, digits or hyphens.
+	Slug         Slug      `json:"slug"`
+	Stimulations []string  `json:"stimulations"`
+	Tasks        []string  `json:"tasks"`
+	Title        string    `json:"title"`
+	UpdatedAt    time.Time `json:"updated_at"`
 }
 
 // DatasetResponse defines model for DatasetResponse.
@@ -80,25 +90,30 @@ type DatasetResponse struct {
 
 // DatasetSummary defines model for DatasetSummary.
 type DatasetSummary struct {
-	AgeRange   *AgeRange `json:"age_range,omitempty"`
-	Conditions *[]string `json:"conditions,omitempty"`
+	// AgeRange Inclusive age range in years of a dataset's participants.
+	AgeRange   DatasetAgeRange `json:"age_range"`
+	Conditions []string        `json:"conditions"`
 
 	// Id Unique identifier of a dataset.
-	Id            *DatasetId `json:"id,omitempty"`
-	Modalities    *[]string  `json:"modalities,omitempty"`
-	Organizations *[]string  `json:"organizations,omitempty"`
-	Participants  *int       `json:"participants,omitempty"`
+	Id            DatasetId `json:"id"`
+	Modalities    []string  `json:"modalities"`
+	Organizations []string  `json:"organizations"`
 
-	// Slug Identifier used in URLs and file systems for a dataset.
-	Slug         *Slug      `json:"slug,omitempty"`
-	Stimulations *[]string  `json:"stimulations,omitempty"`
-	Tasks        *[]string  `json:"tasks,omitempty"`
-	Title        *string    `json:"title,omitempty"`
-	UpdatedAt    *time.Time `json:"updated_at,omitempty"`
+	// Participants Number of participants, or null if unknown.
+	Participants *int `json:"participants"`
+
+	// Slug Identifier used in URLs and file systems for a dataset: a lowercase
+	// letter followed by lowercase letters, digits or hyphens.
+	Slug         Slug      `json:"slug"`
+	Stimulations []string  `json:"stimulations"`
+	Tasks        []string  `json:"tasks"`
+	Title        string    `json:"title"`
+	UpdatedAt    time.Time `json:"updated_at"`
 }
 
 // FacetsAgeGroup defines model for FacetsAgeGroup.
 type FacetsAgeGroup struct {
+	// AgeRange Inclusive age range in years. A missing max means no upper limit.
 	AgeRange AgeRange `json:"age_range"`
 
 	// Count Number of datasets associated with this facet.
@@ -123,7 +138,8 @@ type FacetsItem struct {
 	Name string `json:"name"`
 }
 
-// Slug Identifier used in URLs and file systems for a dataset.
+// Slug Identifier used in URLs and file systems for a dataset: a lowercase
+// letter followed by lowercase letters, digits or hyphens.
 type Slug = string
 
 // UUID defines model for UUID.
