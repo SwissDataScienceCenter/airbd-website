@@ -1,9 +1,15 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "airbd chart values",
-  "description": "Currently only constrains backend.seed. Checks the schema cannot express (unique slugs, AgeRange Min <= Max, non-empty catalog) live in the airbd.seed.validate template helper.",
+  "description": "Currently only constrains frontend.testInstanceBanner and backend.seed. Checks the schema cannot express (unique slugs, AgeRange Min <= Max, non-empty catalog) live in the airbd.seed.validate template helper.",
   "type": "object",
   "properties": {
+    "frontend": {
+      "type": "object",
+      "properties": {
+        "testInstanceBanner": { "type": "boolean" }
+      }
+    },
     "backend": {
       "type": "object",
       "properties": {
