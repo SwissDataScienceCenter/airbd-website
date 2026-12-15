@@ -2,6 +2,7 @@ package main
 
 import (
 	"catalog/internal/api"
+	"catalog/internal/db"
 	"catalog/internal/oapi"
 	"catalog/internal/seed"
 	"context"
@@ -56,34 +57,14 @@ func run() error {
 		return err
 	}
 
-	// Configure HTTP server.
-	e := echo.New()
-	e.Server.ReadHeaderTimeout = 5 * time.Second
-	e.Server.IdleTimeout = 60 * time.Second
+	dbURL, err := db.URLFromEnv()
+	if err != nil {
+		return fmt.Errorf("initializing database: %w", err)
+	}
 
 	// Create API handler.
 	datasetsHandler := api.NewDatasetsHandler()
-
-	// API v1 endpoint.
-	oapi.RegisterHandlersWithBaseURL(e, datasetsHandler, "/api/v1")
-
-	// Health endpoint: the HTTP server is alive.
-	e.GET("/health", func(c echo.Context) error {
-		return c.NoContent(http.StatusOK)
-	})
-
-	// Readiness endpoint: the application is initialized and ready.
-	e.GET("/ready", func(c echo.Context) error {
-		dbh, err := datasetsHandler.GetDatabaseHandle()
-
-		if err != nil {
-			return c.NoContent(http.StatusServiceUnavailable)
-		}
-
-		return c.JSON(http.StatusOK, map[string]int64{
-			"databaseVersion": dbh.DbVersion,
-		})
-	})
+	e := newServer(datasetsHandler)
 
 	serverErrors := make(chan error, 1)
 
@@ -99,7 +80,7 @@ func run() error {
 	}()
 
 	// Initialize API.
-	if err := datasetsHandler.Initialize(ctx, catalog); err != nil {
+	if err := datasetsHandler.Initialize(ctx, dbURL, catalog); err != nil {
 		if ctx.Err() != nil {
 			e.Logger.Info("shutdown signal received during initialization")
 		}
@@ -147,4 +128,35 @@ func run() error {
 	}
 
 	return nil
+}
+
+// newServer configures the HTTP server and its routes for the given handler.
+func newServer(h *api.DatasetsHandler) *echo.Echo {
+	// Configure HTTP server.
+	e := echo.New()
+	e.Server.ReadHeaderTimeout = 5 * time.Second
+	e.Server.IdleTimeout = 60 * time.Second
+
+	// API v1 endpoint.
+	oapi.RegisterHandlersWithBaseURL(e, h, "/api/v1")
+
+	// Health endpoint: the HTTP server is alive.
+	e.GET("/health", func(c echo.Context) error {
+		return c.NoContent(http.StatusOK)
+	})
+
+	// Readiness endpoint: the application is initialized and ready.
+	e.GET("/ready", func(c echo.Context) error {
+		dbh, err := h.GetDatabaseHandle()
+
+		if err != nil {
+			return c.NoContent(http.StatusServiceUnavailable)
+		}
+
+		return c.JSON(http.StatusOK, map[string]int64{
+			"databaseVersion": dbh.DbVersion,
+		})
+	})
+
+	return e
 }
