@@ -18,13 +18,25 @@ import (
 // End-to-end tests: the real HTTP server and handlers against PostgreSQL in a
 // throwaway container (see internal/testdb).
 
-const testCatalog = `{"records":[
-	{"slug":"e2e-a","Name":"Dataset A","Description":"First","Modalities":["EEG","EMG"],
-	 "Tasks":["Rest"],"Conditions":["Epilepsy"],"Custodians":["Org A"],
-	 "Participants":12,"AgeRange":{"Min":20,"Max":40}},
-	{"slug":"e2e-b","Name":"Dataset B","Modalities":["EEG"],"Stimulation":["Visual"],
-	 "AgeRange":{"Min":5,"Max":10}}
-]}`
+// YAML must be indented with spaces, not tabs.
+const testCatalog = `
+records:
+  - slug: e2e-a
+    Name: Dataset A
+    Description: First
+    Modalities: [EEG, EMG]
+    Tasks: [Rest]
+    Conditions: [Epilepsy]
+    Custodians: [Org A]
+    Participants: 12
+    AgeRange: {Min: 20, Max: 40}
+
+  - slug: e2e-b
+    Name: Dataset B
+    Modalities: [EEG]
+    Stimulation: [Visual]
+    AgeRange: {Min: 5, Max: 10}
+`
 
 // startServer starts PostgreSQL, initializes (migrates and seeds) the API
 // exactly as main does, and returns the base URL of an in-process server.
