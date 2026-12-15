@@ -57,7 +57,8 @@ func TestSeedIsIdempotent(t *testing.T) {
 	c, err := Parse(strings.NewReader(`{"records":[
 		{"slug":"seed-test-a","Name":"A","Modalities":["SeedTest EEG","SeedTest EMG"],"Tasks":["SeedTest Rest"],
 		 "Participants":5,"AgeRange":{"Min":18,"Max":30}},
-		{"slug":"seed-test-b","Name":"B","Modalities":["SeedTest EEG"],"Custodians":["SeedTest Org"]}
+		{"slug":"seed-test-b","Name":"B","Modalities":["SeedTest EEG"],"Custodians":["SeedTest Org"],
+		 "AgeRange":{"Min":0,"Max":0}}
 	]}`))
 	if err != nil {
 		t.Fatal(err)
@@ -94,8 +95,8 @@ func TestSeedIsIdempotent(t *testing.T) {
 	if n := count(t, pool, `SELECT count(*) FROM datasets WHERE slug = 'seed-test-a' AND age_range = '[18,31)'::int4range AND participants = 5`); n != 1 {
 		t.Error("seed-test-a has wrong age_range or participants")
 	}
-	if n := count(t, pool, `SELECT count(*) FROM datasets WHERE slug = 'seed-test-b' AND age_range IS NULL AND participants IS NULL`); n != 1 {
-		t.Error("seed-test-b should have NULL age_range and participants")
+	if n := count(t, pool, `SELECT count(*) FROM datasets WHERE slug = 'seed-test-b' AND age_range = '[0,1)'::int4range AND participants IS NULL`); n != 1 {
+		t.Error("seed-test-b should have age_range [0,1) and NULL participants")
 	}
 
 	// Re-seeding with changed fields updates in place.
@@ -134,15 +135,17 @@ func TestSeedBundledCatalog(t *testing.T) {
 func TestSeedRejectedByDatabaseWritesNothing(t *testing.T) {
 	pool := testPool(t)
 
+	const ageRange = `,"AgeRange":{"Min":1,"Max":2}`
+
 	cases := map[string]string{
 		"age range inverted": `{"slug":"seed-reject","Name":"R","AgeRange":{"Min":10,"Max":5}}`,
-		"name too long":      `{"slug":"seed-reject","Name":"` + strings.Repeat("x", 256) + `"}`,
-		"modality too long":  `{"slug":"seed-reject","Name":"R","Modalities":["` + strings.Repeat("x", 256) + `"]}`,
+		"name too long":      `{"slug":"seed-reject","Name":"` + strings.Repeat("x", 256) + `"` + ageRange + `}`,
+		"modality too long":  `{"slug":"seed-reject","Name":"R","Modalities":["` + strings.Repeat("x", 256) + `"]` + ageRange + `}`,
 	}
 
 	for name, bad := range cases {
 		t.Run(name, func(t *testing.T) {
-			c, err := Parse(strings.NewReader(`{"records":[{"slug":"seed-reject-ok","Name":"OK"},` + bad + `]}`))
+			c, err := Parse(strings.NewReader(`{"records":[{"slug":"seed-reject-ok","Name":"OK"` + ageRange + `},` + bad + `]}`))
 			if err != nil {
 				t.Fatalf("parse: %v", err)
 			}

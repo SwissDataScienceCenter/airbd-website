@@ -1,0 +1,8 @@
+# expect: Max
+postgres: {bundled: {enabled: true}}
+backend:
+  seed:
+    enabled: true
+    catalog:
+      records:
+        - {slug: a, Name: A, AgeRange: {Min: 1}}

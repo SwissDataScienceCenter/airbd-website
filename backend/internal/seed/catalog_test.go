@@ -41,7 +41,7 @@ func TestParse(t *testing.T) {
 	}{
 		{
 			name:  "minimal",
-			input: `{"records":[{"slug":"a","Name":"A"}]}`,
+			input: `{"records":[{"slug":"a","Name":"A","AgeRange":{"Min":1,"Max":2}}]}`,
 		},
 		{
 			name: "full",
@@ -56,8 +56,13 @@ func TestParse(t *testing.T) {
 		},
 		{
 			name:    "duplicate slug",
-			input:   `{"records":[{"slug":"a","Name":"A"},{"slug":"a","Name":"B"}]}`,
+			input:   `{"records":[{"slug":"a","Name":"A","AgeRange":{"Min":1,"Max":2}},{"slug":"a","Name":"B","AgeRange":{"Min":1,"Max":2}}]}`,
 			wantErr: []string{`records[1].slug: duplicate slug "a" (also used by records[0])`},
+		},
+		{
+			name:    "age range missing",
+			input:   `{"records":[{"slug":"a","Name":"A"}]}`,
+			wantErr: []string{"records[0].AgeRange: required"},
 		},
 		{
 			name:    "age range incomplete",
@@ -66,7 +71,7 @@ func TestParse(t *testing.T) {
 		},
 		{
 			name:    "fractional participants",
-			input:   `{"records":[{"slug":"a","Name":"A","Participants":1.5}]}`,
+			input:   `{"records":[{"slug":"a","Name":"A","Participants":1.5,"AgeRange":{"Min":1,"Max":2}}]}`,
 			wantErr: []string{"decoding catalog"},
 		},
 		{
@@ -77,11 +82,11 @@ func TestParse(t *testing.T) {
 		{
 			name:    "reports all errors",
 			input:   `{"records":[{"slug":"a","Name":"A","AgeRange":{"Max":1}},{"slug":"a","Name":"B"}]}`,
-			wantErr: []string{"records[0].AgeRange", "records[1].slug: duplicate"},
+			wantErr: []string{"records[0].AgeRange", "records[1].slug: duplicate", "records[1].AgeRange: required"},
 		},
 		{
 			name:    "unknown field",
-			input:   `{"records":[{"slug":"a","Name":"A","Modality":["EEG"]}]}`,
+			input:   `{"records":[{"slug":"a","Name":"A","Modality":["EEG"],"AgeRange":{"Min":1,"Max":2}}]}`,
 			wantErr: []string{`unknown field "Modality"`},
 		},
 		{

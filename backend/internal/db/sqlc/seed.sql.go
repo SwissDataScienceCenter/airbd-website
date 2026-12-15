@@ -124,10 +124,7 @@ VALUES (
     $2,
     $3,
     $4,
-    CASE
-        WHEN $5::integer IS NULL THEN NULL
-        ELSE int4range($5::integer, $6::integer, '[]')
-    END,
+    int4range($5::integer, $6::integer, '[]'),
     $7
 )
 ON CONFLICT (slug) DO UPDATE SET
@@ -144,8 +141,8 @@ type UpsertDatasetParams struct {
 	Slug         string      `json:"slug"`
 	Title        string      `json:"title"`
 	Description  pgtype.Text `json:"description"`
-	AgeMin       pgtype.Int4 `json:"age_min"`
-	AgeMax       pgtype.Int4 `json:"age_max"`
+	AgeMin       int32       `json:"age_min"`
+	AgeMax       int32       `json:"age_max"`
 	Participants pgtype.Int4 `json:"participants"`
 }
 

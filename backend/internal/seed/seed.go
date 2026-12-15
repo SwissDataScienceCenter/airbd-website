@@ -175,10 +175,13 @@ func Seed(ctx context.Context, db TxBeginner, c *Catalog) (Stats, error) {
 }
 
 func datasetParams(rec Record) sqlc.UpsertDatasetParams {
+	// Validate guarantees AgeRange and both of its bounds are set.
 	p := sqlc.UpsertDatasetParams{
-		ID:    stableID("dataset", rec.Slug),
-		Slug:  rec.Slug,
-		Title: rec.Name,
+		ID:     stableID("dataset", rec.Slug),
+		Slug:   rec.Slug,
+		Title:  rec.Name,
+		AgeMin: *rec.AgeRange.Min,
+		AgeMax: *rec.AgeRange.Max,
 	}
 
 	if rec.Description != nil {
@@ -187,12 +190,6 @@ func datasetParams(rec Record) sqlc.UpsertDatasetParams {
 
 	if rec.Participants != nil {
 		p.Participants = pgtype.Int4{Int32: *rec.Participants, Valid: true}
-	}
-
-	// A missing age range is stored as NULL ("unknown"), not as an unbounded range.
-	if rec.AgeRange != nil {
-		p.AgeMin = pgtype.Int4{Int32: *rec.AgeRange.Min, Valid: true}
-		p.AgeMax = pgtype.Int4{Int32: *rec.AgeRange.Max, Valid: true}
 	}
 
 	return p
