@@ -41,9 +41,14 @@ function FieldSetCustom({
         </FieldLegend>
         <FieldGroup className="gap-3">
           {facets[facetKey].map((e) => (
-            <Field orientation="horizontal" key={e.id}>
+            <Field
+              orientation="horizontal"
+              key={e.id}
+              data-disabled={e.count === 0}
+            >
               <Checkbox
                 id={`${facetKey}-${e.id}`}
+                disabled={e.count === 0}
                 checked={filter[facetKey]?.includes(e.id) || false}
                 onCheckedChange={(checked) =>
                   onCheckedChange(facetKey, e.id, checked)

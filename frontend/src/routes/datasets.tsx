@@ -25,6 +25,7 @@ import CustomAlert from "@/components/CustomAlert";
 import DataTable from "@/components/data-table/DataTable";
 import DatasetCard from "@/components/datasets/DatasetCard";
 import SearchBar from "@/components/datasets/SearchBar";
+import { pruneEmptySelections } from "@/components/datasets/utils";
 
 const smallDeviceQuery = "(max-width: 640px)";
 
@@ -95,8 +96,12 @@ export default function Datasets() {
     const fetchFacets = async () => {
       setFacetsError(null);
       try {
-        const response = await getDatasetsFacets();
-        if (!ignore) setFacets(response);
+        const response = await getDatasetsFacets({ filter });
+        if (ignore) return;
+        setFacets(response);
+        // Uncheck selections that other selections have reduced to zero datasets.
+        const pruned = pruneEmptySelections(filter, response);
+        if (pruned) setFilter(pruned);
       } catch (e) {
         if (ignore) return;
         setFacetsError(e instanceof Error ? e.message : String(e));
@@ -108,7 +113,7 @@ export default function Datasets() {
     return () => {
       ignore = true;
     };
-  }, []);
+  }, [filter]);
 
   useEffect(() => {
     let ignore = false;
