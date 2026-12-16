@@ -95,7 +95,7 @@ export default function Datasets() {
     const fetchFacets = async () => {
       setFacetsError(null);
       try {
-        const response = await getDatasetsFacets();
+        const response = await getDatasetsFacets({ filter });
         if (!ignore) setFacets(response);
       } catch (e) {
         if (ignore) return;
@@ -108,7 +108,7 @@ export default function Datasets() {
     return () => {
       ignore = true;
     };
-  }, []);
+  }, [filter]);
 
   useEffect(() => {
     let ignore = false;
