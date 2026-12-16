@@ -274,6 +274,8 @@ components:
         - id
         - name
         - count
+        - available
+        - additional
       properties:
         id:
           allOf:
@@ -287,7 +289,13 @@ components:
           description: Name of the facet.
         count:
           type: integer
-          description: Number of datasets associated with this facet.
+          description: How many datasets match the filter?
+        available:
+          type: integer
+          description: How many datasets match the other facets filter and have this item?
+        additional:
+          type: integer
+          description: How many new datasets would be added to the current results if this item were selected?
       additionalProperties: false
 
     FacetsAgeGroup:
