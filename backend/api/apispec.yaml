@@ -132,10 +132,12 @@ components:
 
     Slug:
       type: string
-      description: Identifier used in URLs and file systems for a dataset.
-      minLength: 3
-      maxLength: 128
-      pattern: '^[a-z0-9_-]+$'
+      description: |
+        Identifier used in URLs and file systems for a dataset: a lowercase
+        letter followed by lowercase letters, digits or hyphens.
+      minLength: 1
+      maxLength: 255
+      pattern: '^[a-z][a-z0-9-]*$'
       example: motor-imagery-eeg-stroke
 
     DatasetResponse:
@@ -150,6 +152,18 @@ components:
 
     DatasetSummary:
       type: object
+      required:
+        - id
+        - slug
+        - title
+        - participants
+        - organizations
+        - modalities
+        - conditions
+        - tasks
+        - stimulations
+        - age_range
+        - updated_at
       properties:
         id:
           $ref: '#/components/schemas/DatasetId'
@@ -157,6 +171,9 @@ components:
           $ref: '#/components/schemas/Slug'
         title:
           type: string
+          minLength: 1
+          maxLength: 255
+          pattern: '\S'
           example: Motor imagery EEG in stroke rehabilitation
         organizations:
           type: array
@@ -166,7 +183,9 @@ components:
           uniqueItems: true
         participants:
           type: integer
-          minimum: 0
+          minimum: 1
+          nullable: true
+          description: Number of participants, or null if unknown.
           example: 48
         modalities:
           type: array
@@ -193,12 +212,11 @@ components:
             example: Visual cues
           uniqueItems: true
         age_range:
-          $ref: '#/components/schemas/AgeRange'
+          $ref: '#/components/schemas/DatasetAgeRange'
         updated_at:
           type: string
           format: date-time
           example: '2026-11-04T23:30:00Z'
-      additionalProperties: false
 
     DatasetRecord:
       allOf:
@@ -218,6 +236,26 @@ components:
 
     AgeRange:
       type: object
+      description: Inclusive age range in years. A missing max means no upper limit.
+      required:
+        - min
+      properties:
+        min:
+          type: integer
+          minimum: 0
+          example: 18
+        max:
+          type: integer
+          minimum: 0
+          example: 64
+      additionalProperties: false
+
+    DatasetAgeRange:
+      type: object
+      description: Inclusive age range in years of a dataset's participants.
+      required:
+        - min
+        - max
       properties:
         min:
           type: integer
@@ -227,7 +265,8 @@ components:
           type: integer
           minimum: 0
           example: 65
-      
+      additionalProperties: false
+
 
     FacetsItem:
       type: object
@@ -242,6 +281,9 @@ components:
           description: Unique identifier of the facet.
         name:
           type: string
+          minLength: 1
+          maxLength: 255
+          pattern: '\S'
           description: Name of the facet.
         count:
           type: integer

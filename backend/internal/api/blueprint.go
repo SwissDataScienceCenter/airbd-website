@@ -29,9 +29,50 @@ type FacetItem struct {
 	Count *int64 `json:"count,omitempty"`
 }
 
+// IntRange is an inclusive age range. A missing Max means no upper limit.
 type IntRange struct {
 	Min *int32 `json:"min"`
 	Max *int32 `json:"max,omitempty"`
+}
+
+// DatasetAgeRange is an inclusive age range; datasets always have both bounds.
+type DatasetAgeRange struct {
+	Min int32 `json:"min"`
+	Max int32 `json:"max"`
+}
+
+// inclusiveRange converts a Postgres int4range, which is stored canonically as
+// [lower, upper), into inclusive bounds. Unbounded ends become nil.
+func inclusiveRange(r pgtype.Range[pgtype.Int4]) IntRange {
+	var out IntRange
+
+	if r.LowerType != pgtype.Unbounded && r.Lower.Valid {
+		v := r.Lower.Int32
+		if r.LowerType == pgtype.Exclusive {
+			v++
+		}
+		out.Min = &v
+	}
+
+	if r.UpperType != pgtype.Unbounded && r.Upper.Valid {
+		v := r.Upper.Int32
+		if r.UpperType == pgtype.Exclusive {
+			v--
+		}
+		out.Max = &v
+	}
+
+	return out
+}
+
+// datasetAgeRange converts a dataset's age range, which the database requires
+// to be bounded on both ends.
+func datasetAgeRange(r pgtype.Range[pgtype.Int4]) (DatasetAgeRange, error) {
+	ir := inclusiveRange(r)
+	if !r.Valid || ir.Min == nil || ir.Max == nil {
+		return DatasetAgeRange{}, errors.New("dataset age range is not bounded on both ends")
+	}
+	return DatasetAgeRange{Min: *ir.Min, Max: *ir.Max}, nil
 }
 
 type FacetAgeGroup struct {
@@ -50,32 +91,32 @@ type FacetsResponse struct {
 }
 
 type DatasetSummary struct {
-	Id            string    `json:"id"`
-	Slug          string    `json:"slug"`
-	Title         string    `json:"title"`
-	Participants  *int32    `json:"participants"`
-	AgeRange      IntRange  `json:"age_range"`
-	Modalities    []string  `json:"modalities"`
-	Conditions    []string  `json:"conditions"`
-	Tasks         []string  `json:"tasks"`
-	Stimulations  []string  `json:"stimulations"`
-	Organizations []string  `json:"organizations"`
-	UpdatedAt     time.Time `json:"updated_at"`
+	Id            string          `json:"id"`
+	Slug          string          `json:"slug"`
+	Title         string          `json:"title"`
+	Participants  *int32          `json:"participants"`
+	AgeRange      DatasetAgeRange `json:"age_range"`
+	Modalities    []string        `json:"modalities"`
+	Conditions    []string        `json:"conditions"`
+	Tasks         []string        `json:"tasks"`
+	Stimulations  []string        `json:"stimulations"`
+	Organizations []string        `json:"organizations"`
+	UpdatedAt     time.Time       `json:"updated_at"`
 }
 
 type DatasetRecord struct {
-	Id            string    `json:"id"`
-	Slug          string    `json:"slug"`
-	Title         string    `json:"title"`
-	Description   *string   `json:"description,omitempty"`
-	Participants  *int32    `json:"participants"`
-	AgeRange      IntRange  `json:"age_range"`
-	Organizations []string  `json:"organizations"`
-	Modalities    []string  `json:"modalities"`
-	Conditions    []string  `json:"conditions"`
-	Tasks         []string  `json:"tasks"`
-	Stimulations  []string  `json:"stimulations"`
-	UpdatedAt     time.Time `json:"updated_at"`
+	Id            string          `json:"id"`
+	Slug          string          `json:"slug"`
+	Title         string          `json:"title"`
+	Description   *string         `json:"description,omitempty"`
+	Participants  *int32          `json:"participants"`
+	AgeRange      DatasetAgeRange `json:"age_range"`
+	Organizations []string        `json:"organizations"`
+	Modalities    []string        `json:"modalities"`
+	Conditions    []string        `json:"conditions"`
+	Tasks         []string        `json:"tasks"`
+	Stimulations  []string        `json:"stimulations"`
+	UpdatedAt     time.Time       `json:"updated_at"`
 }
 
 func nullableString(v pgtype.Text) *string {
@@ -187,6 +228,13 @@ func (h *DatasetsHandler) GetDatasets(
 	results := make([]DatasetSummary, 0, len(datasets))
 
 	for _, dataset := range datasets {
+		ageRange, err := datasetAgeRange(dataset.AgeRange)
+		if err != nil {
+			return ctx.JSON(http.StatusInternalServerError, map[string]string{
+				"error": "Failed to retrieve dataset",
+			})
+		}
+
 		results = append(results, DatasetSummary{
 			Id:            dataset.ID.String(),
 			Slug:          dataset.Slug,
@@ -197,11 +245,8 @@ func (h *DatasetsHandler) GetDatasets(
 			Stimulations:  dataset.Stimulations,
 			Conditions:    dataset.Conditions,
 			Tasks:         dataset.Tasks,
-			AgeRange: IntRange{
-				Min: nullableInt32(dataset.AgeRange.Lower),
-				Max: nullableInt32(dataset.AgeRange.Upper),
-			},
-			UpdatedAt: dataset.UpdatedAt.Time,
+			AgeRange:      ageRange,
+			UpdatedAt:     dataset.UpdatedAt.Time,
 		})
 	}
 
@@ -241,6 +286,13 @@ func (h *DatasetsHandler) GetDataset(ctx echo.Context, datasetId oapi.DatasetId)
 		})
 	}
 
+	ageRange, err := datasetAgeRange(dataset.AgeRange)
+	if err != nil {
+		return ctx.JSON(http.StatusInternalServerError, map[string]string{
+			"error": "Failed to retrieve dataset",
+		})
+	}
+
 	response := DatasetRecord{
 		Id:            dataset.ID.String(),
 		Slug:          dataset.Slug,
@@ -252,11 +304,8 @@ func (h *DatasetsHandler) GetDataset(ctx echo.Context, datasetId oapi.DatasetId)
 		Tasks:         dataset.Tasks,
 		Stimulations:  dataset.Stimulations,
 		Organizations: dataset.Organizations,
-		AgeRange: IntRange{
-			Min: nullableInt32(dataset.AgeRange.Lower),
-			Max: nullableInt32(dataset.AgeRange.Upper),
-		},
-		UpdatedAt: dataset.UpdatedAt.Time,
+		AgeRange:      ageRange,
+		UpdatedAt:     dataset.UpdatedAt.Time,
 	}
 
 	return ctx.JSON(http.StatusOK, response)
@@ -345,13 +394,10 @@ func (h *DatasetsHandler) GetDatasetFacets(
 
 	for _, ageGroup := range ageGroups {
 		response.AgeGroups = append(response.AgeGroups, FacetAgeGroup{
-			Id:    ageGroup.ID.String(),
-			Name:  ageGroup.Name,
-			Count: &ageGroup.DatasetCount,
-			AgeRange: IntRange{
-				Min: nullableInt32(ageGroup.AgeRange.Lower),
-				Max: nullableInt32(ageGroup.AgeRange.Upper),
-			},
+			Id:       ageGroup.ID.String(),
+			Name:     ageGroup.Name,
+			Count:    &ageGroup.DatasetCount,
+			AgeRange: inclusiveRange(ageGroup.AgeRange),
 		})
 	}
 
