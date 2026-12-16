@@ -29,19 +29,17 @@ type Database struct {
 	closeOnce sync.Once
 }
 
-func NewDatabase(ctx context.Context, maxWait time.Duration) (*Database, error) {
-	h := &Database{}
-	ctx, cancel := context.WithTimeout(ctx, maxWait)
-	defer cancel()
-
+// URLFromEnv builds the database connection URL from the POSTGRES_*
+// environment variables.
+func URLFromEnv() (string, error) {
 	database, ok := os.LookupEnv("POSTGRES_DB")
 	if !ok {
-		return nil, fmt.Errorf("POSTGRES_DB environment variable not set")
+		return "", fmt.Errorf("POSTGRES_DB environment variable not set")
 	}
 
 	username, ok := os.LookupEnv("POSTGRES_USER")
 	if !ok {
-		return nil, fmt.Errorf("POSTGRES_USER environment variable not set")
+		return "", fmt.Errorf("POSTGRES_USER environment variable not set")
 	}
 
 	var passwordStr string
@@ -49,20 +47,20 @@ func NewDatabase(ctx context.Context, maxWait time.Duration) (*Database, error) 
 	if passwordFile, ok := os.LookupEnv("POSTGRES_PASSWORD_FILE"); ok {
 		password, err := os.ReadFile(passwordFile)
 		if err != nil {
-			return nil, fmt.Errorf("error reading password file: %w", err)
+			return "", fmt.Errorf("error reading password file: %w", err)
 		}
 		passwordStr = strings.TrimRight(string(password), "\r\n")
 	} else if password, ok := os.LookupEnv("POSTGRES_PASSWORD"); ok {
 		passwordStr = password
 	} else {
-		return nil, fmt.Errorf(
+		return "", fmt.Errorf(
 			"neither POSTGRES_PASSWORD_FILE nor POSTGRES_PASSWORD environment variable is set",
 		)
 	}
 
 	host, ok := os.LookupEnv("POSTGRES_HOST")
 	if !ok {
-		return nil, fmt.Errorf("POSTGRES_HOST environment variable not set")
+		return "", fmt.Errorf("POSTGRES_HOST environment variable not set")
 	}
 
 	portStr, ok := os.LookupEnv("POSTGRES_PORT")
@@ -73,7 +71,7 @@ func NewDatabase(ctx context.Context, maxWait time.Duration) (*Database, error) 
 	var port uint64
 	port, err := strconv.ParseUint(portStr, 10, 16)
 	if err != nil || port == 0 {
-		return nil, fmt.Errorf("invalid POSTGRES_PORT value: %q", portStr)
+		return "", fmt.Errorf("invalid POSTGRES_PORT value: %q", portStr)
 	}
 
 	connURL := url.URL{
@@ -83,7 +81,17 @@ func NewDatabase(ctx context.Context, maxWait time.Duration) (*Database, error) 
 		Path:   "/" + database,
 	}
 
-	config, err := pgxpool.ParseConfig(connURL.String())
+	return connURL.String(), nil
+}
+
+// NewDatabase connects to connURL, retrying until the database answers or
+// maxWait elapses.
+func NewDatabase(ctx context.Context, connURL string, maxWait time.Duration) (*Database, error) {
+	h := &Database{}
+	ctx, cancel := context.WithTimeout(ctx, maxWait)
+	defer cancel()
+
+	config, err := pgxpool.ParseConfig(connURL)
 
 	if err != nil {
 		return nil, fmt.Errorf("error parsing DB config: %w", err)

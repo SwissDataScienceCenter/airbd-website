@@ -116,9 +116,9 @@ func NewDatasetsHandler() *DatasetsHandler {
 	return handler
 }
 
-func (h *DatasetsHandler) Initialize(ctx context.Context, catalog *seed.Catalog) error {
+func (h *DatasetsHandler) Initialize(ctx context.Context, dbURL string, catalog *seed.Catalog) error {
 	// Initialize database.
-	database_, err := db.NewDatabase(ctx, 30*time.Second)
+	database_, err := db.NewDatabase(ctx, dbURL, 30*time.Second)
 
 	if err != nil {
 		return fmt.Errorf("initializing database: %w", err)

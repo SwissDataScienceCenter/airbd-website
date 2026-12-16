@@ -15,6 +15,7 @@ SHELLCHECK := $(shell command -v shellcheck || echo 'printf ".... SKIP %s\\n"' )
 
 .PHONY: help
 help:
+	@echo "check-fmt:       check go formatting"
 	@echo "check-lint:      run golangci linter"
 	@echo "check-vuln:      check for vulnerabilities"
 	@echo "check-oapi:      check api conformance with openapi specs"
@@ -25,9 +26,14 @@ help:
 	@echo "image-build:     build docker image"
 	@echo "gen-oapi:        regenerate ./internal/oapi code from openapi"
 	@echo "gen-sqlc:        regenerate ./internal/db/sqlc code from internal/db/queries"
-	@echo "gen-test":       generate API expectations file for sample catalog (must be validated)"
+	@echo "gen-test:        generate API expectations file for sample catalog (must be validated)"
+	@echo "test:            run backend tests (needs docker)"
 	@echo "test-api:        test backend API against expectations"
 	@echo "clean:           remove build"
+
+.PHONY: check-fmt
+check-fmt:
+	@test -z "$$(gofmt -l .)" || { gofmt -l .; echo "Error: files above need gofmt." >&2; exit 1; }
 
 .PHONY: check-lint
 check-lint:
@@ -59,7 +65,7 @@ report-licenses:
 	@$(GO_LICENSES) report ./... --ignore $(BIN)
 
 .PHONY: check-all
-check-all: check-lint check-licenses check-shell check-vuln
+check-all: check-fmt check-lint check-licenses check-shell check-vuln
 
 .PHONY: build
 build:
@@ -86,6 +92,10 @@ gen-oapi: ./internal/oapi/server.go
 gen-sqlc:
 	@sqlc generate
 
+.PHONY: test
+test:
+	@go test ./...
+
 .PHONY: test-api
 test-api:
 	@cd ./test && ./test-api.sh
@@ -93,4 +103,4 @@ test-api:
 .PHONY: gen-test
 gen-test: ../seed/catalog.json
 	@cd ./test && ./test-api.sh --create
-	@echo "Exptected values generated from $(<), please review ./test/expected.sh256 and ./test/snapshots."
+	@echo "Expected values generated from $(<), please review ./test/ci/expected.sha256 and ./test/ci/snapshots."
