@@ -11,21 +11,24 @@ import (
 )
 
 type Querier interface {
-	// Returns conditions associated with at least one dataset.
-	// Counts only datasets matching the selected filters.
+	// Returns conditions and their available and additional dataset counts.
+	// Other facet filters are applied, but the condition filter is excluded.
+	// Available count: How many datasets match the other facets and have this item?
+	// Additional count: How many new datasets would be added to the current results
+	// if this item were selected?
 	CountConditionDatasets(ctx context.Context, arg CountConditionDatasetsParams) ([]CountConditionDatasetsRow, error)
-	// Returns modalities associated with at least one dataset.
+	// Returns modalities and their available and additional dataset counts.
 	// Counts only datasets matching the selected filters.
 	CountModalityDatasets(ctx context.Context, arg CountModalityDatasetsParams) ([]CountModalityDatasetsRow, error)
-	// Returns stimulations associated with at least one dataset.
+	// Returns stimulations and their available and additional dataset counts.
 	// Counts only datasets matching the selected filters.
 	CountStimulationDatasets(ctx context.Context, arg CountStimulationDatasetsParams) ([]CountStimulationDatasetsRow, error)
-	// Returns tasks associated with at least one dataset.
+	// Returns tasks and their available and additional dataset counts.
 	// Counts only datasets matching the selected filters.
 	CountTaskDatasets(ctx context.Context, arg CountTaskDatasetsParams) ([]CountTaskDatasetsRow, error)
 	FilterDatasets(ctx context.Context, arg FilterDatasetsParams) ([]FilterDatasetsRow, error)
 	// Returns all age groups, including those with zero matching datasets.
-	// Counts only datasets matching the selected filters.
+	// Other facet filters are applied, but the age-group filter is excluded.
 	GetAgeRangeDatasets(ctx context.Context, arg GetAgeRangeDatasetsParams) ([]GetAgeRangeDatasetsRow, error)
 	GetDataset(ctx context.Context, id pgtype.UUID) (GetDatasetRow, error)
 	LinkDatasetCondition(ctx context.Context, arg LinkDatasetConditionParams) error
