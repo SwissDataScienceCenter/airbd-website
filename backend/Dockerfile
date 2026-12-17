@@ -8,7 +8,7 @@ COPY . .
 
 RUN CGO_ENABLED=0 go build -o catalog ./cmd/app
 
-FROM alpine:3.19
+FROM alpine:3.25
 
 RUN apk add --no-cache tini curl \
  && addgroup -S -g 1000 app \
