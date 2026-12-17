@@ -3,6 +3,7 @@ import type {
   getDatasetsResponse,
   getDatasetsFacetsResponse,
   DatasetRecord,
+  filterParams,
 } from "./api.types";
 import { ApiError } from "./errors";
 
@@ -10,6 +11,14 @@ const baseUrl = (import.meta.env.VITE_API_URL || "/api/v1").replace(/\/+$/, "");
 
 function apiUrl(path: string) {
   return new URL(`${baseUrl}${path}`, window.location.origin);
+}
+
+function filteredUrl(path: string, filter: filterParams) {
+  const url = apiUrl(path);
+  if (Object.keys(filter).length > 0) {
+    url.searchParams.set("filter", JSON.stringify(filter));
+  }
+  return url;
 }
 
 async function fetchJson<T>(url: URL, what: string): Promise<T> {
@@ -32,13 +41,7 @@ export async function getDatasets(
     return await getFakeDatasets(params);
   }
 
-  const url = apiUrl("/datasets");
-
-  if (Object.keys(filter).length > 0) {
-    url.searchParams.set("filter", JSON.stringify(filter));
-  }
-
-  return fetchJson(url, "datasets");
+  return fetchJson(filteredUrl("/datasets", filter), "datasets");
 }
 
 export async function getDataset(id: string): Promise<DatasetRecord> {
@@ -51,12 +54,14 @@ export async function getDataset(id: string): Promise<DatasetRecord> {
   return fetchJson(url, "dataset");
 }
 
-export async function getDatasetsFacets(): Promise<getDatasetsFacetsResponse> {
+export async function getDatasetsFacets(
+  params: getDatasetsParams = {},
+): Promise<getDatasetsFacetsResponse> {
+  const { filter = {} } = params;
   if (process.env.NODE_ENV === "development") {
     const { getFakeDatasetsFacets } = await import("@/mocks/handlers");
-    return await getFakeDatasetsFacets();
+    return await getFakeDatasetsFacets(params);
   }
 
-  const url = apiUrl("/datasets/facets");
-  return fetchJson(url, "datasets facets");
+  return fetchJson(filteredUrl("/datasets/facets", filter), "datasets facets");
 }

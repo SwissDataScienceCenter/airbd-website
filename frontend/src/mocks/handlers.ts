@@ -70,8 +70,12 @@ type facetsComputeType = {
   stimulations: Dictionary<facets>;
 };
 
-export async function getFakeDatasetsFacets(): Promise<getDatasetsFacetsResponse> {
+export async function getFakeDatasetsFacets(
+  params: getDatasetsParams = {},
+): Promise<getDatasetsFacetsResponse> {
+  // Like the backend: list every value, but count only datasets matching the filter.
   const allDatasets = await fakeDatasets.getAll();
+  const matching = new Set(await fakeDatasets.getAll(params.filter));
   const facets: facetsComputeType = {
     conditions: {},
     modalities: {},
@@ -83,15 +87,8 @@ export async function getFakeDatasetsFacets(): Promise<getDatasetsFacetsResponse
     for (const key of facetsKeys) {
       for (const el of dataset[key] || []) {
         const id = el.toLowerCase();
-        if (!facets[key][id]) {
-          facets[key][id] = {
-            id: id,
-            name: el,
-            count: 1,
-          };
-        } else {
-          facets[key][id]["count"] += 1;
-        }
+        facets[key][id] ??= { id: id, name: el, count: 0 };
+        if (matching.has(dataset)) facets[key][id].count += 1;
       }
     }
   }
