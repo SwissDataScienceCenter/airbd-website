@@ -290,9 +290,6 @@ components:
         count:
           type: integer
           description: How many datasets match the filter?
-        available:
-          type: integer
-          description: How many datasets match the other facets filter and have this item?
         additional:
           type: integer
           description: How many new datasets would be added to the current results if this item were selected?

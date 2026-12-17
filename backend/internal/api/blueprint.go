@@ -27,7 +27,6 @@ type FacetItem struct {
 	Id              string `json:"id"`
 	Name            string `json:"name"`
 	Count           *int64 `json:"count,omitempty"`
-	AvailableCount  *int64 `json:"available,omitempty"`
 	AdditionalCount *int64 `json:"additional,omitempty"`
 }
 
@@ -81,7 +80,6 @@ type FacetAgeGroup struct {
 	Id              string   `json:"id"`
 	Name            string   `json:"name"`
 	Count           *int64   `json:"count,omitempty"`
-	AvailableCount  *int64   `json:"available,omitempty"`
 	AdditionalCount *int64   `json:"additional,omitempty"`
 	AgeRange        IntRange `json:"age_range"`
 }
@@ -426,7 +424,6 @@ func (h *DatasetsHandler) GetDatasetFacets(
 			Id:              ageGroup.ID.String(),
 			Name:            ageGroup.Name,
 			Count:           &count,
-			AvailableCount:  &ageGroup.AvailableCount,
 			AdditionalCount: &ageGroup.AdditionalCount,
 			AgeRange:        inclusiveRange(ageGroup.AgeRange),
 		})
@@ -438,7 +435,6 @@ func (h *DatasetsHandler) GetDatasetFacets(
 			Id:              c.ID.String(),
 			Name:            c.Name,
 			Count:           &count,
-			AvailableCount:  &c.AvailableCount,
 			AdditionalCount: &c.AdditionalCount,
 		})
 	}
@@ -449,7 +445,6 @@ func (h *DatasetsHandler) GetDatasetFacets(
 			Id:              m.ID.String(),
 			Name:            m.Name,
 			Count:           &count,
-			AvailableCount:  &m.AvailableCount,
 			AdditionalCount: &m.AdditionalCount,
 		})
 	}
@@ -460,7 +455,6 @@ func (h *DatasetsHandler) GetDatasetFacets(
 			Id:              t.ID.String(),
 			Name:            t.Name,
 			Count:           &count,
-			AvailableCount:  &t.AvailableCount,
 			AdditionalCount: &t.AdditionalCount,
 		})
 	}
@@ -471,7 +465,6 @@ func (h *DatasetsHandler) GetDatasetFacets(
 			Id:              s.ID.String(),
 			Name:            s.Name,
 			Count:           &count,
-			AvailableCount:  &s.AvailableCount,
 			AdditionalCount: &s.AdditionalCount,
 		})
 	}
