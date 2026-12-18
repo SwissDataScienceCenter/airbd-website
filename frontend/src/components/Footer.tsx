@@ -4,7 +4,7 @@ import wyssLogo from "/logo/wyss-center-black.svg";
 import ButtonMailto from "@/components/ButtonMailto";
 import { Newspaper, User } from "lucide-react";
 
-export default function Footer() {
+export default function Footer({ year }: { year: number }) {
   return (
     <footer
       id="footer"
@@ -45,7 +45,7 @@ export default function Footer() {
             not-for-profit foundation, Geneva
           </Link>
           <Link to="/privacy">Privacy notice</Link>
-          <p>© {new Date().getFullYear()}</p>
+          <p>© {year}</p>
         </div>
       </Container>
     </footer>
