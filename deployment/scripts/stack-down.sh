@@ -2,9 +2,12 @@
 
 usage() {
 	cat <<-EOF
-	Usage: stack-down.sh
+	Usage: stack-down.sh [--compose]
 
     Stop the containers and remove runtime files generated from templates.
+
+    Option:
+    --compose  assume docker compose mode
 	EOF
 }
 
@@ -42,7 +45,7 @@ main() {
 
   prune_generated
 
-  if check_swarm; then
+  if [[ "${1:-}" != "--compose" ]] && check_swarm; then
     _docker stack rm airbd
   else
     _docker compose --project-name airbd down
