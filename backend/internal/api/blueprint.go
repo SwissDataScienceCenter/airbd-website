@@ -24,10 +24,10 @@ type DatasetsHandler struct {
 }
 
 type FacetItem struct {
-	Id              string `json:"id"`
-	Name            string `json:"name"`
-	Count           *int64 `json:"count,omitempty"`
-	AdditionalCount *int64 `json:"additional,omitempty"`
+	Id             string `json:"id"`
+	Name           string `json:"name"`
+	Count          *int64 `json:"count,omitempty"`
+	AvailableCount *int64 `json:"available,omitempty"`
 }
 
 // IntRange is an inclusive age range. A missing Max means no upper limit.
@@ -77,11 +77,11 @@ func datasetAgeRange(r pgtype.Range[pgtype.Int4]) (DatasetAgeRange, error) {
 }
 
 type FacetAgeGroup struct {
-	Id              string   `json:"id"`
-	Name            string   `json:"name"`
-	Count           *int64   `json:"count,omitempty"`
-	AdditionalCount *int64   `json:"additional,omitempty"`
-	AgeRange        IntRange `json:"age_range"`
+	Id             string   `json:"id"`
+	Name           string   `json:"name"`
+	Count          *int64   `json:"count,omitempty"`
+	AvailableCount *int64   `json:"additional,omitempty"`
+	AgeRange       IntRange `json:"age_range"`
 }
 
 type FacetsResponse struct {
@@ -418,54 +418,54 @@ func (h *DatasetsHandler) GetDatasetFacets(
 		Tasks:        make([]FacetItem, 0, len(tasks)),
 	}
 
-	for _, ageGroup := range ageGroups {
-		count := ageGroup.AvailableCount - ageGroup.AdditionalCount
+	for _, a := range ageGroups {
+		count := a.AvailableCount - a.AdditionalCount
 		response.AgeGroups = append(response.AgeGroups, FacetAgeGroup{
-			Id:              ageGroup.ID.String(),
-			Name:            ageGroup.Name,
-			Count:           &count,
-			AdditionalCount: &ageGroup.AdditionalCount,
-			AgeRange:        inclusiveRange(ageGroup.AgeRange),
+			Id:             a.ID.String(),
+			Name:           a.Name,
+			Count:          &count,
+			AvailableCount: &a.AvailableCount,
+			AgeRange:       inclusiveRange(a.AgeRange),
 		})
 	}
 
 	for _, c := range conditions {
 		count := c.AvailableCount - c.AdditionalCount
 		response.Conditions = append(response.Conditions, FacetItem{
-			Id:              c.ID.String(),
-			Name:            c.Name,
-			Count:           &count,
-			AdditionalCount: &c.AdditionalCount,
+			Id:             c.ID.String(),
+			Name:           c.Name,
+			Count:          &count,
+			AvailableCount: &c.AvailableCount,
 		})
 	}
 
 	for _, m := range modalities {
 		count := m.AvailableCount - m.AdditionalCount
 		response.Modalities = append(response.Modalities, FacetItem{
-			Id:              m.ID.String(),
-			Name:            m.Name,
-			Count:           &count,
-			AdditionalCount: &m.AdditionalCount,
+			Id:             m.ID.String(),
+			Name:           m.Name,
+			Count:          &count,
+			AvailableCount: &m.AvailableCount,
 		})
 	}
 
 	for _, t := range tasks {
 		count := t.AvailableCount - t.AdditionalCount
 		response.Tasks = append(response.Tasks, FacetItem{
-			Id:              t.ID.String(),
-			Name:            t.Name,
-			Count:           &count,
-			AdditionalCount: &t.AdditionalCount,
+			Id:             t.ID.String(),
+			Name:           t.Name,
+			Count:          &count,
+			AvailableCount: &t.AvailableCount,
 		})
 	}
 
 	for _, s := range stimulations {
 		count := s.AvailableCount - s.AdditionalCount
 		response.Stimulations = append(response.Stimulations, FacetItem{
-			Id:              s.ID.String(),
-			Name:            s.Name,
-			Count:           &count,
-			AdditionalCount: &s.AdditionalCount,
+			Id:             s.ID.String(),
+			Name:           s.Name,
+			Count:          &count,
+			AvailableCount: &s.AvailableCount,
 		})
 	}
 
