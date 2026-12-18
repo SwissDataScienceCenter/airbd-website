@@ -1,3 +1,4 @@
+import { useId } from "react";
 import {
   type filterParams,
   type getDatasetsFacetsResponse,
@@ -33,6 +34,7 @@ function FieldSetCustom({
   filter,
   onCheckedChange,
 }: FieldSetCustomProps) {
+  const id = useId();
   return (
     facets[facetKey] && (
       <FieldSet>
@@ -40,17 +42,17 @@ function FieldSetCustom({
           {title}
         </FieldLegend>
         <FieldGroup className="gap-3">
-          {facets[facetKey].map((e) => (
+          {facets[facetKey].map((e, index) => (
             <Field orientation="horizontal" key={e.id}>
               <Checkbox
-                id={`${facetKey}-${e.id}`}
+                id={`${id}-${index}`}
                 checked={filter[facetKey]?.includes(e.id) || false}
                 onCheckedChange={(checked) =>
                   onCheckedChange(facetKey, e.id, checked)
                 }
               />
               <FieldLabel
-                htmlFor={`${facetKey}-${e.id}`}
+                htmlFor={`${id}-${index}`}
                 className="flex justify-between font-normal"
               >
                 <span>{e.name}</span>

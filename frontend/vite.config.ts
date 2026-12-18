@@ -10,4 +10,7 @@ export default defineConfig({
     },
   },
   plugins: [tailwindcss(), !process.env.VITEST && reactRouter()],
+  optimizeDeps: {
+    entries: ["src/**/*.tsx"],
+  },
 });

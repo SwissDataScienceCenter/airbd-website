@@ -66,20 +66,13 @@ export default function DataTable<TData extends RowData>({
   });
   const rows = table.getRowModel().rows;
 
-  if (rows.length === 0)
-    return (
-      <p className="lg:text-center">
-        {loading
-          ? "Loading datasets..."
-          : "No results. You should try to update or reset filters."}
-      </p>
-    );
-
   return (
     <div className="overflow-hidden">
-      <p>
+      <p data-testid="dataset-filtering-result">
         {loading ? (
           "Loading datasets..."
+        ) : rows.length === 0 ? (
+          "No results. You should try to update or reset filters."
         ) : (
           <>
             Results:{" "}
@@ -87,53 +80,57 @@ export default function DataTable<TData extends RowData>({
           </>
         )}
       </p>
-      {renderMobileRow && (
-        <div className="md:hidden">
-          <ul className="wrap-anywhere">
-            {rows.map((row) => (
-              <li key={row.id}>{renderMobileRow(row.original)}</li>
-            ))}
-          </ul>
-        </div>
-      )}
-      <div className={renderMobileRow ? "hidden md:block" : undefined}>
-        <Table className="table-fixed border-separate border-spacing-y-2">
-          <TableHeader className="max-md:hidden">
-            {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id}>
-                {headerGroup.headers.map((header) => {
-                  return (
-                    <TableHead
-                      key={header.id}
-                      style={{ width: header.getSize() }}
-                      className="type-body-sm font-normal text-(--color-text-secondary)"
-                    >
-                      {header.isPlaceholder ? null : (
-                        <table.FlexRender header={header} />
-                      )}
-                    </TableHead>
-                  );
-                })}
-              </TableRow>
-            ))}
-          </TableHeader>
-          <TableBody>
-            {rows.map((row) => (
-              <TableRow
-                key={row.id}
-                data-state={row.getIsSelected() && "selected"}
-                className="border-none [&:hover>td]:bg-(--color-bg-hover) [&>td]:bg-(--color-bg-surface) [&>td:first-child]:rounded-l-2xl [&>td:last-child]:rounded-r-2xl"
-              >
-                {row.getVisibleCells().map((cell) => (
-                  <TableCell key={cell.id}>
-                    <table.FlexRender cell={cell} />
-                  </TableCell>
+      {rows.length > 0 && (
+        <>
+          {renderMobileRow && (
+            <div className="md:hidden">
+              <ul className="wrap-anywhere">
+                {rows.map((row) => (
+                  <li key={row.id}>{renderMobileRow(row.original)}</li>
                 ))}
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
+              </ul>
+            </div>
+          )}
+          <div className={renderMobileRow ? "hidden md:block" : undefined}>
+            <Table className="table-fixed border-separate border-spacing-y-2">
+              <TableHeader className="max-md:hidden">
+                {table.getHeaderGroups().map((headerGroup) => (
+                  <TableRow key={headerGroup.id}>
+                    {headerGroup.headers.map((header) => {
+                      return (
+                        <TableHead
+                          key={header.id}
+                          style={{ width: header.getSize() }}
+                          className="type-body-sm font-normal text-(--color-text-secondary)"
+                        >
+                          {header.isPlaceholder ? null : (
+                            <table.FlexRender header={header} />
+                          )}
+                        </TableHead>
+                      );
+                    })}
+                  </TableRow>
+                ))}
+              </TableHeader>
+              <TableBody>
+                {rows.map((row) => (
+                  <TableRow
+                    key={row.id}
+                    data-state={row.getIsSelected() && "selected"}
+                    className="border-none [&:hover>td]:bg-(--color-bg-hover) [&>td]:bg-(--color-bg-surface) [&>td:first-child]:rounded-l-2xl [&>td:last-child]:rounded-r-2xl"
+                  >
+                    {row.getVisibleCells().map((cell) => (
+                      <TableCell key={cell.id}>
+                        <table.FlexRender cell={cell} />
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </>
+      )}
     </div>
   );
 }
