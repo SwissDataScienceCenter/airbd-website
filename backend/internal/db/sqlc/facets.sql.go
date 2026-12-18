@@ -12,11 +12,11 @@ import (
 )
 
 const countConditionDatasets = `-- name: CountConditionDatasets :many
-WITH filtered_datasets AS (
+WITH eligible_datasets AS (
     SELECT f.dataset_id
     FROM filtered_dataset_ids_by_age_group(
-        $1::uuid[],
         $2::uuid[],
+        ARRAY[]::uuid[],
         $3::uuid[],
         $4::uuid[],
         $5::uuid[]
@@ -25,36 +25,49 @@ WITH filtered_datasets AS (
 SELECT
     c.id,
     c.name,
-    COUNT(DISTINCT fd.dataset_id) AS dataset_count
+    COUNT(DISTINCT ed.dataset_id) AS available_count,
+    COUNT(DISTINCT ed.dataset_id) FILTER (
+        WHERE cardinality($1::uuid[]) > 0
+        AND NOT EXISTS (
+            SELECT 1
+            FROM dataset_conditions selected
+            WHERE selected.dataset_id = ed.dataset_id
+              AND selected.condition_id = ANY($1::uuid[])
+        )
+    ) AS additional_count
 FROM conditions c
 JOIN dataset_conditions dc
     ON dc.condition_id = c.id
-LEFT JOIN filtered_datasets fd
-    ON fd.dataset_id = dc.dataset_id
+LEFT JOIN eligible_datasets ed
+    ON ed.dataset_id = dc.dataset_id
 GROUP BY c.id
 ORDER BY c.name ASC
 `
 
 type CountConditionDatasetsParams struct {
-	Modalities   []pgtype.UUID `json:"modalities"`
 	Conditions   []pgtype.UUID `json:"conditions"`
+	Modalities   []pgtype.UUID `json:"modalities"`
 	Tasks        []pgtype.UUID `json:"tasks"`
 	Stimulations []pgtype.UUID `json:"stimulations"`
 	AgeRanges    []pgtype.UUID `json:"age_ranges"`
 }
 
 type CountConditionDatasetsRow struct {
-	ID           pgtype.UUID `json:"id"`
-	Name         string      `json:"name"`
-	DatasetCount int64       `json:"dataset_count"`
+	ID              pgtype.UUID `json:"id"`
+	Name            string      `json:"name"`
+	AvailableCount  int64       `json:"available_count"`
+	AdditionalCount int64       `json:"additional_count"`
 }
 
-// Returns conditions associated with at least one dataset.
-// Counts only datasets matching the selected filters.
+// Returns conditions and their available and additional dataset counts.
+// Other facet filters are applied, but the condition filter is excluded.
+// Available count: How many datasets match the other facets and have this item?
+// Additional count: How many new datasets would be added to the current results
+// if this item were selected?
 func (q *Queries) CountConditionDatasets(ctx context.Context, arg CountConditionDatasetsParams) ([]CountConditionDatasetsRow, error) {
 	rows, err := q.db.Query(ctx, countConditionDatasets,
-		arg.Modalities,
 		arg.Conditions,
+		arg.Modalities,
 		arg.Tasks,
 		arg.Stimulations,
 		arg.AgeRanges,
@@ -66,7 +79,12 @@ func (q *Queries) CountConditionDatasets(ctx context.Context, arg CountCondition
 	var items []CountConditionDatasetsRow
 	for rows.Next() {
 		var i CountConditionDatasetsRow
-		if err := rows.Scan(&i.ID, &i.Name, &i.DatasetCount); err != nil {
+		if err := rows.Scan(
+			&i.ID,
+			&i.Name,
+			&i.AvailableCount,
+			&i.AdditionalCount,
+		); err != nil {
 			return nil, err
 		}
 		items = append(items, i)
@@ -78,10 +96,10 @@ func (q *Queries) CountConditionDatasets(ctx context.Context, arg CountCondition
 }
 
 const countModalityDatasets = `-- name: CountModalityDatasets :many
-WITH filtered_datasets AS (
+WITH eligible_datasets AS (
     SELECT f.dataset_id
     FROM filtered_dataset_ids_by_age_group(
-        $1::uuid[],
+        ARRAY[]::uuid[],
         $2::uuid[],
         $3::uuid[],
         $4::uuid[],
@@ -91,12 +109,21 @@ WITH filtered_datasets AS (
 SELECT
     m.id,
     m.name,
-    COUNT(DISTINCT fd.dataset_id) AS dataset_count
+    COUNT(DISTINCT ed.dataset_id) AS available_count,
+    COUNT(DISTINCT ed.dataset_id) FILTER (
+        WHERE cardinality($1::uuid[]) > 0
+        AND NOT EXISTS (
+            SELECT 1
+            FROM dataset_modalities selected
+            WHERE selected.dataset_id = ed.dataset_id
+              AND selected.modality_id = ANY($1::uuid[])
+        )
+    ) AS additional_count
 FROM modalities m
 JOIN dataset_modalities dm
     ON dm.modality_id = m.id
-LEFT JOIN filtered_datasets fd
-    ON fd.dataset_id = dm.dataset_id
+LEFT JOIN eligible_datasets ed
+    ON ed.dataset_id = dm.dataset_id
 GROUP BY m.id
 ORDER BY m.name ASC
 `
@@ -110,12 +137,13 @@ type CountModalityDatasetsParams struct {
 }
 
 type CountModalityDatasetsRow struct {
-	ID           pgtype.UUID `json:"id"`
-	Name         string      `json:"name"`
-	DatasetCount int64       `json:"dataset_count"`
+	ID              pgtype.UUID `json:"id"`
+	Name            string      `json:"name"`
+	AvailableCount  int64       `json:"available_count"`
+	AdditionalCount int64       `json:"additional_count"`
 }
 
-// Returns modalities associated with at least one dataset.
+// Returns modalities and their available and additional dataset counts.
 // Counts only datasets matching the selected filters.
 func (q *Queries) CountModalityDatasets(ctx context.Context, arg CountModalityDatasetsParams) ([]CountModalityDatasetsRow, error) {
 	rows, err := q.db.Query(ctx, countModalityDatasets,
@@ -132,7 +160,12 @@ func (q *Queries) CountModalityDatasets(ctx context.Context, arg CountModalityDa
 	var items []CountModalityDatasetsRow
 	for rows.Next() {
 		var i CountModalityDatasetsRow
-		if err := rows.Scan(&i.ID, &i.Name, &i.DatasetCount); err != nil {
+		if err := rows.Scan(
+			&i.ID,
+			&i.Name,
+			&i.AvailableCount,
+			&i.AdditionalCount,
+		); err != nil {
 			return nil, err
 		}
 		items = append(items, i)
@@ -144,51 +177,61 @@ func (q *Queries) CountModalityDatasets(ctx context.Context, arg CountModalityDa
 }
 
 const countStimulationDatasets = `-- name: CountStimulationDatasets :many
-WITH filtered_datasets AS (
+WITH eligible_datasets AS (
     SELECT f.dataset_id
     FROM filtered_dataset_ids_by_age_group(
-        $1::uuid[],
         $2::uuid[],
         $3::uuid[],
         $4::uuid[],
+        ARRAY[]::uuid[],
         $5::uuid[]
     ) AS f(dataset_id)
 )
 SELECT
     s.id,
     s.name,
-    COUNT(DISTINCT fd.dataset_id) AS dataset_count
+    COUNT(DISTINCT ed.dataset_id) AS available_count,
+    COUNT(DISTINCT ed.dataset_id) FILTER (
+        WHERE cardinality($1::uuid[]) > 0
+        AND NOT EXISTS (
+            SELECT 1
+            FROM dataset_stimulations selected
+            WHERE selected.dataset_id = ed.dataset_id
+              AND selected.stimulation_id = ANY($1::uuid[])
+        )
+    ) AS additional_count
 FROM stimulations s
 JOIN dataset_stimulations ds
     ON ds.stimulation_id = s.id
-LEFT JOIN filtered_datasets fd
-    ON fd.dataset_id = ds.dataset_id
+LEFT JOIN eligible_datasets ed
+    ON ed.dataset_id = ds.dataset_id
 GROUP BY s.id
 ORDER BY s.name ASC
 `
 
 type CountStimulationDatasetsParams struct {
+	Stimulations []pgtype.UUID `json:"stimulations"`
 	Modalities   []pgtype.UUID `json:"modalities"`
 	Conditions   []pgtype.UUID `json:"conditions"`
 	Tasks        []pgtype.UUID `json:"tasks"`
-	Stimulations []pgtype.UUID `json:"stimulations"`
 	AgeRanges    []pgtype.UUID `json:"age_ranges"`
 }
 
 type CountStimulationDatasetsRow struct {
-	ID           pgtype.UUID `json:"id"`
-	Name         string      `json:"name"`
-	DatasetCount int64       `json:"dataset_count"`
+	ID              pgtype.UUID `json:"id"`
+	Name            string      `json:"name"`
+	AvailableCount  int64       `json:"available_count"`
+	AdditionalCount int64       `json:"additional_count"`
 }
 
-// Returns stimulations associated with at least one dataset.
+// Returns stimulations and their available and additional dataset counts.
 // Counts only datasets matching the selected filters.
 func (q *Queries) CountStimulationDatasets(ctx context.Context, arg CountStimulationDatasetsParams) ([]CountStimulationDatasetsRow, error) {
 	rows, err := q.db.Query(ctx, countStimulationDatasets,
+		arg.Stimulations,
 		arg.Modalities,
 		arg.Conditions,
 		arg.Tasks,
-		arg.Stimulations,
 		arg.AgeRanges,
 	)
 	if err != nil {
@@ -198,7 +241,12 @@ func (q *Queries) CountStimulationDatasets(ctx context.Context, arg CountStimula
 	var items []CountStimulationDatasetsRow
 	for rows.Next() {
 		var i CountStimulationDatasetsRow
-		if err := rows.Scan(&i.ID, &i.Name, &i.DatasetCount); err != nil {
+		if err := rows.Scan(
+			&i.ID,
+			&i.Name,
+			&i.AvailableCount,
+			&i.AdditionalCount,
+		); err != nil {
 			return nil, err
 		}
 		items = append(items, i)
@@ -210,12 +258,12 @@ func (q *Queries) CountStimulationDatasets(ctx context.Context, arg CountStimula
 }
 
 const countTaskDatasets = `-- name: CountTaskDatasets :many
-WITH filtered_datasets AS (
+WITH eligible_datasets AS (
     SELECT f.dataset_id
     FROM filtered_dataset_ids_by_age_group(
-        $1::uuid[],
         $2::uuid[],
         $3::uuid[],
+        ARRAY[]::uuid[],
         $4::uuid[],
         $5::uuid[]
     ) AS f(dataset_id)
@@ -223,37 +271,47 @@ WITH filtered_datasets AS (
 SELECT
     t.id,
     t.name,
-    COUNT(DISTINCT fd.dataset_id) AS dataset_count
+    COUNT(DISTINCT ed.dataset_id) AS available_count,
+    COUNT(DISTINCT ed.dataset_id) FILTER (
+        WHERE cardinality($1::uuid[]) > 0
+        AND NOT EXISTS (
+            SELECT 1
+            FROM dataset_tasks selected
+            WHERE selected.dataset_id = ed.dataset_id
+              AND selected.task_id = ANY($1::uuid[])
+        )
+    ) AS additional_count
 FROM tasks t
 JOIN dataset_tasks dt
     ON dt.task_id = t.id
-LEFT JOIN filtered_datasets fd
-    ON fd.dataset_id = dt.dataset_id
+LEFT JOIN eligible_datasets ed
+    ON ed.dataset_id = dt.dataset_id
 GROUP BY t.id
 ORDER BY t.name ASC
 `
 
 type CountTaskDatasetsParams struct {
+	Tasks        []pgtype.UUID `json:"tasks"`
 	Modalities   []pgtype.UUID `json:"modalities"`
 	Conditions   []pgtype.UUID `json:"conditions"`
-	Tasks        []pgtype.UUID `json:"tasks"`
 	Stimulations []pgtype.UUID `json:"stimulations"`
 	AgeRanges    []pgtype.UUID `json:"age_ranges"`
 }
 
 type CountTaskDatasetsRow struct {
-	ID           pgtype.UUID `json:"id"`
-	Name         string      `json:"name"`
-	DatasetCount int64       `json:"dataset_count"`
+	ID              pgtype.UUID `json:"id"`
+	Name            string      `json:"name"`
+	AvailableCount  int64       `json:"available_count"`
+	AdditionalCount int64       `json:"additional_count"`
 }
 
-// Returns tasks associated with at least one dataset.
+// Returns tasks and their available and additional dataset counts.
 // Counts only datasets matching the selected filters.
 func (q *Queries) CountTaskDatasets(ctx context.Context, arg CountTaskDatasetsParams) ([]CountTaskDatasetsRow, error) {
 	rows, err := q.db.Query(ctx, countTaskDatasets,
+		arg.Tasks,
 		arg.Modalities,
 		arg.Conditions,
-		arg.Tasks,
 		arg.Stimulations,
 		arg.AgeRanges,
 	)
@@ -264,7 +322,12 @@ func (q *Queries) CountTaskDatasets(ctx context.Context, arg CountTaskDatasetsPa
 	var items []CountTaskDatasetsRow
 	for rows.Next() {
 		var i CountTaskDatasetsRow
-		if err := rows.Scan(&i.ID, &i.Name, &i.DatasetCount); err != nil {
+		if err := rows.Scan(
+			&i.ID,
+			&i.Name,
+			&i.AvailableCount,
+			&i.AdditionalCount,
+		); err != nil {
 			return nil, err
 		}
 		items = append(items, i)
@@ -276,54 +339,64 @@ func (q *Queries) CountTaskDatasets(ctx context.Context, arg CountTaskDatasetsPa
 }
 
 const getAgeRangeDatasets = `-- name: GetAgeRangeDatasets :many
-WITH filtered_datasets AS (
+WITH eligible_datasets AS (
     SELECT f.dataset_id
     FROM filtered_dataset_ids_by_age_group(
-        $1::uuid[],
         $2::uuid[],
         $3::uuid[],
         $4::uuid[],
-        $5::uuid[]
+        $5::uuid[],
+        ARRAY[]::uuid[]
     ) AS f(dataset_id)
 )
 SELECT
     g.id,
     g.name,
     g.age_range,
-    COUNT(DISTINCT fd.dataset_id) AS dataset_count
+    COUNT(DISTINCT ed.dataset_id) AS available_count,
+    COUNT(DISTINCT ed.dataset_id) FILTER (
+        WHERE cardinality($1::uuid[]) > 0
+        AND NOT EXISTS (
+            SELECT 1
+            FROM age_groups selected
+            WHERE selected.id = ANY($1::uuid[])
+              AND d.age_range && selected.age_range
+        )
+    ) AS additional_count
 FROM age_groups g
 LEFT JOIN datasets d
     ON d.age_range && g.age_range
-LEFT JOIN filtered_datasets fd
-    ON fd.dataset_id = d.id
-GROUP BY g.id, g.name, g.age_range
+LEFT JOIN eligible_datasets ed
+    ON ed.dataset_id = d.id
+GROUP BY g.id
 ORDER BY lower(g.age_range)
 `
 
 type GetAgeRangeDatasetsParams struct {
+	AgeRanges    []pgtype.UUID `json:"age_ranges"`
 	Modalities   []pgtype.UUID `json:"modalities"`
 	Conditions   []pgtype.UUID `json:"conditions"`
 	Tasks        []pgtype.UUID `json:"tasks"`
 	Stimulations []pgtype.UUID `json:"stimulations"`
-	AgeRanges    []pgtype.UUID `json:"age_ranges"`
 }
 
 type GetAgeRangeDatasetsRow struct {
-	ID           pgtype.UUID               `json:"id"`
-	Name         string                    `json:"name"`
-	AgeRange     pgtype.Range[pgtype.Int4] `json:"age_range"`
-	DatasetCount int64                     `json:"dataset_count"`
+	ID              pgtype.UUID               `json:"id"`
+	Name            string                    `json:"name"`
+	AgeRange        pgtype.Range[pgtype.Int4] `json:"age_range"`
+	AvailableCount  int64                     `json:"available_count"`
+	AdditionalCount int64                     `json:"additional_count"`
 }
 
 // Returns all age groups, including those with zero matching datasets.
-// Counts only datasets matching the selected filters.
+// Other facet filters are applied, but the age-group filter is excluded.
 func (q *Queries) GetAgeRangeDatasets(ctx context.Context, arg GetAgeRangeDatasetsParams) ([]GetAgeRangeDatasetsRow, error) {
 	rows, err := q.db.Query(ctx, getAgeRangeDatasets,
+		arg.AgeRanges,
 		arg.Modalities,
 		arg.Conditions,
 		arg.Tasks,
 		arg.Stimulations,
-		arg.AgeRanges,
 	)
 	if err != nil {
 		return nil, err
@@ -336,7 +409,8 @@ func (q *Queries) GetAgeRangeDatasets(ctx context.Context, arg GetAgeRangeDatase
 			&i.ID,
 			&i.Name,
 			&i.AgeRange,
-			&i.DatasetCount,
+			&i.AvailableCount,
+			&i.AdditionalCount,
 		); err != nil {
 			return nil, err
 		}

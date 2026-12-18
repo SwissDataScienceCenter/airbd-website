@@ -116,7 +116,10 @@ type FacetsAgeGroup struct {
 	// AgeRange Inclusive age range in years. A missing max means no upper limit.
 	AgeRange AgeRange `json:"age_range"`
 
-	// Count Number of datasets associated with this facet.
+	// Available How many datasets match the filter excluding this facet's selection?
+	Available int `json:"available"`
+
+	// Count How many datasets match the filter?
 	Count int `json:"count"`
 
 	// Id Unique identifier of the facet.
@@ -128,7 +131,10 @@ type FacetsAgeGroup struct {
 
 // FacetsItem defines model for FacetsItem.
 type FacetsItem struct {
-	// Count Number of datasets associated with this facet.
+	// Available How many datasets match the filter excluding this facet's selection?
+	Available int `json:"available"`
+
+	// Count How many datasets match the filter?
 	Count int `json:"count"`
 
 	// Id Unique identifier of the facet.
