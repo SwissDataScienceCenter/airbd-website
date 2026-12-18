@@ -4,7 +4,8 @@ services:
   metastore:
     image: postgres:18.6-alpine
     command:
-      - --config_file=/etc/postgresql/postgresql.conf
+      - --listen_addresses=*
+      - --ssl=off
     environment:
       POSTGRES_DB: airbd
       POSTGRES_USER: metastore
@@ -16,12 +17,6 @@ services:
       timeout: 5s
       retries: 5
       start_period: 30s
-    configs:
-      - source: metastore.conf
-        target: /etc/postgresql/postgresql.conf
-        mode: 0o444
-        uid: "70"
-        gid: "70"
     secrets:
       - source: metastore.pass
         target: /run/secrets/db.pass
@@ -40,10 +35,6 @@ services:
         window: 1h
     networks:
       - airbd_net
-
-configs:
-  metastore.conf:
-    file: ../configs/metastore/postgresql.conf
 
 volumes:
   metastore_data:
