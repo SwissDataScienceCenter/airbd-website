@@ -20,11 +20,29 @@ const jsRules = {
   "react-hooks/exhaustive-deps": "warn",
   "react/react-in-jsx-scope": "off",
   "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_" }],
+  "no-restricted-imports": [
+    "error",
+    {
+      paths: [
+        {
+          name: "cn",
+          message:
+            'Use `import { cn } from "@/lib/utils";` instead: it carries the custom type-* class config.',
+        },
+      ],
+    },
+  ],
 };
 
 export default defineConfig(
   {
-    ignores: ["build/", ".react-router/", "node_modules/"],
+    ignores: [
+      "build/",
+      ".react-router/",
+      "node_modules/",
+      "playwright-report/",
+      "test-results/",
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
