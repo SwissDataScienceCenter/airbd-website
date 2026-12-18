@@ -80,7 +80,7 @@ type FacetAgeGroup struct {
 	Id             string   `json:"id"`
 	Name           string   `json:"name"`
 	Count          *int64   `json:"count,omitempty"`
-	AvailableCount *int64   `json:"additional,omitempty"`
+	AvailableCount *int64   `json:"available,omitempty"`
 	AgeRange       IntRange `json:"age_range"`
 }
 
