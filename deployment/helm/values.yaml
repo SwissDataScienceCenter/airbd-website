@@ -35,6 +35,8 @@ frontend:
   service:
     type: ClusterIP
     port: 3000
+  # -- Show a red "This is a test instance of AIRBD" banner at the top of every page.
+  testInstanceBanner: false
   env: []
   resources: {}
   #  requests: { cpu: 50m, memory: 128Mi }

@@ -198,6 +198,8 @@ helm upgrade --install airbd oci://ghcr.io/swissdatasciencecenter/charts/airbd -
   --set ingress.host=airbd.example.org
 ```
 
+To mark a deployment as a test instance, set `frontend.testInstanceBanner=true`. This shows a red "This is a test instance of AIRBD" banner at the top of every page (it sets the `AIRBD_TEST_INSTANCE_BANNER` environment variable of the frontend container). It is off by default.
+
 See [./helm/values.yaml](./helm/values.yaml) for all options (image tags, TLS, resources, scheduling). Database migrations are applied by the backend on startup.
 
 

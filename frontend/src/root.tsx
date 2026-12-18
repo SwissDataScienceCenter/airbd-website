@@ -11,20 +11,45 @@ import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
 import { Container } from "@/components/Container";
 import Link from "@/components/Link";
+import TestInstanceBanner from "@/components/TestInstanceBanner";
 
 import "./app.css";
 
+declare global {
+  interface Window {
+    __AIRBD_TEST_INSTANCE_BANNER__?: boolean;
+  }
+}
+
+// The flag is read from the environment at request time on the server (so it
+// can be toggled per deployment, e.g. via the Helm values, without rebuilding
+// the image) and handed to the client through an inline script. A loader is
+// not used because it does not run for unmatched URLs (404 pages).
+function useShowTestInstanceBanner(): boolean {
+  if (typeof window === "undefined") {
+    return process.env.AIRBD_TEST_INSTANCE_BANNER === "true";
+  }
+  return window.__AIRBD_TEST_INSTANCE_BANNER__ === true;
+}
+
 export function Layout({ children }: { children: React.ReactNode }) {
+  const showTestInstanceBanner = useShowTestInstanceBanner();
   return (
     <html lang="en">
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="icon" type="image/png" href="/favicon.png" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `window.__AIRBD_TEST_INSTANCE_BANNER__=${showTestInstanceBanner};`,
+          }}
+        />
         <Meta />
         <Links />
       </head>
       <body className="flex min-h-screen flex-col">
+        {showTestInstanceBanner && <TestInstanceBanner />}
         {children}
         <ScrollRestoration />
         <Scripts />

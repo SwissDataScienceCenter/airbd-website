@@ -40,6 +40,8 @@ spec:
             # npm writes cache/logs to $HOME; root FS is read-only.
             - name: HOME
               value: /tmp
+            - name: AIRBD_TEST_INSTANCE_BANNER
+              value: {{ $c.testInstanceBanner | quote }}
             {{- with $c.env }}
             {{- toYaml . | nindent 12 }}
             {{- end }}
