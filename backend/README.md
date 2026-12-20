@@ -31,7 +31,7 @@ make gen-sqlc
 
 ## Seeding the catalog
 
-If `SEED_CATALOG_FILE` points at a catalog file in YAML or JSON (same structure as [../seed/catalog.json](../seed/catalog.json)), the backend parses it before connecting to the database (structure, unknown fields, duplicate slugs). Value constraints such as lengths and ranges are left to the database. It then upserts the catalog right after applying migrations and before `/ready` responds. An invalid catalog or a failed seed stops startup. Seeding is idempotent: datasets are matched on `slug`, and lookup entities and links get the same deterministic ids as `seed/seed-datasets.py`. Nothing is deleted. Concurrent replicas are serialized with an advisory lock. The code lives in [./internal/seed](./internal/seed).
+If `SEED_CATALOG_FILE` points at a catalog file in YAML or JSON (same structure as [../seed/catalog.json](../seed/catalog.json)), the backend parses it before connecting to the database (structure, unknown fields, duplicate slugs). Value constraints such as lengths and ranges are left to the database. It then upserts the catalog right after applying migrations and before `/ready` responds. An invalid catalog or a failed seed stops startup. Seeding is idempotent: datasets are matched on `slug`, and lookup entities and links get the same deterministic ids. Nothing is deleted. Concurrent replicas are serialized with an advisory lock. The code lives in [./internal/seed](./internal/seed).
 
 In the Helm chart, set `backend.seed.enabled=true` and put the catalog under `backend.seed.catalog`. The chart renders it as YAML into a ConfigMap.
 
