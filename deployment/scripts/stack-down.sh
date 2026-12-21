@@ -19,13 +19,30 @@ prune_generated() {
   done < <(find . -name '*.template' -print0)
 }
 
-check_swarm() {
-  [[ "$(_docker info --format '{{.Swarm.ControlAvailable}}')" == 'true' ]]
+deployment_mode() {
+  local stacks projects
+
+  if stacks="$(_docker stack ls --format '{{.Name}}' 2>/dev/null)"; then
+    if grep -Fxq "${stack_name}" <<< "${stacks}"; then
+      printf 'swarm'
+      return
+    fi
+  fi
+
+  if projects="$(_docker compose ls --format json --filter name="${stack_name}" 2>/dev/null)"; then
+    if grep -Eq '"Name"[[:space:]]*:[[:space:]]*"'${stack_name}'"' <<< "${projects}"; then
+      printf 'compose'
+      return
+    fi
+  fi
+
+  printf 'none'
 }
 
 main() {
   set -aeuC
   set -o pipefail
+  local -r stack_name="airbd"
 
   if [[ "${1:-}" == "--help" ]]; then
     usage;
@@ -42,11 +59,18 @@ main() {
 
   prune_generated
 
-  if check_swarm; then
-    _docker stack rm airbd
-  else
-    _docker compose --project-name airbd down
-  fi
+  case "$(deployment_mode)" in
+    swarm)
+      _docker stack rm "${stack_name}"
+      ;;
+    compose)
+      _docker compose --project-name "${stack_name}" down
+      ;;
+    none)
+      printf >&2 'ERROR: No Air.bd deployment found.\n'
+      return 1
+      ;;
+  esac
 }
 
 main "$@"
