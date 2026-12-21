@@ -2,7 +2,7 @@
 
 usage() {
 	cat <<-EOF
-	Usage: stack-up.sh [--config|--pull|--compose]
+	Usage: stack-up.sh [--config|--pull|--swarm]
 
     Deploy the Air.bd stack using Docker Compose (default) or Docker Swarm.
 
