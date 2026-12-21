@@ -25,6 +25,7 @@ import CustomAlert from "@/components/CustomAlert";
 import DataTable from "@/components/data-table/DataTable";
 import DatasetCard from "@/components/datasets/DatasetCard";
 import SearchBar from "@/components/datasets/SearchBar";
+import { usePageLoading } from "@/hooks/usePageLoading";
 
 const smallDeviceQuery = "(max-width: 640px)";
 
@@ -63,11 +64,13 @@ export default function Datasets() {
   const [filter, setFilter] = useState<filterParams>({});
   const [appliedFilter, setAppliedFilter] = useState<filterParams>(filter);
   const [facetsError, setFacetsError] = useState<string | null>(null);
+  const [facetsLoading, setFacetsLoading] = useState<boolean>(true);
   const isSmallDevice = useSyncExternalStore(
     subscribeToSmallDeviceChange,
     getIsSmallDevice,
     getServerIsSmallDevice,
   );
+  usePageLoading(loading || facetsLoading);
 
   if (!isOpen && appliedFilter !== filter) {
     setAppliedFilter(filter);
@@ -100,6 +103,8 @@ export default function Datasets() {
       } catch (e) {
         if (ignore) return;
         setFacetsError(e instanceof Error ? e.message : String(e));
+      } finally {
+        if (!ignore) setFacetsLoading(false);
       }
     };
 
@@ -226,7 +231,6 @@ export default function Datasets() {
               renderMobileRow={(dataset) => (
                 <DatasetCard dataset={dataset} tableView />
               )}
-              loading={loading}
             />
           </div>
         )}

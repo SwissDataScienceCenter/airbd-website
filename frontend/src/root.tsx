@@ -7,6 +7,7 @@ import {
   ScrollRestoration,
 } from "react-router";
 import type { Route } from "./+types/root";
+import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
 import { Container } from "@/components/Container";
@@ -49,8 +50,16 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
 export function HydrateFallback() {
   return (
-    <div>
-      <h1>Loading...</h1>
+    <div
+      role="status"
+      aria-live="polite"
+      className="flex grow items-center justify-center"
+    >
+      <Loader2
+        aria-hidden="true"
+        className="size-10 animate-spin text-primary motion-reduce:animate-none"
+      />
+      <span className="sr-only">Loading...</span>
     </div>
   );
 }
