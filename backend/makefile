@@ -8,10 +8,10 @@ API_SPECS=./api/apispec.yaml
 GO_LICENSES=go run github.com/google/go-licenses/v2@v2.0.1
 ALLOWED_LICENSES=Apache-2.0,MIT,ISC,BSD-2-Clause,BSD-3-Clause,0BSD,MPL-2.0,Unlicense,CC0-1.0
 
-COMPOSE_PROJECT := catalog-test
-COMPOSE_FILE := catalog-test.yaml
-COMPOSE := docker compose -p $(COMPOSE_PROJECT) -f $(COMPOSE_FILE)
 SHELLCHECK := $(shell command -v shellcheck || echo 'printf ".... SKIP %s\\n"' )
+
+# Workaround if you get "operation not supported" while creating docker.sock:
+# TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock make test
 
 .PHONY: help
 help:
