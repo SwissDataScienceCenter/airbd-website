@@ -11,12 +11,25 @@ import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
 import { Container } from "@/components/Container";
 import Link from "@/components/Link";
+import TestInstanceBanner from "@/components/TestInstanceBanner";
 
 import "./app.css";
 
+// The flag is read from the environment at request time on the server (so it
+// can be toggled per deployment, e.g. via the Helm values, without rebuilding
+// the image) and handed to the client through a data attribute on <html>. A loader is
+// not used because it does not run for unmatched URLs (404 pages).
+function showTestInstanceBanner(): boolean {
+  if (typeof window === "undefined") {
+    return process.env.AIRBD_TEST_INSTANCE_BANNER === "true";
+  }
+  return document.documentElement.dataset.testInstanceBanner === "true";
+}
+
 export function Layout({ children }: { children: React.ReactNode }) {
+  const showBanner = showTestInstanceBanner();
   return (
-    <html lang="en">
+    <html lang="en" data-test-instance-banner={showBanner ? "true" : undefined}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -25,6 +38,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <Links />
       </head>
       <body className="flex min-h-screen flex-col">
+        {showBanner && <TestInstanceBanner />}
         {children}
         <ScrollRestoration />
         <Scripts />
