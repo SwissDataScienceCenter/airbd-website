@@ -10,8 +10,8 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
-// namespace must stay equal to NAMESPACE in seed/seed-datasets.py so both
-// seeders produce the same ids.
+// namespace is the permanent UUID namespace used to generate deterministic
+// IDs for Air.bd seed data.
 var namespace = uuid.MustParse("d2c6b9c0-9f3e-4d81-a832-5d8b1e8c1234")
 
 // stableID returns uuid5(namespace, "<kind>:<key>").

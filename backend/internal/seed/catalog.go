@@ -10,8 +10,8 @@
 //	    Modalities: [EEG]
 //
 // Seeding is idempotent: datasets are matched on slug, lookup entities
-// (modalities, tasks, ...) and links get deterministic UUIDv5 ids that are
-// identical to the ones produced by seed/seed-datasets.py. Nothing is deleted.
+// (modalities, tasks, ...) and links get deterministic UUIDv5 ids.
+// Nothing is deleted.
 package seed
 
 import (

@@ -8,7 +8,7 @@ import (
 )
 
 func TestStableIDMatchesPythonSeeder(t *testing.T) {
-	// Expected values computed with uuid.uuid5 in seed/seed-datasets.py.
+	// Expected values computed with fixed uuid.uuid5.
 	cases := map[[2]string]string{
 		{"dataset", "ecog-overt-speech"}: "a2659500-5a48-5a63-89d4-f57a9b8811b8",
 		{string(KindModality), "EEG"}:    "e23201cb-8fd8-58ca-9829-3fe4783a5352",
