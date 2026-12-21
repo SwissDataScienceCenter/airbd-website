@@ -4,12 +4,12 @@ usage() {
 	cat <<-EOF
 	Usage: stack-up.sh [--config|--pull|--compose]
 
-    Deploy the Air.bd stack. Use swarm if available and --compose is not set.
+    Deploy the Air.bd stack using Docker Compose (default) or Docker Swarm.
 
     Option:
-    --compose  assume docker compose mode
-    --config   generate and print the generated compose file without deploying
-    --pull     fetch images used in the generated compose file
+    --swarm    deploy the stack using docker swarm. Must be run on a Swarm node
+    --config   generate and print the compose configuration without deploying
+    --pull     pull the images referenced in the generated compose configuration
 
     Prerequisites:
     - Required environment variables must be configured in .env.
@@ -46,13 +46,19 @@ generate_templates() {
   done < <(find . -type f -name '*.template' -print0)
 }
 
-check_swarm() {
-  [[ "$(_docker info --format '{{.Swarm.ControlAvailable}}')" == 'true' ]]
+require_swarm_manager() {
+  if [[ "$(_docker info --format '{{.Swarm.ControlAvailable}}')" != 'true' ]]; then
+    printf >&2 '%s\n' \
+      'ERROR: --swarm requires Docker Swarm to be active on a manager node.' \
+      '       Run this command on a Swarm manager, or omit --swarm to use Docker Compose.'
+    return 1
+  fi
 }
 
 main() {
   set -aeuC
   set -o pipefail
+  local -r stack_name="airbd"
 
   if [[ "${1:-}" == "--help" ]]; then
     usage;
@@ -79,10 +85,11 @@ main() {
 
   generate_templates
 
-  if [[ "${1:-}" != "--compose" ]] && check_swarm; then
-    compose | _docker stack deploy --detach --prune --compose-file - airbd
+  if [[ "${1:-}" == "--swarm" ]]; then
+    require_swarm_manager
+    compose | _docker stack deploy --detach --prune --compose-file - "${stack_name}"
   else
-    compose | _docker compose --project-name airbd --file - up --detach
+    compose | _docker compose --project-name "${stack_name}" --file - up --detach
   fi
 
 }
