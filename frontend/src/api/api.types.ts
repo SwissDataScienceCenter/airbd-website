@@ -56,13 +56,17 @@ export const facetsKeys: facetsKeysType[] = [
 export type facets = {
   id: string;
   name: string;
+  /** Datasets in the current results that have this value. */
   count: number;
+  /** Datasets matching the other facets' filters that have this value. */
+  available: number;
 };
 
 type ageFacets = {
   id: string;
   name: string;
   count: number;
+  available: number;
   age_range: ageRangeType;
 };
 

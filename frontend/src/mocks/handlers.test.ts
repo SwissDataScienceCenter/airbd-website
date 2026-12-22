@@ -24,4 +24,12 @@ describe("mock filtering", () => {
     expect(count("stereo-eeg")).toBe(1);
     expect(count("meg")).toBe(0);
   });
+
+  it("computes available ignoring the facet's own selection", async () => {
+    const facets = await getFakeDatasetsFacets({
+      filter: { modalities: ["stereo-eeg"] },
+    });
+    const meg = facets.modalities?.find((f) => f.id === "meg");
+    expect(meg).toMatchObject({ count: 0, available: 1 });
+  });
 });

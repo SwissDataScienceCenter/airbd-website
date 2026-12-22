@@ -74,9 +74,19 @@ type facetsComputeType = {
 export async function getFakeDatasetsFacets(
   params: getDatasetsParams = {},
 ): Promise<getDatasetsFacetsResponse> {
-  // Like the backend: list every value; count = matching datasets that have it.
+  // Like the backend: list every value; count = matching datasets that have it,
+  // available = datasets matching the other facets' filters that have it.
+  const { filter = {} } = params;
   const allDatasets = await fakeDatasets.getAll();
-  const matching = new Set(await fakeDatasets.getAll(params.filter));
+  const matching = new Set(await fakeDatasets.getAll(filter));
+  const eligible = Object.fromEntries(
+    await Promise.all(
+      facetsKeys.map(async (key) => [
+        key,
+        new Set(await fakeDatasets.getAll({ ...filter, [key]: [] })),
+      ]),
+    ),
+  );
   const facets: facetsComputeType = {
     conditions: {},
     modalities: {},
@@ -88,8 +98,9 @@ export async function getFakeDatasetsFacets(
     for (const key of facetsKeys) {
       for (const el of dataset[key] || []) {
         const id = el.toLowerCase();
-        facets[key][id] ??= { id: id, name: el, count: 0 };
+        facets[key][id] ??= { id: id, name: el, count: 0, available: 0 };
         if (matching.has(dataset)) facets[key][id].count += 1;
+        if (eligible[key].has(dataset)) facets[key][id].available += 1;
       }
     }
   }
