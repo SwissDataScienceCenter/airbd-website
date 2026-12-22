@@ -42,24 +42,35 @@ function FieldSetCustom({
           {title}
         </FieldLegend>
         <FieldGroup className="gap-3">
-          {facets[facetKey].map((e, index) => (
-            <Field orientation="horizontal" key={e.id}>
-              <Checkbox
-                id={`${id}-${index}`}
-                checked={filter[facetKey]?.includes(e.id) || false}
-                onCheckedChange={(checked) =>
-                  onCheckedChange(facetKey, e.id, checked)
-                }
-              />
-              <FieldLabel
-                htmlFor={`${id}-${index}`}
-                className="flex justify-between font-normal"
+          {facets[facetKey].map((e, index) => {
+            const checked = filter[facetKey]?.includes(e.id) || false;
+            // Disable only values that cannot add results; selected values stay
+            // enabled so they can always be deselected.
+            const disabled = e.available === 0 && !checked;
+            return (
+              <Field
+                orientation="horizontal"
+                key={e.id}
+                data-disabled={disabled}
               >
-                <span>{e.name}</span>
-                <span>{e.count}</span>
-              </FieldLabel>
-            </Field>
-          ))}
+                <Checkbox
+                  id={`${id}-${index}`}
+                  disabled={disabled}
+                  checked={checked}
+                  onCheckedChange={(checked) =>
+                    onCheckedChange(facetKey, e.id, checked)
+                  }
+                />
+                <FieldLabel
+                  htmlFor={`${id}-${index}`}
+                  className="flex justify-between font-normal"
+                >
+                  <span>{e.name}</span>
+                  <span>{e.available}</span>
+                </FieldLabel>
+              </Field>
+            );
+          })}
         </FieldGroup>
       </FieldSet>
     )
