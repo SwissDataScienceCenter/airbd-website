@@ -24,9 +24,10 @@ type DatasetsHandler struct {
 }
 
 type FacetItem struct {
-	Id    string `json:"id"`
-	Name  string `json:"name"`
-	Count *int64 `json:"count,omitempty"`
+	Id             string `json:"id"`
+	Name           string `json:"name"`
+	Count          *int64 `json:"count,omitempty"`
+	AvailableCount *int64 `json:"available,omitempty"`
 }
 
 // IntRange is an inclusive age range. A missing Max means no upper limit.
@@ -76,10 +77,11 @@ func datasetAgeRange(r pgtype.Range[pgtype.Int4]) (DatasetAgeRange, error) {
 }
 
 type FacetAgeGroup struct {
-	Id       string   `json:"id"`
-	Name     string   `json:"name"`
-	Count    *int64   `json:"count,omitempty"`
-	AgeRange IntRange `json:"age_range"`
+	Id             string   `json:"id"`
+	Name           string   `json:"name"`
+	Count          *int64   `json:"count,omitempty"`
+	AvailableCount *int64   `json:"available,omitempty"`
+	AgeRange       IntRange `json:"age_range"`
 }
 
 type FacetsResponse struct {
@@ -325,8 +327,8 @@ func (h *DatasetsHandler) GetDatasetFacets(
 	filter := sqlc.FilterDatasetsParams{}
 
 	if params.Filter != nil {
-		filter.Conditions = toValidPgUUIDs(params.Filter.Conditions)
 		filter.Modalities = toValidPgUUIDs(params.Filter.Modalities)
+		filter.Conditions = toValidPgUUIDs(params.Filter.Conditions)
 		filter.Stimulations = toValidPgUUIDs(params.Filter.Stimulations)
 		filter.Tasks = toValidPgUUIDs(params.Filter.Tasks)
 		filter.AgeRanges = toValidPgUUIDs(params.Filter.AgeGroups)
@@ -336,17 +338,29 @@ func (h *DatasetsHandler) GetDatasetFacets(
 
 	ageGroups, err := dbh.Queries.GetAgeRangeDatasets(
 		dbCtx,
-		sqlc.GetAgeRangeDatasetsParams(filter),
+		sqlc.GetAgeRangeDatasetsParams{
+			Modalities:   filter.Modalities,
+			Conditions:   filter.Conditions,
+			Stimulations: filter.Stimulations,
+			Tasks:        filter.Tasks,
+			AgeRanges:    filter.AgeRanges,
+		},
 	)
 	if err != nil {
 		return ctx.JSON(http.StatusInternalServerError, map[string]string{
-			"error": "Failed to retrieve age ranges",
+			"error": "Failed to retrieve age groups",
 		})
 	}
 
 	conditions, err := dbh.Queries.CountConditionDatasets(
 		dbCtx,
-		sqlc.CountConditionDatasetsParams(filter),
+		sqlc.CountConditionDatasetsParams{
+			Modalities:   filter.Modalities,
+			Conditions:   filter.Conditions,
+			Stimulations: filter.Stimulations,
+			Tasks:        filter.Tasks,
+			AgeRanges:    filter.AgeRanges,
+		},
 	)
 	if err != nil {
 		return ctx.JSON(http.StatusInternalServerError, map[string]string{
@@ -366,7 +380,13 @@ func (h *DatasetsHandler) GetDatasetFacets(
 
 	stimulations, err := dbh.Queries.CountStimulationDatasets(
 		dbCtx,
-		sqlc.CountStimulationDatasetsParams(filter),
+		sqlc.CountStimulationDatasetsParams{
+			Modalities:   filter.Modalities,
+			Conditions:   filter.Conditions,
+			Stimulations: filter.Stimulations,
+			Tasks:        filter.Tasks,
+			AgeRanges:    filter.AgeRanges,
+		},
 	)
 	if err != nil {
 		return ctx.JSON(http.StatusInternalServerError, map[string]string{
@@ -376,7 +396,13 @@ func (h *DatasetsHandler) GetDatasetFacets(
 
 	tasks, err := dbh.Queries.CountTaskDatasets(
 		dbCtx,
-		sqlc.CountTaskDatasetsParams(filter),
+		sqlc.CountTaskDatasetsParams{
+			Modalities:   filter.Modalities,
+			Conditions:   filter.Conditions,
+			Stimulations: filter.Stimulations,
+			Tasks:        filter.Tasks,
+			AgeRanges:    filter.AgeRanges,
+		},
 	)
 	if err != nil {
 		return ctx.JSON(http.StatusInternalServerError, map[string]string{
@@ -392,44 +418,54 @@ func (h *DatasetsHandler) GetDatasetFacets(
 		Tasks:        make([]FacetItem, 0, len(tasks)),
 	}
 
-	for _, ageGroup := range ageGroups {
+	for _, a := range ageGroups {
+		count := a.AvailableCount - a.AdditionalCount
 		response.AgeGroups = append(response.AgeGroups, FacetAgeGroup{
-			Id:       ageGroup.ID.String(),
-			Name:     ageGroup.Name,
-			Count:    &ageGroup.DatasetCount,
-			AgeRange: inclusiveRange(ageGroup.AgeRange),
+			Id:             a.ID.String(),
+			Name:           a.Name,
+			Count:          &count,
+			AvailableCount: &a.AvailableCount,
+			AgeRange:       inclusiveRange(a.AgeRange),
 		})
 	}
 
 	for _, c := range conditions {
+		count := c.AvailableCount - c.AdditionalCount
 		response.Conditions = append(response.Conditions, FacetItem{
-			Id:    c.ID.String(),
-			Name:  c.Name,
-			Count: &c.DatasetCount,
+			Id:             c.ID.String(),
+			Name:           c.Name,
+			Count:          &count,
+			AvailableCount: &c.AvailableCount,
 		})
 	}
 
 	for _, m := range modalities {
+		count := m.AvailableCount - m.AdditionalCount
 		response.Modalities = append(response.Modalities, FacetItem{
-			Id:    m.ID.String(),
-			Name:  m.Name,
-			Count: &m.DatasetCount,
+			Id:             m.ID.String(),
+			Name:           m.Name,
+			Count:          &count,
+			AvailableCount: &m.AvailableCount,
 		})
 	}
 
 	for _, t := range tasks {
+		count := t.AvailableCount - t.AdditionalCount
 		response.Tasks = append(response.Tasks, FacetItem{
-			Id:    t.ID.String(),
-			Name:  t.Name,
-			Count: &t.DatasetCount,
+			Id:             t.ID.String(),
+			Name:           t.Name,
+			Count:          &count,
+			AvailableCount: &t.AvailableCount,
 		})
 	}
 
 	for _, s := range stimulations {
+		count := s.AvailableCount - s.AdditionalCount
 		response.Stimulations = append(response.Stimulations, FacetItem{
-			Id:    s.ID.String(),
-			Name:  s.Name,
-			Count: &s.DatasetCount,
+			Id:             s.ID.String(),
+			Name:           s.Name,
+			Count:          &count,
+			AvailableCount: &s.AvailableCount,
 		})
 	}
 
