@@ -288,10 +288,13 @@ components:
           description: Name of the facet.
         count:
           type: integer
-          description: How many datasets match the filter?
+          description: |-
+            Number of matches for this facet value across all datasets matching the current filters.
         available:
           type: integer
-          description: How many datasets match the filter excluding this facet's selection?
+          description: |-
+            Number of potential matches for this facet value across all datasets matching the current filters, excluding the selection of this facet.
+            May be greater than count when the facet value is not selected.
       additionalProperties: false
 
     FacetsAgeGroup:
