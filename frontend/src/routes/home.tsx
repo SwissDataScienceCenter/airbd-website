@@ -7,6 +7,7 @@ import AirbdAtGlance from "@/components/home/AirbdAtGlance";
 import Partners from "@/components/home/Partners";
 import WorkingWithAirbd from "@/components/home/WorkingWithAirbd";
 import SecurityFeatures from "@/components/home/SecurityFeatures";
+import Overview from "@/components/home/Overview";
 
 export function meta(_args: Route.MetaArgs) {
   return [
@@ -49,27 +50,7 @@ export default function Home() {
       <Section id="overview" className="bg-highlight">
         <Container className="flex flex-col gap-4">
           <h2>Overview</h2>
-          <picture>
-            <source
-              media="(min-width: 64rem)"
-              srcSet="/how-it-works/schema-lg.svg"
-              width={1322}
-              height={626}
-            />
-            <source
-              media="(min-width: 40rem)"
-              srcSet="/how-it-works/schema-md.svg"
-              width={974}
-              height={1228}
-            />
-            <img
-              src="/how-it-works/schema-sm.svg"
-              width={310}
-              height={1542}
-              alt="how AIR.BD works schema"
-              className="mx-auto h-auto max-w-full"
-            />
-          </picture>
+          <Overview />
           {/* <p>
             Have a question?{" "}
             <Link to="/faq">
