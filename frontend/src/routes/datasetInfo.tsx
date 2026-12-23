@@ -44,7 +44,7 @@ export default function DatasetInfo({ loaderData }: Route.ComponentProps) {
       </Link>
       <div className="flex flex-col items-start gap-4 lg:flex-row lg:gap-16">
         <div className="flex flex-col items-start gap-4">
-          <h1 className="type-h2">{datasetInfo.title}</h1>
+          <h1>{datasetInfo.title}</h1>
           <p className="flex flex-row gap-2">
             <LucideHospital />
             {datasetInfo.organizations?.join(", ") ||
@@ -54,7 +54,7 @@ export default function DatasetInfo({ loaderData }: Route.ComponentProps) {
           <DatasetCard dataset={datasetInfo} />
         </div>
         <Card className="mt-2 w-full border-none bg-chrome px-6 ring-0 lg:mt-6 lg:w-105 lg:shrink-0">
-          <CardTitle className="flex flex-row gap-2 type-h3">
+          <CardTitle className="flex flex-row gap-2 type-title-sm">
             Interested in this dataset?
           </CardTitle>
           <CardContent className="flex flex-col gap-4 px-0 type-body wrap-anywhere">

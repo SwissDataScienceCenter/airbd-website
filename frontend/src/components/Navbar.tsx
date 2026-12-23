@@ -172,7 +172,7 @@ export default function Navbar() {
               <span className="font-bold">D</span>ata Platform
             </div>
             <div className="mb-1 flex flex-wrap items-center gap-10 border-x-0 border-t border-b-0 border-t-brand pt-2 ring-0">
-              <span className="type-h2 text-white">AI Hub</span>
+              <span className="type-title text-white">AI Hub</span>
               <img
                 src={wyssLogoWhite}
                 alt="Wyss Center logo"
