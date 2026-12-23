@@ -61,15 +61,15 @@
   line-height: var(--tw-leading, var(--type-display-sm-leading));
   font-weight: var(--tw-font-weight, var(--type-display-sm-weight));
 }
-@utility type-h2 {
-  font-size: var(--type-h2-size);
-  line-height: var(--tw-leading, var(--type-h2-leading));
-  font-weight: var(--tw-font-weight, var(--type-h2-weight));
+@utility type-title {
+  font-size: var(--type-title-size);
+  line-height: var(--tw-leading, var(--type-title-leading));
+  font-weight: var(--tw-font-weight, var(--type-title-weight));
 }
-@utility type-h3 {
-  font-size: var(--type-h3-size);
-  line-height: var(--tw-leading, var(--type-h3-leading));
-  font-weight: var(--tw-font-weight, var(--type-h3-weight));
+@utility type-title-sm {
+  font-size: var(--type-title-sm-size);
+  line-height: var(--tw-leading, var(--type-title-sm-leading));
+  font-weight: var(--tw-font-weight, var(--type-title-sm-weight));
 }
 @utility type-lede {
   font-size: var(--type-lede-size);
@@ -129,18 +129,18 @@
   }
 
   h1 {
-    font: var(--type-h2);
+    font: var(--type-title);
     color: var(--color-emphasis);
   }
 
   h2 {
-    font: var(--type-h3);
+    font: var(--type-title-sm);
     font-weight: var(--weight-medium);
     color: var(--color-emphasis);
   }
 
   h3 {
-    font: var(--type-h3);
+    font: var(--type-title-sm);
   }
 
   p {

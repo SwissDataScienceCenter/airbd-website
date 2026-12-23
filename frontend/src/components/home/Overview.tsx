@@ -97,9 +97,7 @@ function StepButton({ title, active, step, updateStep }: StepButtonProps) {
       <div
         className={cn(
           "mr-1 inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-white type-label",
-          active
-            ? "text-emphasis"
-            : "border border-rule text-(--color-text-primary)",
+          active ? "text-emphasis" : "border border-rule text-foreground",
         )}
       >
         {step + 1}
@@ -134,7 +132,7 @@ function StepCard({
           </div>
           <div className="flex flex-col gap-1">
             <p className="type-body-sm font-medium text-emphasis">{`Step ${step + 1} of ${steps.length} - ${header}`}</p>
-            <p className="type-h2">{title}</p>
+            <p className="type-title">{title}</p>
           </div>
         </div>
         <p>{description}</p>

@@ -3,8 +3,8 @@ import { createCn } from "cn/config";
 const TYPE_STYLES = [
   "display",
   "display-sm",
-  "h2",
-  "h3",
+  "title",
+  "title-sm",
   "lede",
   "body",
   "body-lg",

@@ -52,7 +52,7 @@ Replace it with the project helper:
 import { cn } from "@/lib/utils";
 ```
 
-`src/lib/utils.ts` extends `cn` with the custom typography utilities (`type-display`, `type-h2`, `type-body`, …) so they correctly override, and are overridden by, `text-*` / `leading-*` classes. Importing from `"cn"` directly silently skips that config and causes class conflicts. Use `@/lib/utils` everywhere in the app, not only in `ui/`.
+`src/lib/utils.ts` extends `cn` with the custom typography utilities (`type-display`, `type-title`, `type-body`, …) so they correctly override, and are overridden by, `text-*` / `leading-*` classes. Importing from `"cn"` directly silently skips that config and causes class conflicts. Use `@/lib/utils` everywhere in the app, not only in `ui/`.
 
 Checklist after adding a component:
 

@@ -20,9 +20,9 @@ function StepsCard({ title, content, className }: stepsCardProps) {
     <Card
       className={cn("rounded-none border-x-0 bg-transparent ring-0", className)}
     >
-      <span className="type-h3 text-emphasis max-lg:hidden">{title}</span>
+      <span className="type-title-sm text-emphasis max-lg:hidden">{title}</span>
       <CardContent className="flex gap-2 border-t border-b-0 border-t-brand px-0 pt-2 type-body">
-        <span className="type-h3 text-emphasis lg:hidden">{title}</span>
+        <span className="type-title-sm text-emphasis lg:hidden">{title}</span>
         <span className="min-w-0 wrap-anywhere">{content}</span>
       </CardContent>
     </Card>

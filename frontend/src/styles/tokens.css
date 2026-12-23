@@ -300,7 +300,7 @@
   --space-30: calc(var(--spacing) * 30); /* 120px */
 
   /* Type · each style is split into -size, -leading and -weight (read by the type-* utilities in app.css)
-     and recombined as a font shorthand: font: var(--type-h3) */
+     and recombined as a font shorthand: font: var(--type-display) */
   --weight-light: 300;
   --weight-regular: 400;
   --weight-medium: 500;
@@ -315,16 +315,16 @@
   --type-display-sm-weight: var(--weight-light);
   --type-display-sm: var(--type-display-sm-weight)
     var(--type-display-sm-size)/var(--type-display-sm-leading) var(--font);
-  --type-h2-size: 28px;
-  --type-h2-leading: 36px;
-  --type-h2-weight: var(--weight-regular);
-  --type-h2: var(--type-h2-weight) var(--type-h2-size)/var(--type-h2-leading)
-    var(--font); /* section (28px provided) */
-  --type-h3-size: 24px;
-  --type-h3-leading: 32px;
-  --type-h3-weight: var(--weight-regular);
-  --type-h3: var(--type-h3-weight) var(--type-h3-size)/var(--type-h3-leading)
-    var(--font); /* card title: 24px so it counts as large text (3:1) on every background */
+  --type-title-size: 28px;
+  --type-title-leading: 36px;
+  --type-title-weight: var(--weight-regular);
+  --type-title: var(--type-title-weight)
+    var(--type-title-size)/var(--type-title-leading) var(--font); /* section (28px provided) */
+  --type-title-sm-size: 24px;
+  --type-title-sm-leading: 32px;
+  --type-title-sm-weight: var(--weight-regular);
+  --type-title-sm: var(--type-title-sm-weight)
+    var(--type-title-sm-size)/var(--type-title-sm-leading) var(--font); /* card title: 24px so it counts as large text (3:1) on every background */
   --type-lede-size: 22px;
   --type-lede-leading: 32px;
   --type-lede-weight: var(--weight-light);
