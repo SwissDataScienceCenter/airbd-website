@@ -27,7 +27,6 @@ interface DataTableProps<TData extends RowData> {
   visibility?: ColumnVisibilityState;
   globalFilterAtom?: Atom<string>;
   renderMobileRow?: (data: TData) => React.ReactNode;
-  loading?: boolean;
 }
 
 export default function DataTable<TData extends RowData>({
@@ -37,7 +36,6 @@ export default function DataTable<TData extends RowData>({
   visibility,
   globalFilterAtom,
   renderMobileRow,
-  loading,
 }: DataTableProps<TData>) {
   const [sorting, setSorting] = useState<SortingState>(initialSorting ?? []);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
@@ -69,9 +67,7 @@ export default function DataTable<TData extends RowData>({
   return (
     <div className="overflow-hidden">
       <p data-testid="dataset-filtering-result">
-        {loading ? (
-          "Loading datasets..."
-        ) : rows.length === 0 ? (
+        {rows.length === 0 ? (
           "No results. You should try to update or reset filters."
         ) : (
           <>

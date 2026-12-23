@@ -55,9 +55,7 @@ export function meta(_args: Route.MetaArgs) {
 
 export default function Datasets() {
   const [isOpen, setIsOpen] = useState(false);
-  const [datasets, setDatasets] = useState<getDatasetsResponse>({
-    results: [],
-  });
+  const [datasets, setDatasets] = useState<getDatasetsResponse | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [datasetsError, setDatasetsError] = useState<string | null>(null);
   const [facets, setFacets] = useState<getDatasetsFacetsResponse>({});
@@ -123,13 +121,12 @@ export default function Datasets() {
       setLoading(true);
       try {
         const response = await getDatasets({ filter: appliedFilter });
-        if (ignore) return;
-        setDatasets(response);
-        setLoading(false);
+        if (!ignore) setDatasets(response);
       } catch (e) {
         if (ignore) return;
         setDatasetsError(e instanceof Error ? e.message : String(e));
-        setLoading(false);
+      } finally {
+        if (!ignore) setLoading(false);
       }
     };
 
@@ -222,7 +219,7 @@ export default function Datasets() {
             />
           )}
         </div>
-        {!datasetsError && (
+        {!datasetsError && datasets && (
           <div className="min-w-0 lg:flex-1">
             <DataTable
               columns={columns}
